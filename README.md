@@ -1,55 +1,74 @@
-# Lifting theorems in communication complexity
+# Constant-size lifting in communication complexity
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
-How much of a search problem's complexity survives when Alice and Bob compute each input bit with a fixed two-party gadget? With **balanced Index**, deterministic communication lower bounds transfer to protocols that compare arbitrary real numbers. With **16-bit inner product**, certificate lower bounds transfer even to overlapping rectangle covers of a single fiber.
+Three lifting theorems use gadgets of fixed size, independent of the number of input bits.
 
-[Real communication and degree](Lifting/Index/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Circuit and proof complexity](Lifting/Monotone/README.md) · [Check the proofs](#check-the-proofs)
+| Lower bound for | Transfers to | Applications |
+| --- | --- | --- |
+| [Deterministic communication](#deterministic-communication-to-real-communication) | Real communication | Clause search and proof depth |
+| [Nullstellensatz degree](#nullstellensatz-degree) | Real communication and algebraic tiling rank | Monotone formulas, circuits and span programs |
+| [Conical degree](#conical-degree) | Approximate nonnegative rank | Nondeterministic communication and Max 3-XOR LPs |
 
-## Real communication and Nullstellensatz degree
+For a search relation $R$ on $m$ bits, $R\circ G^m$ asks Alice and Bob for a valid answer on the word $z_i=G(x_i,y_i)$. Every answer is allowed outside the promise. In the Index gadget $I_q$, Alice holds an address $a\in[q]$ and Bob a set $Y\subseteq[q]$. The output is $\mathbf 1[a\in Y]$. Balanced Index $B_q$ requires $|Y|=q/2$.
 
-Let $R$ be a search relation on $m$ bits. For each coordinate, Alice has an address $a\in[q]$ and Bob has a table $Y\subseteq[q]$. The bit is $\mathbf 1[a\in Y]$. Write $B_q$ for balanced tables of size $q/2$ and $I_q$ for unrestricted tables. Off the promise, every answer is allowed.
+## Deterministic communication to real communication
 
-Write $D^{\mathrm{cc}}$ for deterministic bit complexity and $D_{\mathbb R}$ for the number of adaptive comparisons $u(x)<v(y)$ of arbitrary private real values, both in the worst case. For **every** promise relation,
+**Every deterministic bit lower bound for balanced eight-entry Index transfers to real comparisons with sixteen entries.** The outer relation and its promise stay the same.
 
 $$
 D^{\mathrm{cc}}(R\circ B_8^m)\le 50\,672\,D_{\mathbb R}(R\circ B_{16}^m).
 $$
 
-The [simulation](Lifting/Index/Balanced16.lean#L161) has no additive cost. Its [stronger form](Lifting/Index/Balanced16.lean#L101) chooses a fixed set of coordinates. The bit protocol's answer works for every promised completion of the bits on that set.
+Here $D^{\mathrm{cc}}$ counts bits and $D_{\mathbb R}$ counts adaptive comparisons $u(x)<v(y)$ of arbitrary private real values, both in the worst case. The [balanced simulation](Lifting/Index/Balanced16.lean#L161) has no additive loss. For [unrestricted tables](Lifting/Index/PromiseSimulation.lean#L141), the corresponding bound compares $I_{16}$ with $I_{256}$ at a factor of $22\,768$.
 
-For a finite answer set and a field $\mathbb F$, let $d_{\mathbb F}(R)$ be the least $d$ admitting one multilinear polynomial $p_j$ of degree at most $d$ per answer, with
+**Applications**
+
+- **Clause search.** For every unsatisfiable CNF, the unrestricted simulation improves to [a factor of 775](Lifting/ProofComplexity/IndexLifting.lean#L54), independently of clause width. The [same bound](Lifting/Index/SubcubeSimulation.lean#L49) holds whenever each answer is valid on a subcube or nowhere.
+- **Proof depth.** A family of $N$-variable CNFs of [width at most 27](Lifting/Pebbling/PTCProofDepth.lean#L45) has [linear-length Resolution refutations](Lifting/Pebbling/PTCProofDepth.lean#L54) but requires $\Omega(N/\log N)$ depth in [Stabbing Planes](Lifting/Pebbling/PTCProofDepth.lean#L114) and [binary semantic Cutting Planes](Lifting/Pebbling/PTCProofDepth.lean#L122).
+
+## Nullstellensatz degree
+
+**Over every field, Nullstellensatz degree lower-bounds real communication with sixteen-entry Index.** For a finite answer set, let $d_{\mathbb F}(R)$ be the least $d$ admitting one multilinear polynomial $p_j$ over $\mathbb F$ of degree at most $d$ per answer, such that for every Boolean input $z$,
 
 $$
-\sum_j p_j(z)=1 \quad\text{for every }z\in\{0,1\}^m,\qquad p_j(z)=0 \quad\text{if }(z,j)\notin R.
+\sum_j p_j(z)=1,\qquad p_j(z)=0\quad\text{whenever }(z,j)\notin R.
 $$
 
-For [finding a falsified clause](Lifting/ProofComplexity/IndexLifting.lean#L98), this is Boolean-cube Nullstellensatz degree.
+Then
 
-| Result | Lean proof |
-| --- | --- |
-| $d_{\mathbb F}(R)\le 608\,136\,D_{\mathbb R}(R\circ B_{16}^m)$ | [Balanced tables](Lifting/Index/SpacedRealDegree.lean#L74) · [Unrestricted tables of the same size](Lifting/Index/SpacedRealDegree.lean#L88) |
-| $d_{\mathbb F}(R)\le 3072\,D_{\mathbb R}(R\circ I_{256}^m)$ | [Repetition and degree](Lifting/Index/RealDegree.lean#L75) |
-| $D^{\mathrm{cc}}(R\circ I_{16}^m)\le 22\,768\,D_{\mathbb R}(R\circ I_{256}^m)$ | [All promises](Lifting/Index/PromiseSimulation.lean#L141) · [Factor 775 for subcube search](Lifting/Index/SubcubeSimulation.lean#L49) |
-| Algebraic tilings of $R\circ I_{16}^m$ have total rank at least $2^{\lfloor d_{\mathbb F}(R)/4\rfloor}/6$ | [Rank bound over every field](Lifting/Index/ConstantIndex.lean#L48) |
+$$
+d_{\mathbb F}(R)\le 608\,136\,D_{\mathbb R}(R\circ B_{16}^m)
+\le 608\,136\,D_{\mathbb R}(R\circ I_{16}^m).
+$$
 
-A separate [weighted Möbius rectangle lemma](Lifting/Index/WeightedRectangle.lean#L109) controls the coefficients of a rectangle's conditional probability given the lookup word.
+[Balanced Index](Lifting/Index/SpacedRealDegree.lean#L74) · [Unrestricted Index](Lifting/Index/SpacedRealDegree.lean#L88) · [CNF specialization](Lifting/ProofComplexity/IndexLifting.lean#L98) · [Factor 3072 with 256 entries](Lifting/Index/RealDegree.lean#L75)
 
-## Conical lifting and nondeterministic communication
+**Applications**
 
-Fix a word $b$ accepted by a predicate $P$. Suppose that forcing acceptance at $b$ requires fixing at least $d$ coordinates. Consider rectangles whose union covers every input pair with blockwise inner product $b$, and whose points all produce words accepted by $P$. With **sixteen bits per player per block**, [at least $2^d$ rectangles are necessary](Lifting/Conical/IP16.lean#L29).
+- **Algebraic tilings.** Every algebraic tiling of $R\circ I_{16}^m$ over $\mathbb F$ has [total rank at least $2^{\lfloor d_{\mathbb F}(R)/4\rfloor}/6$](Lifting/Index/ConstantIndex.lean#L48).
+- **Monotone computation.** For every $n\ge 2^{70}$, [a single monotone Boolean function](Lifting/Monotone/RealGenerationPadding.lean#L68) has a monotone Boolean circuit with at most $4n$ gates. It requires $2^{\Omega(n/\log n)}$ monotone real formula leaves, $\Omega(n/\log n)$ monotone real circuit depth and $2^{\Omega(n/\log n)}$ [monotone span program rows over every field](Lifting/Monotone/GenerationSpan.lean#L45).
 
-For example, covering the all-zero fiber while avoiding words of Hamming weight $k$ takes [at least $2^{m-k+1}$ rectangles](Lifting/Conical/IP16.lean#L52) for $1\le k\le m$. Fixing just $m-k$ zeros leaves room for all $k$ ones.
+## Conical degree
 
-The [conical decomposition](Lifting/Conical/Local.lean#L208) expresses the conditional mean of a nonnegative product as a nonnegative combination of subcubes. It also yields [nondeterministic bit lower bounds](Lifting/Conical/Nondeterministic.lean#L32), [fractional partition bounds](Lifting/Conical/Partition.lean#L120) and [approximate nonnegative rank bounds](Lifting/Conical/Rank.lean#L222).
+**Approximate conical degree gives an exponential lower bound on approximate nonnegative rank.** A conical junta of degree below $d$ is a nonnegative linear combination of indicators of subcubes fixing fewer than $d$ bits each.
 
-## Applications
+Let $f:\{0,1\}^m\to\mathbb R_{\ge 0}$ have uniform distance at least $\delta$ from every such junta. Let $G$ be [masked inner product](Lifting/Conical/Lifting.lean#L30) on 14 bits with one extra mask bit per player. If a matrix of nonnegative rank $r$ approximates $f\circ G^m$ entrywise to error $0\le\xi<\delta$, then
 
-* **Max 3-XOR.** For each fixed $0<\varepsilon<1$, a [common LP relaxation](Lifting/Conical/XORRelaxation.lean#L36) achieving factor $2-\varepsilon$ requires [exponentially many inequalities](Lifting/Conical/Max3XOR.lean#L78) in the number $N$ of variables. At factor two, [$2\binom{N}{3}$ inequalities suffice](Lifting/Conical/XOREndpoint.lean#L45).
-* **Monotone computation.** For every $n\ge 2^{70}$, [one monotone Boolean function](Lifting/Monotone/RealGenerationPadding.lean#L68) has a monotone Boolean circuit with at most $4n$ gates, yet needs $2^{\Omega(n/\log n)}$ monotone real formula leaves and $2^{\Omega(n/\log n)}$ monotone span program rows over every field. Its monotone real circuit depth is $\Omega(n/\log n)$.
-* **Proof depth.** A family of [CNFs of width at most 27 with linear-length Resolution refutations](Lifting/Pebbling/PTCProofDepth.lean#L45) requires $\Omega(N/\log N)$ depth in [Stabbing Planes](Lifting/Pebbling/PTCProofDepth.lean#L114) and [binary semantic Cutting Planes](Lifting/Pebbling/PTCProofDepth.lean#L122), where $N$ counts variables.
+$$
+r\bigl(\lVert f\rVert_2+\xi\bigr)^2\ge 4^d(\delta-\xi)^2,
+$$
 
-The proof guides distinguish formalized lower bounds from accompanying arguments for optimality. The earlier [deterministic low-discrepancy lifting theorem](https://github.com/cslib-community/cslib-frontier/blob/3123f7a02a63349fd318529fc27a5f8fe12ca28d/CslibFrontier/Computability/Communication/Lifting/LogarithmicLifting.lean#L141) for growing alphabets is re-exported from CSLib-frontier.
+where $\lVert f\rVert_2$ is the root mean square under the uniform distribution. The [general rank theorem](Lifting/Conical/Rank.lean#L222) applies to any balanced gadget admitting the required [weighted conical decomposition](Lifting/Conical/Local.lean#L208).
+
+**Applications**
+
+- **Nondeterministic communication.** With ordinary 16-bit inner product, covering even [one prescribed fiber](Lifting/Conical/IP16.lean#L29) by sound rectangles requires at least $2^d$ rectangles if the target word needs a certificate of size $d$. Rectangles may overlap. This gives [at least $d$ nondeterministic bits](Lifting/Conical/Nondeterministic.lean#L32) for the forced answer.
+- **Max 3-XOR.** For each fixed $0<\varepsilon<1$, every [common LP relaxation](Lifting/Conical/XORRelaxation.lean#L36) achieving factor $2-\varepsilon$ needs [$2^{\Omega_\varepsilon(N)}$ inequalities](Lifting/Conical/Max3XOR.lean#L78) on $N$ variables. At factor two, [$2\binom{N}{3}$ inequalities suffice](Lifting/Conical/XOREndpoint.lean#L45).
+
+## Proof guides
+
+[Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md)
 
 ## Check the proofs
 
@@ -72,8 +91,7 @@ import Lifting
 
 #check Cslib.Communication.Lifting.exists_balanced16_protocol
 #check Cslib.Communication.Lifting.Spaced.exists_partition_of_real_protocol
-#check Cslib.Communication.Conical.certificate_lifting_ip16
-#check Cslib.Communication.Conical.max3XOR_lp_lower_bound
+#check Cslib.Communication.Conical.HasSplit.pow_mul_sq_le_card_mul_of_approx_width
 ```
 
 For narrower imports use `Lifting.Index`, `Lifting.Conical` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
