@@ -36,6 +36,28 @@ Thus a linear $\Sigma_k^{\mathrm{cc}}$ lower bound requires $t\ge\log N-\log\log
 
 **What Lean checks.** The [geometric input](Lifting/Hierarchy/Geometry.lean#L41) is an explicit hypothesis. Lean proves [Alman's rigidity bound](Lifting/Hierarchy/Geometry.lean#L159) from it, then the transfer to all fixed levels. The [transfer](Lifting/Hierarchy/Separation.lean#L70) can also be used directly with a Walsh rigidity theorem. The [proof guide](Lifting/Hierarchy/README.md) gives the exact assumptions, upstream sources, covering bound and moment-matrix characterization.
 
+## Arthur–Merlin communication
+
+A cost-$c$ AM protocol samples a union of at most $2^c$ rectangles. Merlin sees the public randomness and names an accepting rectangle. The [AM proof map](Lifting/AM/README.md) separates the unconditional results about witnesses from the communication bounds that use external inputs.
+
+**What would a cheap protocol for Disjointness look like?** Fix a public tape and record the set of accepting labels at each intersecting input with at least two such labels. At cost $c=o(\sqrt n)$ and error $1/3$, on at least a quarter of tapes there must be
+
+$$
+2^{\Omega(\sqrt n/\log n)}
+$$
+
+**distinct sets** of this kind. The [Möbius zero-test](Lifting/AM/README.md#the-möbius-zero-test) turns a small family of sets into a low-weight polynomial correcting false acceptances. This [witness bound](Lifting/AM/WitnessDisj.lean) is unconditional. It even [holds on selected intersection sizes](Lifting/AM/LayerDisj.lean).
+
+**Communication bounds.** Let $A_\delta(N)$ be the AM cost of $N$-bit Disjointness with completeness $2/3$ and soundness $\delta$. Assuming Walsh rigidity, [for every $0<\alpha<2$](Lifting/AM/Precision.lean),
+
+$$
+\limsup_{t\to\infty}\frac{A_{2^{-t^\alpha}}(2^t)}{t^{1+\alpha/2}}\ge1.
+$$
+
+With the additional [coding input](Lifting/AM/CodeEvaluation.lean), [square Tribes and its complement](Lifting/AM/Tribes.lean) both require $\Omega((\log N)^{3/2})$ AM communication at error $1/3$ on the same infinitely many side lengths $N$. Even arbitrarily slowly vanishing soundness rules out uniform $O(\log N)$ cost for Disjointness.
+
+A superlogarithmic AM lower bound for a single **constant-error** Disjointness test remains open here. [Polylogarithmic AM cost for Disjointness would imply](Lifting/AM/Collapse.lean) $\mathrm{PH}^{\mathrm{cc}}\subseteq\mathrm{AM}^{\mathrm{cc}}$.
+
 ## Constant-size lifting
 
 The library proves four lifting theorems. The first three use fixed gadgets for all input lengths. The sum-of-squares theorem uses a fixed gadget when the degree lower bound is linear in the input length.
@@ -127,7 +149,7 @@ The [proof](Lifting/SoS/README.md) builds one weighted Gram matrix per address, 
 
 ## Proof guides
 
-[Communication hierarchy](Lifting/Hierarchy/README.md) · [Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
+[Communication hierarchy](Lifting/Hierarchy/README.md) · [Arthur–Merlin and zero-tests](Lifting/AM/README.md) · [Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
 
 ## Check the proofs
 
@@ -151,6 +173,10 @@ import Lifting
 #check Cslib.Communication.Hierarchy.hierarchy_of_prices
 #check Cslib.Communication.Hierarchy.fixed_budget_separation
 #check Cslib.Communication.Hierarchy.sigma_two_iff_moments
+#check Cslib.Communication.Hierarchy.AM.zero_test_coefficients
+#check Cslib.Communication.Hierarchy.AM.disj_selected_patterns
+#check Cslib.Communication.Hierarchy.AM.disj_power
+#check Cslib.Communication.Hierarchy.AM.joint_lower_bound
 #check Cslib.Communication.Lifting.exists_balanced16_protocol
 #check Cslib.Communication.Lifting.Spaced.exists_partition_of_real_protocol
 #check Cslib.Communication.Conical.HasSplit.pow_mul_sq_le_card_mul_of_approx_width
@@ -158,7 +184,7 @@ import Lifting
 #check Cslib.Communication.SoS.max3XOR_sdp_lower_bound
 ```
 
-For narrower imports use `Lifting.Hierarchy`, `Lifting.Index`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
+For narrower imports use `Lifting.Hierarchy`, `Lifting.AM`, `Lifting.Index`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
 
 ## Credits
 

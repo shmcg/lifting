@@ -36,6 +36,31 @@ open Cslib.Communication
 #print axioms Conical.xor_relaxation_factor_two
 #print axioms Conical.exists_xor_relaxation
 
+-- Möbius zero-tests and the structure of AM witnesses
+#print axioms Hierarchy.AM.zero_test_coefficients
+#print axioms Hierarchy.AM.disj_separator
+#print axioms Hierarchy.AM.selected_separator
+#print axioms Hierarchy.AM.disj_selected_patterns
+#print axioms Hierarchy.AM.disj_witness_bound
+#print axioms Hierarchy.AM.disj_witness_patterns_under_pruning
+#print axioms Hierarchy.AM.Marginals.separate_moment_obstruction
+#print axioms Hierarchy.AM.monotone_dnf_width
+#print axioms Hierarchy.AM.ph_subset_am_iff
+#print axioms Hierarchy.AM.polylog_simulation
+
+-- Communication bounds with explicit geometric and coding inputs
+#print axioms Hierarchy.AM.masked_lower
+#print axioms Hierarchy.AM.disj_step
+#print axioms Hierarchy.AM.disj_sharp
+#print axioms Hierarchy.AM.disj_power
+#print axioms Hierarchy.AM.disj_inverse
+#print axioms Hierarchy.AM.field64Squares_of_evaluation
+#print axioms Hierarchy.AM.goodSquares_of_field64
+#print axioms Hierarchy.AM.joint_lower_bound
+#print axioms Hierarchy.AM.promise_joint_lower_bound
+#print axioms Hierarchy.AM.tribes_lower
+#print axioms Hierarchy.AM.disj_vanishing
+
 -- Quantitative separations at all fixed levels, from explicit geometric hypotheses
 #print axioms Hierarchy.RectanglePrice.rank_gt
 #print axioms Hierarchy.walshRigidity_of_prices

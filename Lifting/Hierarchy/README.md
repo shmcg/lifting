@@ -74,3 +74,7 @@ $$
 A [coloring](MomentCover.lean) supplies moments by counting color classes. Conversely, [a degree-$d$ row outside the span of shorter rows](MomentSpan.lean) would force $2^d$ independent rows. The resulting [multiplication operators](MomentOperators.lean) are commuting idempotents, whose [common eigenbasis](MomentColor.lean) gives a coloring. [`sigma_two_iff_moments`](Moments.lean#L80) characterizes $\Sigma_2^{\mathrm{cc}}$ protocols. [`block_moment_gap`](MomentGap.lean) transfers the block lower bound to these matrices over every field.
 
 The [degeneration example](Degeneration.lean) illustrates why it matters to retain consistency. Its zero test contains the complement of inner product, although a deformation uses only $m+1$ products of linear forms away from zero. The limiting tensor has exact rank $2m+1$. [Interpolation](PowerRank.lean) bounds the rank of its $n$th tensor power by $(n+1)(m+1)^n$ over every field with at least $n+1$ distinct nonzero elements.
+
+## Arthur–Merlin protocols
+
+The [AM proof map](../AM/README.md) treats the same square Tribes function and its complement at constant error. It also explains how the [Möbius zero-test](../AM/README.md#the-möbius-zero-test) constrains false witnesses for Disjointness independently of the geometric input.

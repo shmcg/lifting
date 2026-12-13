@@ -237,4 +237,29 @@ public theorem sign_approximation (k : ℕ) (hk : 1 ≤ k) :
     rw [Nat.add_comm]
     exact (two_pow_succ _).trans (Nat.pow_le_pow_right (by decide) (final_budget t k))
 
+/-- Reserve half the error allowance of the rigidity theorem for public coins.
+For unions of rectangles the exponent is linear in the communication cost. -/
+public theorem union_sign_approximation [Fintype X] [Fintype Y] {t : ℕ}
+    {f : X → Y → Prop} (hf : S 1 t f) :
+    ∃ B : Matrix X Y (ZMod 3), 2 ^ 33 * errors (sign f) B ≤ Fintype.card (X × Y) ∧
+      B.rank ≤ 2 ^ (5951 * (t + 1)) := by
+  obtain ⟨B, herr, hrank⟩ := approximate hf 33
+  refine ⟨(2 : ZMod 3) • B - ones X Y, ?_, ?_⟩
+  · refine (Nat.mul_le_mul_left _ (card_le_card ?_)).trans herr
+    rintro ⟨x, y⟩ hp
+    have hn := (mem_filter.mp hp).2
+    refine mem_filter.mpr ⟨mem_univ _, fun he => hn ?_⟩
+    change out 1 f x y = B x y at he
+    change sign f x y = (2 : ZMod 3) * B x y - 1
+    rw [← he]
+    by_cases h : f x y <;> simp [sign, out, branch, h]
+    decide
+  · refine (Matrix.rank_sub_le _ _).trans ?_
+    have hB := (Matrix.rank_smul_le (2 : ZMod 3) B).trans hrank
+    refine (Nat.add_le_add hB rank_ones).trans ?_
+    rw [Nat.add_comm]
+    refine (two_pow_succ _).trans (Nat.pow_le_pow_right (by decide) ?_)
+    simp only [budget, pow_one, one_mul]
+    omega
+
 end Cslib.Communication.Hierarchy
