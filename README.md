@@ -2,13 +2,14 @@
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
-Three lifting theorems use gadgets of fixed size, independent of the number of input bits.
+The library proves four lifting theorems. The first three use fixed gadgets for all input lengths. The sum-of-squares theorem uses a fixed gadget when the degree lower bound is linear in the input length.
 
 | Lower bound for | Transfers to | Applications |
 | --- | --- | --- |
 | [Deterministic communication](#deterministic-communication-to-real-communication) | Real communication | Clause search and proof depth |
 | [Nullstellensatz degree](#nullstellensatz-degree) | Real communication and algebraic tiling rank | Monotone formulas, circuits and span programs |
 | [Conical degree](#conical-degree) | Approximate nonnegative rank | Nondeterministic communication and Max 3-XOR LPs |
+| [Sum of squares](#sum-of-squares) | Exact and approximate PSD rank | Max 3-XOR SDPs |
 
 For a search relation $R$ on $m$ bits, $R\circ G^m$ asks Alice and Bob for a valid answer on the word $z_i=G(x_i,y_i)$. Every answer is allowed outside the promise. In the Index gadget $I_q$, Alice holds an address $a\in[q]$ and Bob a set $Y\subseteq[q]$. The output is $\mathbf 1[a\in Y]$. Balanced Index $B_q$ requires $|Y|=q/2$.
 
@@ -66,9 +67,29 @@ where $\lVert f\rVert_2$ is the root mean square under the uniform distribution.
 - **Nondeterministic communication.** With ordinary 16-bit inner product, covering even [one prescribed fiber](Lifting/Conical/IP16.lean#L29) by sound rectangles requires at least $2^d$ rectangles if the target word needs a certificate of size $d$. Rectangles may overlap. This gives [at least $d$ nondeterministic bits](Lifting/Conical/Nondeterministic.lean#L32) for the forced answer.
 - **Max 3-XOR.** For each fixed $0<\varepsilon<1$, every [common LP relaxation](Lifting/Conical/XORRelaxation.lean#L36) achieving factor $2-\varepsilon$ needs [$2^{\Omega_\varepsilon(N)}$ inequalities](Lifting/Conical/Max3XOR.lean#L78) on $N$ variables. At factor two, [$2\binom{N}{3}$ inequalities suffice](Lifting/Conical/XOREndpoint.lean#L45).
 
+## Sum of squares
+
+**A constant relative sum-of-squares gap at linear degree lifts to exponential PSD rank with a constant-size gadget.** Let $k\ge 1$ and let $f:\{0,1\}^n\to[0,M]$ have degree at most $2(k-1)$. Suppose a linear functional $\Lambda$ satisfies
+
+$$
+\Lambda(1)=1,\qquad \Lambda(p^2)\ge 0\quad(\deg p<k),\qquad \Lambda(f)\le-\delta
+$$
+
+for some $\delta>0$. For every positive even $q$ with $qk\ge 32n$, any real PSD factorization of $f\circ B_q^n$ in dimension $r$ satisfies
+
+$$
+rM\ge 2^{k/2}\delta.
+$$
+
+The [proof](Lifting/SoS/README.md) builds one weighted Gram matrix per address, then keeps the principal block indexed by sets of size below $k$. The [Fourier error estimate](Lifting/SoS/Lifting.lean#L53) also gives an [approximation theorem](Lifting/SoS/Balanced.lean#L68). If $f$ has uniform distance at least $\delta$ from sums of squares of polynomials of degree below $k$, entrywise error $0\le\xi\le\delta$ gives $r(M+\xi)\ge 2^{k/2}(\delta-\xi)$, with no degree restriction on $f$.
+
+[Balanced Index](Lifting/SoS/Balanced.lean#L46) · [Masked Index](Lifting/SoS/Lifting.lean#L80) · [Approximate masked Index](Lifting/SoS/Approx.lean#L51)
+
+**Application to Max 3-XOR.** For each fixed $0<\varepsilon<1$, every [common SDP relaxation](Lifting/SoS/SDP.lean#L34) achieving factor $2-\varepsilon$ on $N$ variables needs [matrix dimension $2^{\Omega_\varepsilon(N)}$](Lifting/SoS/SDP.lean#L90). The proof includes the [SoS gap](Lifting/SoS/XORGap.lean#L129) and the [passage from an arbitrary affine slice of the PSD cone to slack factorizations](Lifting/SoS/SDP.lean#L67), including slices with no positive definite point.
+
 ## Proof guides
 
-[Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md)
+[Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
 
 ## Check the proofs
 
@@ -92,9 +113,11 @@ import Lifting
 #check Cslib.Communication.Lifting.exists_balanced16_protocol
 #check Cslib.Communication.Lifting.Spaced.exists_partition_of_real_protocol
 #check Cslib.Communication.Conical.HasSplit.pow_mul_sq_le_card_mul_of_approx_width
+#check Cslib.Communication.SoS.balancedIndex_lower_bound
+#check Cslib.Communication.SoS.max3XOR_sdp_lower_bound
 ```
 
-For narrower imports use `Lifting.Index`, `Lifting.Conical` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
+For narrower imports use `Lifting.Index`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
 
 ## Credits
 

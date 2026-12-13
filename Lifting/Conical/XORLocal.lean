@@ -24,6 +24,7 @@ number by character cancellation.
 ## Main results
 
 * `totalDegree_score_le` bounds the degree of the fraction of satisfied equations.
+* `exists_xor_moments` specifies the represented moments and sets the others to zero.
 * `exists_xor_functional` gives a normalized local functional attaining score one.
 -/
 
@@ -137,20 +138,31 @@ private theorem localLaw_subcube (T : Fin M → Finset (Fin N)) (b : Fin M → B
   rw [← sum_filter, ← sum_div]
   exact div_nonneg (character_sum_nonneg E hc f hf) (by positivity)
 
-/-- Boundary expansion gives a normalized linear functional nonnegative on every
-subcube of width below `d`. It assigns probability one to every equation, even when
-no global assignment simultaneously satisfies them all. -/
-theorem exists_xor_functional [NeZero M] (T : Fin M → Finset (Fin N)) (b : Fin M → Bool)
+/-- The local functional has precisely the prescribed moments on small boundaries,
+and every nonzero moment comes from such a boundary. This extra information lets
+the sum-of-squares argument identify the blocks of its moment matrix. -/
+theorem exists_xor_moments [NeZero M] (T : Fin M → Finset (Fin N)) (b : Fin M → Bool)
     (hd : 0 < d)
     (h : ∀ S : Finset (Fin M), 0 < S.card → S.card ≤ 10 * d →
       S.card < 5 * (boundary T S).card) :
     ∃ Λ : ((Fin N → Bool) → ℝ) →ₗ[ℝ] ℝ, Λ 1 = 1 ∧
-      (∀ τ, width τ < d → 0 ≤ Λ (subcube τ)) ∧ Λ (score T b) = 1 := by
+      (∀ τ, width τ < d → 0 ≤ Λ (subcube τ)) ∧ Λ (score T b) = 1 ∧
+      (∀ S : Finset (Fin M), #S ≤ 5 * d → Λ (chi ℝ (boundary T S)) = chi ℝ S b) ∧
+      (∀ A, Λ (chi ℝ A) ≠ 0 → ∃ S, #S ≤ 5 * d ∧ boundary T S = A) := by
   have h1 : localLaw T b d 1 = 1 := by
     have hz := localLaw_moment T b h (S := ∅) (by simp)
     have hconst : chi ℝ (∅ : Finset (Fin N)) = 1 := by ext x; simp
     rwa [boundary_empty, hconst, chi_empty] at hz
-  refine ⟨localLaw T b d, h1, fun _ hτ => localLaw_subcube T b h hτ, ?_⟩
+  have hrep (A) (ha : localLaw T b d (chi ℝ A) ≠ 0) :
+      ∃ S, #S ≤ 5 * d ∧ boundary T S = A := by
+    by_contra! hn
+    apply ha
+    simp only [localLaw, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
+      fourierCoeffₗ_apply, fourierCoeff_chi]
+    refine sum_eq_zero fun S hS => ?_
+    simp [(hn S (mem_filter.mp hS).2).symm]
+  refine ⟨localLaw T b d, h1, fun _ hτ => localLaw_subcube T b h hτ, ?_,
+    fun _ hS => localLaw_moment T b h hS, hrep⟩
   have hi (i : Fin M) : localLaw T b d (1 + signVal (b i) • chi ℝ (T i)) = 2 := by
     have he := localLaw_moment T b h (S := {i}) (by rw [card_singleton]; omega)
     rw [boundary_singleton, chi_singleton] at he
@@ -160,5 +172,17 @@ theorem exists_xor_functional [NeZero M] (T : Fin M → Finset (Fin N)) (b : Fin
   simp only [hi, smul_eq_mul, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   have hm : (M : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
   field_simp
+
+/-- Boundary expansion gives a normalized linear functional nonnegative on every
+subcube of width below `d`. It assigns probability one to every equation, even when
+no global assignment simultaneously satisfies them all. -/
+theorem exists_xor_functional [NeZero M] (T : Fin M → Finset (Fin N)) (b : Fin M → Bool)
+    (hd : 0 < d)
+    (h : ∀ S : Finset (Fin M), 0 < S.card → S.card ≤ 10 * d →
+      S.card < 5 * (boundary T S).card) :
+    ∃ Λ : ((Fin N → Bool) → ℝ) →ₗ[ℝ] ℝ, Λ 1 = 1 ∧
+      (∀ τ, width τ < d → 0 ≤ Λ (subcube τ)) ∧ Λ (score T b) = 1 := by
+  obtain ⟨Λ, hΛ, hpos, hs, _⟩ := exists_xor_moments T b hd h
+  exact ⟨Λ, hΛ, hpos, hs⟩
 
 end Cslib.Communication.Conical

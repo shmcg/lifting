@@ -36,6 +36,21 @@ open Cslib.Communication
 #print axioms Conical.xor_relaxation_factor_two
 #print axioms Conical.exists_xor_relaxation
 
+-- Sum of squares, PSD rank and common semidefinite relaxations
+#print axioms SoS.exists_local_gram
+#print axioms SoS.GramSplit.tensor
+#print axioms SoS.maskedIndex_approximation
+#print axioms SoS.maskedIndex_lower_bound
+#print axioms SoS.maskedIndex_approx_lower_bound
+#print axioms SoS.balancedIndex_lower_bound
+#print axioms SoS.balancedIndex_approx_lower_bound
+#print axioms SoS.xor_sos_gap
+#print axioms SoS.max3XOR_psd_lower_bound
+#print axioms SoS.approx_slack
+#print axioms SoS.closed_psd_rank
+#print axioms SoS.IsXORSDP.factors
+#print axioms SoS.max3XOR_sdp_lower_bound
+
 -- Circuit and proof complexity
 #print axioms Cslib.Circuits.Monotone.exists_linear_circuit_hard_real_formula
 #print axioms Cslib.Pebbling.ptcLiftedCNF_bounds
