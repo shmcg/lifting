@@ -1,0 +1,14 @@
+name = "lifting"
+version = "0.1.0"
+defaultTargets = ["Lifting"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier.git"
+rev = "3123f7a02a63349fd318529fc27a5f8fe12ca28d"
+
+[[lean_lib]]
+name = "Lifting"

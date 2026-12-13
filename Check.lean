@@ -1,0 +1,66 @@
+import Lifting
+import Lean.Util.CollectAxioms
+
+/-!
+# Checking the main results
+
+Run `lake env lean Check.lean` after `lake build`. In an editor, follow any
+name below to its proof. The final command checks the entire local theorem
+collection, including results outside this list.
+-/
+
+open Cslib.Communication
+
+-- Real comparisons, deterministic protocols and algebraic tilings
+#print axioms Lifting.exists_balanced16_protocol
+#print axioms Lifting.exists_constant_index_protocol
+#print axioms Lifting.exists_protocol_of_subcube_search
+#print axioms Lifting.weighted_mobius_rectangle
+#print axioms Lifting.rank_sum_ge_of_no_partition
+#print axioms Lifting.Spaced.exists_partition_of_real_protocol
+#print axioms Lifting.Spaced.exists_partition_of_index16_protocol
+#print axioms Lifting.exists_partition_of_real_protocol
+#print axioms Cslib.Logic.PL.CNF.exists_partition_of_balanced16Search
+
+-- Conical lifting and its consequences
+#print axioms Conical.Mixing.expansion
+#print axioms Conical.certificate_lifting_ip16
+#print axioms Conical.ip16_zero_vs_weight
+#print axioms Conical.le_ecomplexity_ip16
+#print axioms Conical.certificateComplexityFor_le_ecomplexityFun_ip16
+#print axioms Conical.HasSplit.partition
+#print axioms Conical.partition_upper
+#print axioms Conical.HasSplit.pow_mul_sq_le_card_mul_of_approx_width
+#print axioms Conical.xor_gap
+#print axioms Conical.max3XOR_lp_lower_bound
+#print axioms Conical.xor_relaxation_factor_two
+#print axioms Conical.exists_xor_relaxation
+
+-- Circuit and proof complexity
+#print axioms Cslib.Circuits.Monotone.exists_linear_circuit_hard_real_formula
+#print axioms Cslib.Pebbling.ptcLiftedCNF_bounds
+#print axioms Cslib.Pebbling.refutableInSize_ptcLiftedCNF
+#print axioms Cslib.Pebbling.le_real_depth_ptcLiftedCNF
+#print axioms Cslib.Pebbling.le_sp_depth_ptcLiftedCNF
+#print axioms Cslib.Pebbling.le_semanticCP_depth_ptcLiftedCNF
+
+-- The earlier deterministic theorem is imported from CSLib-frontier.
+#print axioms Lifting.exists_decisionTree_logarithmic
+
+-- Select by source module because the project keeps the original Cslib namespaces.
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let mut checked : Nat := 0
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    unless (`Lifting).isPrefixOf mod do continue
+    for decl in data.constants do
+      unless decl.isTheorem || decl.isAxiom do continue
+      let axioms ← collectAxioms decl.name
+      for ax in axioms do
+        unless allowed.contains ax do
+          throwError "{decl.name} in {mod} depends on unexpected axiom {ax}"
+      checked := checked + 1
+  if checked == 0 then throwError "No local theorems found"
+  logInfo m!"Axiom audit passed for {checked} local theorem and axiom declarations."

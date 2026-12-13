@@ -1,0 +1,22 @@
+name: Lean
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "false"
+      - name: Fetch Mathlib dependencies
+        run: python3 scripts/cache.py
+      - name: Build the library
+        run: lake build --wfail --iofail
+      - name: Check theorem imports and axioms
+        run: lake env lean Check.lean

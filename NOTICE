@@ -1,0 +1,25 @@
+Lifting theorems in communication complexity
+Copyright 2026 Sam McGuire and the contributors named in the source files.
+
+This package adapts the Lean sources and proof guides from two revisions
+of the CSLib-frontier fork at https://github.com/shmcg/complexitylib.
+
+  59c68487e416518debb4af7eb0608c1fdace4ea0
+  Index lifting, monotone circuits, pebbling and proof complexity.
+  Includes the balanced simulation from eed954b86e38b4c27057acd0bd05c54d6dec67ff.
+
+  4d9514f168a552b8ff98d5555cc26bc701a91345
+  Conical lifting, nondeterministic communication and Max 3-XOR.
+
+Module paths, imports and documentation have been adapted for a standalone
+Lake package. Original author and copyright headers are retained.
+
+Lifting/Index/Comap.lean contains the local input transformations from
+CslibFrontier/Logics/Propositional/StabbingPlanes/LowerBounds.lean
+by Samuel Schlesinger. Lifting/ProofComplexity/SplitInequality.lean contains
+the inequality splitting lemma from CslibFrontier/Computability/Communication/
+Lifting/DagLifting/CuttingPlanes.lean by Karn Seth. Both excerpts use the
+public declarations of the first revision above. The corresponding declarations
+in the upstream dependency are private.
+
+These sources are distributed under the Apache License, Version 2.0.
