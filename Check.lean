@@ -36,6 +36,30 @@ open Cslib.Communication
 #print axioms Conical.xor_relaxation_factor_two
 #print axioms Conical.exists_xor_relaxation
 
+-- Quantitative separations at all fixed levels, from explicit geometric hypotheses
+#print axioms Hierarchy.RectanglePrice.rank_gt
+#print axioms Hierarchy.walshRigidity_of_prices
+#print axioms Hierarchy.sign_approximation
+#print axioms Hierarchy.ipCost_step
+#print axioms Hierarchy.growth_sharp
+#print axioms Hierarchy.hierarchy_of_rigidity
+#print axioms Hierarchy.hierarchy_of_prices
+#print axioms Hierarchy.tribes_gap
+#print axioms Hierarchy.no_linear_flip
+#print axioms Hierarchy.prescribed_budget
+#print axioms Hierarchy.fixed_budget_separation
+#print axioms Hierarchy.tribes_cover_gap
+#print axioms Hierarchy.P.flip_bound
+#print axioms Hierarchy.P.flip_upper
+#print axioms Hierarchy.cover_iff_moments
+#print axioms Hierarchy.sigma_two_iff_moments
+#print axioms Hierarchy.block_moment_gap
+#print axioms Hierarchy.Degeneration.ip_of_zero_protocol
+#print axioms Hierarchy.Degeneration.degeneration_identity
+#print axioms Hierarchy.Degeneration.rank_lower
+#print axioms Hierarchy.Degeneration.rank_upper
+#print axioms Hierarchy.Degeneration.power_rank_bound
+
 -- Sum of squares, PSD rank and common semidefinite relaxations
 #print axioms SoS.exists_local_gram
 #print axioms SoS.GramSplit.tensor

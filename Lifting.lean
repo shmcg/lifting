@@ -3,6 +3,7 @@ module
 public import CslibFrontier.Computability.Communication.Lifting.LogarithmicLifting
 public import Lifting.Index
 public import Lifting.Conical
+public import Lifting.Hierarchy
 public import Lifting.SoS
 public import Lifting.Applications
 

@@ -1,6 +1,38 @@
-# Constant-size lifting in communication complexity
+# Lifting and the communication polynomial hierarchy
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
+
+## Separating the two polarities at every fixed level
+
+**At every fixed level $k \ge 2$, reversing the first quantifier can raise the cost from $t$ to $\Omega_k(t^{2k/(2k-1)})$.** The [hierarchy theorem](Lifting/Hierarchy/Separation.lean#L83) derives this from the Euclidean tensor price properties used in Josh Alman's Walsh–Hadamard rigidity argument.
+
+Let $S_k$ and $P_k$ be the costs of alternating rectangle formulas with $k$ layers, starting with OR ($\Sigma_k$) and AND ($\Pi_k$), respectively. Cost is maximum log fan-in. The complete AND-rooted tree $U_{k,t}$ has fan-in $2^t$ and $N=2^{kt}$ bits per player. It satisfies
+
+$$
+P_k(U_{k,t})\le t,\qquad
+S_k(U_{k,t})=\Omega_k\!\left(t^{2k/(2k-1)}\right)
+\quad\text{for infinitely many }t.
+$$
+
+| Level | AND-rooted cost | OR-rooted lower bound infinitely often |
+| --- | --- | --- |
+| 2, [square Tribes](Lifting/Hierarchy/Separation.lean#L91) | $O(\log N)$ | $\Omega((\log N)^{4/3})$ |
+| 3 | $O(\log N)$ | $\Omega((\log N)^{6/5})$ |
+| 4 | $O(\log N)$ | $\Omega((\log N)^{8/7})$ |
+
+[Padding](Lifting/Hierarchy/Budgets.lean#L69) gives a separation for **each fixed positive integer $a$**. Some family has $P_k\le (\log N)^a$ while every constant multiple of that budget fails for $S_k$ at arbitrarily large lengths. The family can depend on $k$ and $a$. Separating the usual classes $\Pi_k^{\mathrm{cc}}$ and $\Sigma_k^{\mathrm{cc}}$ requires a single family beating **all** polylogarithmic budgets on the hard side. This remains open.
+
+**What would be optimal?** For general families on $N$ bits per player, the strongest target is **$O(\log N)$ versus $\Omega(N)$**. Linear cost is always enough by sending one input. If one polarity has constant cost, [both do](Lifting/Hierarchy/Simulation.lean#L25) at fixed depth. In fact, for $k\ge 2$, [expanding the first two layers](Lifting/Hierarchy/Expansion.lean#L84) gives
+
+$$
+S_k(f)\le t2^t+2t+1\quad\text{whenever }P_k(f)\le t.
+$$
+
+Thus a linear lower bound requires $t\ge\log N-\log\log N-O(1)$. For the balanced tree, $t=(\log N)/k$, so the hard cost is at most $O(N^{1/k}\log N)$. A superpolylogarithmic lower bound for that tree would already separate the full classes.
+
+**What Lean checks.** The [geometric input](Lifting/Hierarchy/Geometry.lean#L41) is an explicit hypothesis. Lean proves [Alman's rigidity bound](Lifting/Hierarchy/Geometry.lean#L159) from it, then the transfer to all fixed levels. The [transfer](Lifting/Hierarchy/Separation.lean#L70) can also be used directly with a Walsh rigidity theorem. The [proof guide](Lifting/Hierarchy/README.md) gives the exact assumptions, upstream sources, covering bound and moment-matrix characterization.
+
+## Constant-size lifting
 
 The library proves four lifting theorems. The first three use fixed gadgets for all input lengths. The sum-of-squares theorem uses a fixed gadget when the degree lower bound is linear in the input length.
 
@@ -91,7 +123,7 @@ The [proof](Lifting/SoS/README.md) builds one weighted Gram matrix per address, 
 
 ## Proof guides
 
-[Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
+[Communication hierarchy](Lifting/Hierarchy/README.md) · [Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
 
 ## Check the proofs
 
@@ -112,6 +144,9 @@ To explore the results in Lean, open a file in the project and follow a declarat
 ```lean
 import Lifting
 
+#check Cslib.Communication.Hierarchy.hierarchy_of_prices
+#check Cslib.Communication.Hierarchy.fixed_budget_separation
+#check Cslib.Communication.Hierarchy.sigma_two_iff_moments
 #check Cslib.Communication.Lifting.exists_balanced16_protocol
 #check Cslib.Communication.Lifting.Spaced.exists_partition_of_real_protocol
 #check Cslib.Communication.Conical.HasSplit.pow_mul_sq_le_card_mul_of_approx_width
@@ -119,7 +154,7 @@ import Lifting
 #check Cslib.Communication.SoS.max3XOR_sdp_lower_bound
 ```
 
-For narrower imports use `Lifting.Index`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
+For narrower imports use `Lifting.Hierarchy`, `Lifting.Index`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
 
 ## Credits
 
