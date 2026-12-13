@@ -87,6 +87,8 @@ The [proof](Lifting/SoS/README.md) builds one weighted Gram matrix per address, 
 
 **Application to Max 3-XOR.** For each fixed $0<\varepsilon<1$, every [common SDP relaxation](Lifting/SoS/SDP.lean#L34) achieving factor $2-\varepsilon$ on $N$ variables needs [matrix dimension $2^{\Omega_\varepsilon(N)}$](Lifting/SoS/SDP.lean#L90). The proof includes the [SoS gap](Lifting/SoS/XORGap.lean#L129) and the [passage from an arbitrary affine slice of the PSD cone to slack factorizations](Lifting/SoS/SDP.lean#L67), including slices with no positive definite point.
 
+**Related work.** The Gram matrix argument builds on ideas of Pravesh K. Kothari and Andrew D. Lin in [*Exponential Lower Bounds on Semidefinite Programming Relaxations for CSPs*](https://eccc.weizmann.ac.il/report/2026/355/). Their [Theorem 2.1 in revision 4](https://eccc.weizmann.ac.il/report/2026/355/revision/4/download/#page=7) gives a $2^{\Omega_\varepsilon(N/\log^2 N)}$ size lower bound for factor $2-\varepsilon$ on Max 3-XOR. It also covers predicates whose satisfying assignments support a pairwise uniform distribution, for any fixed improvement over a random assignment. The [earlier revision 3](https://eccc.weizmann.ac.il/report/2026/355/revision/3/download/#page=3) stated a linear exponent for this broader class. The Lean proof here obtains the linear exponent for Max 3-XOR using a constant number of copies per variable.
+
 ## Proof guides
 
 [Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
