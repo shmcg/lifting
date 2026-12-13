@@ -12,8 +12,8 @@ public import Lifting.Hierarchy.Formula
 
 Each player gets a separate bit at each leaf of a complete tree. A local
 substitution can put any rectangle at a leaf by supplying its two membership
-bits. Thus a lower bound against the opposite polarity for any relation
-transfers to the single fixed tree of the same depth and fan-in.
+bits. Thus a Σₖ lower bound for any relation of Πₖ cost at most t transfers
+to the complete Πₖ tree of depth k and fan-in 2^t.
 -/
 
 @[expose] public section
@@ -42,12 +42,12 @@ theorem card_input (k t : ℕ) : Fintype.card (Input k t) = 2 ^ ((2 ^ t) ^ k) :=
 instance instNonemptyInput (k t : ℕ) : Nonempty (Input k t) :=
   Fintype.card_pos_iff.mp (by rw [card_input]; exact Nat.pow_pos (by decide))
 
-/-- The complete OR-rooted formula. At depth zero the two leaf bits are ANDed. -/
+/-- The complete Σₖ formula. At depth zero the two leaf bits are ANDed. -/
 def tree : (k t : ℕ) → Input k t → Input k t → Prop
   | 0, _, x, y => x = true ∧ y = true
   | k + 1, t, x, y => ∃ i, branch k (tree k t (x i) (y i))
 
-/-- The complete AND-rooted formula, dual to `tree`. -/
+/-- The complete Πₖ formula, dual to `tree`. -/
 def U (k t : ℕ) (x y : Input k t) : Prop := ¬ tree k t x y
 
 /-- Encode one arbitrary formula into the complete tree by local functions. -/
@@ -84,21 +84,21 @@ theorem S.of_tree {X Y : Type} {k t : ℕ} {f : X → Y → Prop}
     intro i
     exact ih (fun x => a x i) (fun y => b y i) (fun _ _ => Iff.rfl)
 
-/-- Local reductions to a complete AND-rooted formula. -/
+/-- Local reductions to the complete Πₖ formula. -/
 theorem P.to_U {X Y : Type} {k t : ℕ} {f : X → Y → Prop} (h : P k t f) :
     ∃ (a : X → Input k t) (b : Y → Input k t), ∀ x y, f x y ↔ U k t (a x) (b y) := by
   obtain ⟨a, b, hab⟩ := S.to_tree h
   refine ⟨a, b, fun x y => ?_⟩
   rw [U, ← hab, not_not]
 
-/-- The complete formula is in the AND-rooted class of the indicated cost. -/
+/-- The complete Πₖ formula has cost at most t. -/
 theorem U_mem (k t : ℕ) : P k t (U k t) := by
   apply S.of_tree id id
   intro x y
   exact not_not
 
-/-- An opposite-polarity upper bound for the complete formula applies to every relation
-with the given AND-rooted cost. -/
+/-- Any Σₖ upper bound for the complete Πₖ formula applies to every relation
+of Πₖ cost at most t. -/
 theorem U_hard {X Y : Type} {f : X → Y → Prop} {k t b : ℕ} (hf : P k t f)
     (h : S k b (U k t)) : S k b f := by
   obtain ⟨u, v, huv⟩ := hf.to_U

@@ -14,9 +14,9 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # Alternating rectangle formulas
 
-The cost is the maximum log fan-in. A positive level starts with OR.
-Each subsequent gate is written as the negation of another OR, giving the
-dual leaf convention by De Morgan. Repeating children pads smaller fan-ins.
+At depth k ≥ 1, S and P express cost bounds for Σₖ and Πₖ respectively.
+Cost is the maximum log fan-in. De Morgan duality encodes each AND as a
+negated OR. Repeating children pads smaller fan-ins.
 -/
 
 @[expose] public section
@@ -28,13 +28,13 @@ variable {X Y : Type}
 /-- Leave a rectangle unchanged at the bottom, complement a lower-level formula otherwise. -/
 def branch (k : ℕ) (p : Prop) : Prop := if k = 0 then p else ¬ p
 
-/-- Depth `k`, top OR, fan-in at most `2 ^ t`. Depth zero is a rectangle. -/
+/-- A Σₖ protocol of cost at most `t` for positive `k`. Depth zero is a rectangle. -/
 def S : ℕ → ℕ → (X → Y → Prop) → Prop
   | 0, _, f => ∃ a : X → Prop, ∃ b : Y → Prop, ∀ x y, f x y ↔ a x ∧ b y
   | k + 1, t, f => ∃ g : Fin (2 ^ t) → X → Y → Prop,
       (∀ i, S k t (g i)) ∧ ∀ x y, f x y ↔ ∃ i, branch k (g i x y)
 
-/-- The dual class uses a top AND and the dual leaf convention. -/
+/-- A Πₖ protocol of cost at most `t` is a Σₖ protocol for the complement. -/
 def P (k t : ℕ) (f : X → Y → Prop) : Prop := S k t (fun x y => ¬ f x y)
 
 abbrev Word (m : ℕ) := Fin m → Bool

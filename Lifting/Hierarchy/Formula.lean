@@ -75,7 +75,7 @@ theorem S.merge {ι : Type} [Fintype ι] [Nonempty ι] {g : ι → X → Y → P
       exact ⟨(e l).1, (he _ x y).mpr ⟨(e l).2, hl⟩⟩
 
 /-- The elementary upper bound from sending the left input. At higher levels
-the opposite polarity is padded using repeated copies of a single child. -/
+we pad the formula by repeating a single child. -/
 theorem S.enumerate [Fintype X] [Nonempty X] (hk : 1 ≤ k) (hX : Fintype.card X ≤ 2^t)
     (f : X → Y → Prop) : S k t f := by
   induction k generalizing f with

@@ -2,33 +2,37 @@
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
-## Separating the two polarities at every fixed level
+## Separating $\Sigma_k^{\mathrm{cc}}$ from $\Pi_k^{\mathrm{cc}}$ at fixed polylogarithmic cost
 
-**At every fixed level $k \ge 2$, reversing the first quantifier can raise the cost from $t$ to $\Omega_k(t^{2k/(2k-1)})$.** The [hierarchy theorem](Lifting/Hierarchy/Separation.lean#L83) derives this from the Euclidean tensor price properties used in Josh Alman's Walsh–Hadamard rigidity argument.
+For every fixed $k\ge 2$, the [hierarchy theorem](Lifting/Hierarchy/Separation.lean#L83) gives a family of functions with a logarithmic $\Pi_k^{\mathrm{cc}}$ protocol and a superlogarithmic $\Sigma_k^{\mathrm{cc}}$ lower bound at infinitely many input lengths. The proof assumes the Euclidean tensor geometry properties used in Josh Alman's Walsh–Hadamard rigidity argument.
 
-Let $S_k$ and $P_k$ be the costs of alternating rectangle formulas with $k$ layers, starting with OR ($\Sigma_k$) and AND ($\Pi_k$), respectively. Cost is maximum log fan-in. The complete AND-rooted tree $U_{k,t}$ has fan-in $2^t$ and $N=2^{kt}$ bits per player. It satisfies
+Write $\Sigma_k^{\mathrm{cc}}(f)$ and $\Pi_k^{\mathrm{cc}}(f)$ for the minimum communication costs with $k$ alternating quantifier blocks, starting with $\exists$ and $\forall$, respectively. We measure cost by the maximum number of bits in a block.
+
+The complete $\Pi_k^{\mathrm{cc}}$ formula $U_{k,t}$ has fan-in $2^t$ and $N=2^{kt}$ bits per player. For infinitely many $t$,
 
 $$
-P_k(U_{k,t})\le t,\qquad
-S_k(U_{k,t})=\Omega_k\!\left(t^{2k/(2k-1)}\right)
-\quad\text{for infinitely many }t.
+\Pi_k^{\mathrm{cc}}(U_{k,t})\le t,\qquad
+\Sigma_k^{\mathrm{cc}}(U_{k,t})=\Omega_k\!\left(t^{2k/(2k-1)}\right).
 $$
 
-| Level | AND-rooted cost | OR-rooted lower bound infinitely often |
+| Level | $\Pi_k^{\mathrm{cc}}$ upper bound | $\Sigma_k^{\mathrm{cc}}$ lower bound infinitely often |
 | --- | --- | --- |
 | 2, [square Tribes](Lifting/Hierarchy/Separation.lean#L91) | $O(\log N)$ | $\Omega((\log N)^{4/3})$ |
 | 3 | $O(\log N)$ | $\Omega((\log N)^{6/5})$ |
 | 4 | $O(\log N)$ | $\Omega((\log N)^{8/7})$ |
 
-[Padding](Lifting/Hierarchy/Budgets.lean#L69) gives a separation for **each fixed positive integer $a$**. Some family has $P_k\le (\log N)^a$ while every constant multiple of that budget fails for $S_k$ at arbitrarily large lengths. The family can depend on $k$ and $a$. Separating the usual classes $\Pi_k^{\mathrm{cc}}$ and $\Sigma_k^{\mathrm{cc}}$ requires a single family beating **all** polylogarithmic budgets on the hard side. This remains open.
+[Padding](Lifting/Hierarchy/Budgets.lean#L69) gives a separation for **every fixed positive integer $a$**. There is a family $f$ with $\Pi_k^{\mathrm{cc}}(f)=O((\log N)^a)$ and $\Sigma_k^{\mathrm{cc}}(f)\notin O((\log N)^a)$. Complementing $f$ gives the reverse separation.
 
-**What would be optimal?** For general families on $N$ bits per player, the strongest target is **$O(\log N)$ versus $\Omega(N)$**. Linear cost is always enough by sending one input. If one polarity has constant cost, [both do](Lifting/Hierarchy/Simulation.lean#L25) at fixed depth. In fact, for $k\ge 2$, [expanding the first two layers](Lifting/Hierarchy/Expansion.lean#L84) gives
+The family may depend on $a$. Proving $\Sigma_k^{\mathrm{cc}}\ne\Pi_k^{\mathrm{cc}}$ for the full classes requires **one family** with a polylogarithmic $\Pi_k^{\mathrm{cc}}$ upper bound whose $\Sigma_k^{\mathrm{cc}}$ cost exceeds every polylogarithmic bound. This remains open for $k\ge 2$.
+
+**What would be optimal?** The strongest target is $\Pi_k^{\mathrm{cc}}(f)=O(\log N)$ and $\Sigma_k^{\mathrm{cc}}(f)=\Omega(N)$. Sending one input always costs $N$ bits. Conversely, [constant $\Pi_k^{\mathrm{cc}}$ cost implies constant $\Sigma_k^{\mathrm{cc}}$ cost](Lifting/Hierarchy/Simulation.lean#L25) at fixed depth. For $k\ge 2$, [expanding the first two layers](Lifting/Hierarchy/Expansion.lean#L84) gives
 
 $$
-S_k(f)\le t2^t+2t+1\quad\text{whenever }P_k(f)\le t.
+\Pi_k^{\mathrm{cc}}(f)\le t \quad\Longrightarrow\quad
+\Sigma_k^{\mathrm{cc}}(f)\le t2^t+2t+1.
 $$
 
-Thus a linear lower bound requires $t\ge\log N-\log\log N-O(1)$. For the balanced tree, $t=(\log N)/k$, so the hard cost is at most $O(N^{1/k}\log N)$. A superpolylogarithmic lower bound for that tree would already separate the full classes.
+Thus a linear $\Sigma_k^{\mathrm{cc}}$ lower bound requires $t\ge\log N-\log\log N-O(1)$. For the balanced tree, $t=(\log N)/k$, so $\Sigma_k^{\mathrm{cc}}(U_{k,t})=O(N^{1/k}\log N)$. A superpolylogarithmic lower bound for that tree would already separate the full classes.
 
 **What Lean checks.** The [geometric input](Lifting/Hierarchy/Geometry.lean#L41) is an explicit hypothesis. Lean proves [Alman's rigidity bound](Lifting/Hierarchy/Geometry.lean#L159) from it, then the transfer to all fixed levels. The [transfer](Lifting/Hierarchy/Separation.lean#L70) can also be used directly with a Walsh rigidity theorem. The [proof guide](Lifting/Hierarchy/README.md) gives the exact assumptions, upstream sources, covering bound and moment-matrix characterization.
 

@@ -84,7 +84,7 @@ theorem split_inner_product (hk : 1 ≤ k) (hs : 1 ≤ s) (hsr : s ≤ r) {t : �
     exact prescribed_blocks hsr z.val
   exact (S.merge hk hI hg).congr (fun x y => (odd x y).symm)
 
-/-- A reversal of polarity for block tests would recursively speed up inner product. -/
+/-- A cheap Σₖ protocol for the block tests would speed up inner product recursively. -/
 theorem ipCost_step (hk : 1 ≤ k) (m : ℕ) (s : ℕ) (hs : 1 ≤ s)
     (hsr : s ≤ (ipCost k m + 1)^2) :
     ipCost k (s*m) ≤ s + blockCost k m :=

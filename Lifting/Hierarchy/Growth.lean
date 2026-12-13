@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Growth under blocking
 
-The lower bound on inner product forces a gap when the outer polarity changes.
+The inner product lower bound forces a gap between the Σₖ and Πₖ costs of the block problem.
 All estimates use natural powers, so the proof does not need logarithms or limits.
 -/
 

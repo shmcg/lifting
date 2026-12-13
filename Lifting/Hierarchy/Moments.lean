@@ -75,7 +75,7 @@ theorem cover_iff_witness {V W : X → Y → Prop} {t : ℕ} :
     exact ⟨A, B, fun x y h => (he x y).mp (hv x y h),
       fun i x y ha hb h => (he x y).mpr ⟨i, ha, hb⟩ (hw x y h)⟩
 
-/-- Complete characterization of a depth-two OR-rooted protocol. Each member
+/-- Characterization of Σ₂ protocols. Each member
 of a cover of the positive inputs needs its own consistent moment matrix. -/
 theorem sigma_two_iff_moments (F : Type) [Field F] {f : X → Y → Prop} {t : ℕ} :
     S 2 t f ↔ ∃ W : Fin (2^t) → X → Y → Prop,

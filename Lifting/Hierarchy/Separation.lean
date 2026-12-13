@@ -13,7 +13,7 @@ public import Lifting.Hierarchy.Universal
 public import Lifting.Hierarchy.Padding
 
 /-!
-# A quantitative polarity separation at every fixed level
+# Separating Σₖ from Πₖ at fixed communication cost
 
 The proof takes Walsh rigidity as a hypothesis. Geometry.lean derives it
 from the properties of Euclidean rectangle prices.
@@ -64,9 +64,9 @@ theorem budget_large (rigid : WalshRigidity) (hk : 1 ≤ k) (T : ℕ) :
     omega
   exact h.trans (Nat.le_add_right _ _)
 
-/-- The canonical complete formula separates the two polarities at every
-positive depth. No constants in the approximation to the leading coefficient
-depend on input length. -/
+/-- For each fixed k ≥ 1, the complete formula has Πₖ cost at most t and
+Σₖ cost at least (b/a)^(1/(2k−1)) t^(2k/(2k−1)) for arbitrarily large t.
+The constants a and b are independent of the input length. -/
 theorem hierarchy_of_rigidity (rigid : WalshRigidity) (hk : 1 ≤ k)
     (a b : ℕ) (hb : 0 < b) (hab : b * (2*k)^(2*k) < a * (2*k-1)^(2*k-1)) :
     ∀ T : ℕ, ∃ t ≥ T, P k t (U k t) ∧
@@ -79,7 +79,7 @@ theorem hierarchy_of_rigidity (rigid : WalshRigidity) (hk : 1 ≤ k)
   exact hgap.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hle _))
 
 /-- The main theorem from the Euclidean rectangle-price properties.
-For each fixed k the hard exponent is 2k/(2k−1). -/
+For each fixed k the exponent in the Σₖ lower bound is 2k/(2k−1). -/
 theorem hierarchy_of_prices (prices : HasRectanglePrices) (hk : 1 ≤ k)
     (a b : ℕ) (hb : 0 < b) (hab : b * (2*k)^(2*k) < a * (2*k-1)^(2*k-1)) :
     ∀ T : ℕ, ∃ t ≥ T, P k t (U k t) ∧
@@ -97,8 +97,8 @@ theorem tribes_gap (prices : HasRectanglePrices) (a b : ℕ) (hb : 0 < b)
   rw [U_two] at h
   exact ⟨t, ht, tribes_mem t, h⟩
 
-/-- In particular the complete tree admits no opposite-polarity simulation
-of cost linear in its log fan-in, even with an arbitrary constant factor. -/
+/-- The complete tree has Πₖ cost at most t. For each constant A,
+its Σₖ cost exceeds A times t for arbitrarily large t. -/
 theorem no_linear_flip (prices : HasRectanglePrices) (hk : 1 ≤ k) (A T : ℕ) :
     ∃ t ≥ T, P k t (U k t) ∧ ¬ S k (A*t) (U k t) := by
   let d := 2*k

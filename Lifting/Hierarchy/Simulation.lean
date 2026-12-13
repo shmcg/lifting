@@ -10,8 +10,8 @@ public import Lifting.Hierarchy.Universal
 /-!
 # Reversing the top gate by sending the leaf bits
 
-At fixed positive depth, either polarity of constant cost forces constant
-cost in the other. No finiteness assumption on the original inputs is needed.
+At fixed depth k ≥ 1, constant Πₖ cost implies constant Σₖ cost and conversely.
+No finiteness assumption on the original inputs is needed.
 -/
 
 public section

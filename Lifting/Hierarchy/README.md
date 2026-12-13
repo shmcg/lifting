@@ -1,23 +1,31 @@
-# A separation at every fixed level from Walsh rigidity
+# Separating $\Sigma_k^{\mathrm{cc}}$ from $\Pi_k^{\mathrm{cc}}$ at fixed polylogarithmic cost
 
 Import `Lifting.Hierarchy` and open `Cslib.Communication.Hierarchy`. The main theorem is [`hierarchy_of_prices`](Separation.lean#L83). The same argument starts from an explicit matrix rigidity bound in [`hierarchy_of_rigidity`](Separation.lean#L70).
 
 ## Model and statement
 
-[`S k t f`](Basic.lean) means that $f$ has a depth-$k$ alternating rectangle formula starting with OR, with every fan-in at most $2^t$. A bottom OR takes rectangles as inputs. A bottom AND takes their complements. The definition uses De Morgan duality, so the AND-rooted class `P k t f` is `S k t` for the complement. Cost is the least such $t$. Logs are base two.
+A $\Sigma_k^{\mathrm{cc}}$ protocol has $k$ alternating quantifier blocks starting with $\exists$. A $\Pi_k^{\mathrm{cc}}$ protocol starts with $\forall$. Equivalently, these are depth-$k$ alternating formulas starting with OR and AND, respectively. A bottom OR takes rectangles as inputs. A bottom AND takes their complements.
 
-The [complete tree](Universal.lean) $U_{k,t}$ starts with AND and has one input bit per player per leaf. There are $N=(2^t)^k$ bits on each side. A leaf can test any rectangle after local substitutions. This makes $U_{k,t}$ universal for the AND-rooted class of that depth and cost.
+We measure cost by the maximum number of bits in a quantifier block, equivalently the ceiling of the maximum log fan-in. Logs are base two. The [Lean definitions](Basic.lean) correspond to the following cost bounds.
 
-Let $d=2k$. For **every** fixed $k\ge 1$ and positive integers $b,a$ satisfying
+| Communication bound | Lean proposition |
+| --- | --- |
+| $\Sigma_k^{\mathrm{cc}}(f)\le t$ | `S k t f` |
+| $\Pi_k^{\mathrm{cc}}(f)\le t$ | `P k t f` |
+
+The [complete $\Pi_k^{\mathrm{cc}}$ formula](Universal.lean) $U_{k,t}$ has fan-in $2^t$ and one input bit per player per leaf, so $N=2^{kt}$ bits per player. By local substitutions at the leaves, it computes every $f$ with $\Pi_k^{\mathrm{cc}}(f)\le t$.
+
+Assume Walsh rigidity. Fix $k\ge 1$ and let $d=2k$. For any positive integers $a,b$ with $b/a<(d-1)^{d-1}/d^d$, there are arbitrarily large $t$ such that
 
 $$
-\frac{b}{a}<\frac{(d-1)^{d-1}}{d^d},
+\Pi_k^{\mathrm{cc}}(U_{k,t})\le t,\qquad
+b\,t^d \le a\bigl(\Sigma_k^{\mathrm{cc}}(U_{k,t})\bigr)^{d-1}.
 $$
 
-there are arbitrarily large $t$ with $P_k(U_{k,t})\le t$ such that every OR-rooted formula of cost $u$ for this function satisfies $b t^d\le a u^{d-1}$. In particular, [at level two](Separation.lean#L91),
+In particular, [at level two](Separation.lean#L91),
 
 $$
-\limsup_{t\to\infty}\frac{S_2(\mathrm{Tribes}_{2^t})}{t^{4/3}}
+\limsup_{t\to\infty}\frac{\Sigma_2^{\mathrm{cc}}(\mathrm{Tribes}_{2^t})}{t^{4/3}}
 \ge \frac{3}{4^{4/3}}.
 $$
 
@@ -31,19 +39,27 @@ The geometric input is [`HasRectanglePrices`](Geometry.lean#L63). For each bit l
 
 The proof of existence of the prices remains external to this package. See OpenAI, [*The logarithmic exponent of finite Fourier transforms*, §2](https://mathcommunity.github.io/oai-math-revised/papers/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026/paper.pdf). The upstream Lean development uses [Lean 4.34.1](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/lean-toolchain), while this package pins [Lean 4.37.0-rc2](../../lean-toolchain). Relevant upstream results include the [spectral plane](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/LinearAlgebra/SpectralBooks/EveryField.lean), [endpoint formulas](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/LinearAlgebra/FiniteFourier/PhaseRegroup.lean), [character-table price](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/LinearAlgebra/FiniteFourier/CharacterSaturation.lean) and [spectral subadditivity](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/LinearAlgebra/FiniteFourier/PhaseValueLaws.lean). The local theorem takes the specialized price properties as an argument. It introduces no project axiom.
 
-## Why reversing the top gate costs more
+## The $\Sigma_k^{\mathrm{cc}}$ lower bound
 
 1. **Approximate a formula.** [Linear tests](Hash.lean) over $\mathbb F_3$ detect nonzero inputs. At a gate with error budget $2^{-e}$, reserve half for the tests and divide the other half among the children. The root uses constantly many tests at constant error. [The resulting sign matrix](Approximation.lean#L216) has log-rank $O_k((t+1)^k)$.
-2. **Start with the optimal cost.** Let $p(m)$ be the minimum OR-rooted cost for $I_m(x,a,y,b)=x\cdot y\oplus a\oplus b$. Flipping a mask exchanges signs. Restricting the masks to zero and applying rigidity gives [a lower bound](Separation.lean#L33) $m\le C_k(p(m)+1)^{2k}$.
-3. **Test many blocks.** For $r=(p(m)+1)^2$, let $D(m)$ be the OR-rooted cost of the [conjunction of $r$ independent copies](Blocks.lean) of $I_m$. Merging the top ANDs costs just $p(m)+\lceil\log r\rceil$ on the other side. Using this block count avoids needing a matching upper bound on $p$.
+2. **Start with the optimal protocol.** For masked inner product $I_m(x,a,y,b)=x\cdot y\oplus a\oplus b$, flipping a mask complements the answer. Thus $p(m)=\Sigma_k^{\mathrm{cc}}(I_m)=\Pi_k^{\mathrm{cc}}(I_m)$. Restricting both masks to zero and applying rigidity gives [a lower bound](Separation.lean#L33) $m\le C_k(p(m)+1)^{2k}$.
+3. **Test many blocks.** Let $B_m$ be the [conjunction of $r=(p(m)+1)^2$ independent copies](Blocks.lean) of $I_m$ and put $D(m)=\Sigma_k^{\mathrm{cc}}(B_m)$. Merging the top AND gates gives $\Pi_k^{\mathrm{cc}}(B_m)\le p(m)+\lceil\log r\rceil$. Choosing $r$ as a function of $p(m)$ avoids needing a matching upper bound on $p$.
 4. **Guess the block answers.** For $1\le s\le r$, guess an odd-parity word of $s$ answers. Each check is a local substitution into the conjunction, with unused blocks fixed to true. The guess merges with the outer OR. Thus [`ipCost_step`](Recurrence.lean#L88) gives $p(sm)\le s+D(m)$.
 5. **Iterate.** If $D$ were too small at every large length, taking $s=\lfloor D(m)/(d-1)\rfloor$ would shrink $(p(m)+1)^d/m$ by a fixed factor at every step. This contradicts step 2. [Growth](Growth.lean) controls the integer rounding and [Sharp](Sharp.lean) absorbs the logarithmic overhead. Universality transfers the gap to $U_{k,t}$.
 
 ## Fixed budgets and the full hierarchy
 
-[Before passing to the complete tree](Budgets.lean), the block problem uses only polynomially many bits in the easy budget. [Padding](Padding.lean) therefore gives, for each positive integer $a$, a family on $N=2^n$ bits per player with AND-rooted cost at most $n^a$ and OR-rooted cost $\Omega_{k,a}((n^a)^{2k/(2k-1)})$ infinitely often. The padding is nonuniform. Complementing reverses the two polarities.
+The [block problem](Budgets.lean) uses only polynomially many input bits in the $\Pi_k^{\mathrm{cc}}$ budget. For each fixed integer $a\ge 1$, [nonuniform padding](Padding.lean) gives a family $f$ on $N=2^n$ bits per player with
 
-This gives a different family for each budget. A full class separation needs **one** family with a polylogarithmic easy cost and no polylogarithmic hard cost. For unrestricted families the extremal target is logarithmic versus linear. The [leaf-bit simulation](Simulation.lean) rules out constant versus linear. For $k\ge2$, the [expansion bound](Expansion.lean#L84) is $t2^t+2t+1$. For the complete balanced tree this is $O(N^{1/k}\log N)$, so a linear lower bound would require a different construction.
+$$
+\Pi_k^{\mathrm{cc}}(f)\le n^a \quad\text{for all }n,\qquad
+\Sigma_k^{\mathrm{cc}}(f)=\Omega_{k,a}\!\left(n^{2ka/(2k-1)}\right)
+\quad\text{for infinitely many }n.
+$$
+
+Complementing $f$ interchanges $\Sigma_k^{\mathrm{cc}}$ and $\Pi_k^{\mathrm{cc}}$. The family may depend on $a$. To separate the full classes, one family must have a polylogarithmic $\Pi_k^{\mathrm{cc}}$ protocol and no polylogarithmic $\Sigma_k^{\mathrm{cc}}$ protocol.
+
+The optimal target is logarithmic $\Pi_k^{\mathrm{cc}}$ cost versus linear $\Sigma_k^{\mathrm{cc}}$ cost. The [leaf-bit simulation](Simulation.lean) rules out constant versus linear. For $k\ge 2$, the [expansion bound](Expansion.lean#L84) gives $\Sigma_k^{\mathrm{cc}}(f)\le t2^t+2t+1$ whenever $\Pi_k^{\mathrm{cc}}(f)\le t$. For the balanced tree this upper bound is $O(N^{1/k}\log N)$, so a linear lower bound would require a different construction.
 
 ## Covers, moments and cancellation
 
@@ -55,6 +71,6 @@ $$
 \operatorname{rank}(\mu_{A\cup B})_{|A|\le d,\ |B|\le 2d}\le K.
 $$
 
-A [coloring](MomentCover.lean) supplies moments by counting color classes. Conversely, [a degree-$d$ row outside the span of shorter rows](MomentSpan.lean) would force $2^d$ independent rows. The resulting [multiplication operators](MomentOperators.lean) are commuting idempotents, whose [common eigenbasis](MomentColor.lean) gives a coloring. [`sigma_two_iff_moments`](Moments.lean#L80) characterizes entire second-level protocols. [`block_moment_gap`](MomentGap.lean) transfers the block lower bound to these matrices over every field.
+A [coloring](MomentCover.lean) supplies moments by counting color classes. Conversely, [a degree-$d$ row outside the span of shorter rows](MomentSpan.lean) would force $2^d$ independent rows. The resulting [multiplication operators](MomentOperators.lean) are commuting idempotents, whose [common eigenbasis](MomentColor.lean) gives a coloring. [`sigma_two_iff_moments`](Moments.lean#L80) characterizes $\Sigma_2^{\mathrm{cc}}$ protocols. [`block_moment_gap`](MomentGap.lean) transfers the block lower bound to these matrices over every field.
 
 The [degeneration example](Degeneration.lean) illustrates why it matters to retain consistency. Its zero test contains the complement of inner product, although a deformation uses only $m+1$ products of linear forms away from zero. The limiting tensor has exact rank $2m+1$. [Interpolation](PowerRank.lean) bounds the rank of its $n$th tensor power by $(n+1)(m+1)^n$ over every field with at least $n+1$ distinct nonzero elements.
