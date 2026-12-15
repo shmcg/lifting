@@ -64,7 +64,7 @@ The library proves four lifting theorems. The first three use fixed gadgets for 
 
 | Lower bound for | Transfers to | Applications |
 | --- | --- | --- |
-| [Deterministic communication](#deterministic-communication-to-real-communication) | Real communication | Clause search and proof depth |
+| [Deterministic communication](#deterministic-communication-to-real-communication) | Real communication | End of Line, End of Potential Line, clause search and proof depth |
 | [Nullstellensatz degree](#nullstellensatz-degree) | Real communication and algebraic tiling rank | Monotone formulas, circuits and span programs |
 | [Conical degree](#conical-degree) | Approximate nonnegative rank | Nondeterministic communication and Max 3-XOR LPs |
 | [Sum of squares](#sum-of-squares) | Exact and approximate PSD rank | Max 3-XOR SDPs |
@@ -85,6 +85,23 @@ Here $D^{\mathrm{cc}}$ counts bits and $D_{\mathbb R}$ counts adaptive compariso
 
 - **Clause search.** For every unsatisfiable CNF, the unrestricted simulation improves to [a factor of 775](Lifting/ProofComplexity/IndexLifting.lean#L54), independently of clause width. The [same bound](Lifting/Index/SubcubeSimulation.lean#L49) holds whenever each answer is valid on a subcube or nowhere.
 - **Proof depth.** A family of $N$-variable CNFs of [width at most 27](Lifting/Pebbling/PTCProofDepth.lean#L45) has [linear-length Resolution refutations](Lifting/Pebbling/PTCProofDepth.lean#L54) but requires $\Omega(N/\log N)$ depth in [Stabbing Planes](Lifting/Pebbling/PTCProofDepth.lean#L114) and [binary semantic Cutting Planes](Lifting/Pebbling/PTCProofDepth.lean#L122).
+
+### End of Line and End of Potential Line
+
+A [critical block sensitivity bound](Lifting/Lines/Transfer.lean#L39) gives
+$\mathrm{cbs}(R)\le 288\cdot50{,}672\,D_{\mathbb R}(R\circ B_{16}^m)$.
+This detects hard search problems even when their algebraic degree is constant.
+
+For the following explicit families, $N$ counts vertices and $m$ counts input bits.
+Both use $O(N)$ bits. The degree bounds hold over every field.
+
+| Search problem | Real communication after balanced Index | Algebraic degree |
+| --- | --- | --- |
+| [End of Line](Lifting/Lines/HostBounds.lean#L36), in-degree and out-degree at most three | [$\Omega(N/(1+\log N)^3)$](Lifting/Lines/HostBounds.lean#L88) | [Exactly one](Lifting/Lines/HostBounds.lean#L105) |
+| [End of Potential Line](Lifting/Lines/GridDefs.lean#L51), two bits per pointer | [$\Theta(\sqrt N)$](Lifting/Lines/GridBounds.lean#L47) | [At most four](Lifting/Lines/GridDegree.lean#L216) |
+
+The [EOL tiling](Lifting/Lines/HostBounds.lean#L115) has total rank at most $1+32m$.
+The grid allows multiple paths. Its communication bound holds whether the answer names a sink or its predecessor. The degree bound uses the sink convention. The [proof guide](Lifting/Lines/README.md) describes the graph constructions and the reduction to unique disjointness.
 
 ## Nullstellensatz degree
 
@@ -149,7 +166,7 @@ The [proof](Lifting/SoS/README.md) builds one weighted Gram matrix per address, 
 
 ## Proof guides
 
-[Communication hierarchy](Lifting/Hierarchy/README.md) · [Arthur–Merlin and zero-tests](Lifting/AM/README.md) · [Balanced Index and degree](Lifting/Index/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
+[Communication hierarchy](Lifting/Hierarchy/README.md) · [Arthur–Merlin and zero-tests](Lifting/AM/README.md) · [Balanced Index and degree](Lifting/Index/README.md) · [EOL and EOPL](Lifting/Lines/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
 
 ## Check the proofs
 
@@ -178,13 +195,17 @@ import Lifting
 #check Cslib.Communication.Hierarchy.AM.disj_power
 #check Cslib.Communication.Hierarchy.AM.joint_lower_bound
 #check Cslib.Communication.Lifting.exists_balanced16_protocol
+#check Cslib.Communication.Lifting.Lines.real_of_cbs
+#check Cslib.Communication.Lifting.Lines.Host.real_lower
+#check Cslib.Communication.Lifting.Lines.Grid.sqrt_lower
+#check Cslib.Communication.Lifting.Lines.Grid.sqrt_upper
 #check Cslib.Communication.Lifting.Spaced.exists_partition_of_real_protocol
 #check Cslib.Communication.Conical.HasSplit.pow_mul_sq_le_card_mul_of_approx_width
 #check Cslib.Communication.SoS.balancedIndex_lower_bound
 #check Cslib.Communication.SoS.max3XOR_sdp_lower_bound
 ```
 
-For narrower imports use `Lifting.Hierarchy`, `Lifting.AM`, `Lifting.Index`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
+For narrower imports use `Lifting.Hierarchy`, `Lifting.AM`, `Lifting.Index`, `Lifting.Lines`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
 
 ## Credits
 

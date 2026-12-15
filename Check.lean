@@ -22,6 +22,28 @@ open Cslib.Communication
 #print axioms Lifting.exists_partition_of_real_protocol
 #print axioms Cslib.Logic.PL.CNF.exists_partition_of_balanced16Search
 
+-- Critical block sensitivity, End of Line and End of Potential Line
+#print axioms Lifting.Lines.bit_of_cbs
+#print axioms Lifting.Lines.real_of_cbs
+#print axioms Lifting.Lines.Host.total
+#print axioms Lifting.Lines.Host.bounded_degree
+#print axioms Lifting.Lines.Host.size_lower
+#print axioms Lifting.Lines.Host.size_wires
+#print axioms Lifting.Lines.Host.cbs
+#print axioms Lifting.Lines.Host.real_lower
+#print axioms Lifting.Lines.Host.degree_one
+#print axioms Lifting.Lines.Host.rank_sum_le
+#print axioms Lifting.Lines.Grid.total
+#print axioms Lifting.Lines.Grid.bounded_degree
+#print axioms Lifting.Lines.Grid.potential
+#print axioms Lifting.Lines.Grid.cbs
+#print axioms Lifting.Lines.Grid.sqrt_lower
+#print axioms Lifting.Lines.Grid.sqrt_upper
+#print axioms Lifting.Lines.Grid.degree_le_four
+#print axioms Lifting.Lines.Grid.Variant.narrow_real
+#print axioms Lifting.Lines.Grid.Variant.narrow_upper
+#print axioms Lifting.Lines.Grid.Variant.wide_real
+
 -- Conical lifting and its consequences
 #print axioms Conical.Mixing.expansion
 #print axioms Conical.certificate_lifting_ip16
