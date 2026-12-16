@@ -175,12 +175,13 @@ private theorem probe_fourth {g : Probe → ℝ} {b : ℝ} (hb : 0 ≤ b) (hgb :
       refine le_trans (sq_expect_le_expect_sq univ (fun t => g t ^ 2)) ?_
       exact expect_le_expect fun _ _ => le_of_eq (pow_mul _ 2 2).symm
 
+-- The gain (1 + 2^(-20))² absorbs the factor (1 - 2^(-22))⁴.
 private theorem probe_large {f : Reveal → ℝ} {g : Probe → ℝ}
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hgb : (𝔼 v, g v) = b)
-    (hf : ∀ u, |f u - a| ≤ a / 2 ^ 32)
+    (hf : ∀ u, |f u - a| ≤ a / 2 ^ 22)
     {v : Probe} (hv : b / 256 < |g v - b|) :
     a ^ 4 * b ^ 4 ≤ 𝔼 u : Reveal, 𝔼 i : Bool, f u ^ 4 * g (i, u i) ^ 4 := by
-  let r : ℝ := 1 - 1 / 2 ^ 32
+  let r : ℝ := 1 - 1 / 2 ^ 22
   have hr : 0 ≤ r := by norm_num [r]
   calc
     _ ≤ (r * a) ^ 4 * ((1 + 1 / 1048576) * b ^ 2) ^ 2 := by
@@ -204,12 +205,12 @@ theorem tag_step (f : Reveal → ℝ) (g : Probe → ℝ)
     (hf : ∀ u, f u ∈ Set.Icc 0 1) (hg : ∀ v, g v ∈ Set.Icc 0 1) :
     (𝔼 u, f u) ^ 4 * (𝔼 v, g v) ^ 4 ≤
       (𝔼 u : Reveal, 𝔼 i : Bool, f u ^ 4 * g (i, u i) ^ 4) +
-        (2 : ℝ) ^ 256 * (𝔼 u, (f u - 𝔼 w, f w) ^ 4) := by
+        (2 : ℝ) ^ 94 * (𝔼 u, (f u - 𝔼 w, f w) ^ 4) := by
   let a := 𝔼 u, f u
   let b := 𝔼 v, g v
   have ha : 0 ≤ a := expect_nonneg fun u _ => (hf u).1
   have hb : 0 ≤ b := expect_nonneg fun v _ => (hg v).1
-  by_cases h : ∀ u, |f u - a| ≤ a / 2 ^ 32
+  by_cases h : ∀ u, |f u - a| ≤ a / 2 ^ 22
   · apply le_add_of_le_of_nonneg _
       (mul_nonneg (by positivity) (expect_nonneg fun _ _ => by positivity))
     by_cases hg' : ∀ v, |g v - b| ≤ b / 256
@@ -222,9 +223,10 @@ theorem tag_step (f : Reveal → ℝ) (g : Probe → ℝ)
     apply le_add_of_nonneg_of_le
       (expect_nonneg fun _ _ => expect_nonneg fun _ _ => by positivity)
     have h₁ : b ≤ 1 := expect_le univ_nonempty fun v _ => (hg v).2
+    -- 64 atoms and a fourth-power loss of (2^22)^4 cost 2^(6 + 88).
     have h₂ := atom_le_expect (fun t => (f t - a) ^ 4) (fun _ => by positivity) u
     rw [show Fintype.card Reveal = 64 by decide, Nat.cast_ofNat] at h₂
-    have h₃ := pow_le_pow_left₀ (by positivity : 0 ≤ a / 2 ^ 32) hu.le 4
+    have h₃ := pow_le_pow_left₀ (by positivity : 0 ≤ a / 2 ^ 22) hu.le 4
     rw [Even.pow_abs (show Even 4 from ⟨2, rfl⟩)] at h₃
     calc
       _ ≤ a ^ 4 * 1 ^ 4 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hb h₁ _) (by positivity)

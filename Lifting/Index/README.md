@@ -8,7 +8,7 @@ output a valid answer for the vector of membership bits.
 
 $$
 D^{\mathrm{cc}}(R\circ B_8^m)
-\ \le\ 50\,672\,D_{\mathbb R}(R\circ B_{16}^m).
+\ \le\ 3\,253\,D_{\mathbb R}(R\circ B_{16}^m).
 $$
 
 A bit protocol charges one unit for a bit sent by either player. A real protocol
@@ -18,11 +18,10 @@ an answer at each leaf. We allow all answers outside the promise on the logical
 string.
 
 [Balanced16.lean](Balanced16.lean) proves a stronger statement. Given a depth-$c$
-comparison tree, fix $I\subseteq[m]$ of size at most $2^{50\,000c}$. The bit
-protocol looks only at the smaller inputs on $I$. For **every** completion of
-the lookup bits outside $I$, the original tree gives the bit protocol's answer
-on some pair of inputs realizing that completion. The pair may vary with the
-completion. The answer stays fixed.
+comparison tree, fix $I\subseteq[m]$ of size at most $2^{2\,833c}$. The bit
+protocol looks only at the smaller inputs on $I$. For each smaller input, one rectangle
+covers **every** completion of the lookup bits outside $I$. Every pair in it reaches the same leaf. The proof records
+the comparison path alongside the answer to distinguish repeated labels.
 
 This last quantifier matters. A set of even-parity strings can realize both
 values of every coordinate while missing half the cube. To handle arbitrary
@@ -92,7 +91,7 @@ sets meeting block $i$. For $0\le f,g\le1$ on addresses and probes, respectively
 the [one-sided hitting lemma](MaskHit.lean) applies when
 
 $$
-2^{256}\sum_i J_i(f)^2 < (\mathbb E f)^4(\mathbb E g)^4 .
+2^{94}\sum_i J_i(f)^2 < (\mathbb E f)^4(\mathbb E g)^4 .
 $$
 
 Then some address and probe in the two supports give zero in every coordinate.
@@ -106,17 +105,25 @@ estimate](TagStep.lean) and its [product form](TagProduct.lean) give
 
 $$
 (\mathbb E h)^4(\mathbb E g)^4
-\le \mathbb E[h(U)g(P)]+2^{256}\sum_i\mathbb E(h-E_i h)^4 .
+\le \mathbb E[h(U)g(P)]+2^{94}\sum_i\mathbb E(h-E_i h)^4 .
 $$
 
 The fourth-moment bound applied after centering on block $i$ makes the last
 expectation at most $J_i(f)^2$. Thus the joint expectation is positive.
 No influence condition on the retained columns is needed.
 
+The coefficient comes from the 64 possible reveals. A deviation larger
+than a $2^{-22}$ fraction of the mean costs at most $64(2^{22})^4=2^{94}$
+in the fourth moment. Below this threshold the large-probe case works because
+$(1-2^{-22})^4(1+2^{-20})^2\ge1$.
+
+[Seven.lean](Seven.lean) separately verifies the manuscript’s fourth-moment
+lemma for uniform seven-subsets. The simulation above uses masked probes.
+
 ## Paying for the simulation
 
 When $c=0$, every string can be realized and the fixed output suffices.
-Suppose $c\ge1$. Set $J=336c$, $\epsilon=1/128$ and
+Suppose $c\ge1$. Set $J=210c$, $\epsilon=1/128$ and
 $u=(1-\epsilon)^J\epsilon^c$.
 
 1. **Split the comparisons.** Sort the public rows by Alice's current real
@@ -127,14 +134,15 @@ $u=(1-\epsilon)^J\epsilon^c$.
    columns. Ordering ensures that for each column one of the two halves works.
    This costs two bits per split. Bob loses a factor of at most two per completed
    comparison. Alice retains at least a fraction $u$ of her representatives.
-   The [split induction](ComparisonSplit.lean) lists at most $4^J$ stopping row
-   sets and at most $(33/16)^J32^c$ exceptional sets at the cutoff, each of
-   density $2^{-J}$. Avoiding private density $u$ in every exceptional set
-   forces termination before the cutoff.
+   The [split induction](ComparisonSplit.lean) bounds each family of stopping
+   and cutoff sets by $M=(257/128)^J256^c\le 2^{220c}$. Both have two retry
+   branches and two branches that consume a comparison, so the same recurrence
+   works for both. Indeed, $2+2/256=257/128$. Each cutoff has density $2^{-J}$.
+   Avoiding private density $u$ in every cutoff forces earlier termination.
 
 2. **Fix the important coordinates.** Average out the row copies of each stopping
-   set's indicator. For $\xi=2^{-49\,000c}$ the [energy bound](TagEnergy.lean)
-   selects one $I$ with $|I|\xi\le64\cdot4^J$ such that each remaining influence
+   set's indicator. For $\xi=2^{-2604c}$ the [energy bound](TagEnergy.lean)
+   selects one $I$ with $|I|\xi\le64 M$ such that each remaining influence
    has mean at most $\xi$ over uniform restrictions on $I$. Indeed, removing
    the degree discount on a block increases the energy by an amount proportional
    to its remaining influence. The energy of each function is at most one.
@@ -148,26 +156,28 @@ $u=(1-\epsilon)^J\epsilon^c$.
    so [Boolean hypercontractivity](TripleAverage.lean) gives $2/(1+3/4)=8/7$.
    Apply this to the exceptional-set densities and to the restricted
    influences of the stopping sets. The two expected sums of squared averages,
-   the second weighted by $K=2^{3000c}$, are bounded respectively by
+   the second weighted by $K=2^{118c}$, are bounded respectively by
 
 $$
-(33/16)^J32^c\,2^{-8J/7}\le u^2/4,
-\qquad K\,4^J\cdot4096\,\xi^{1/7}\le u^2/4.
+M\,2^{-8J/7}\le u^2/4,
+\qquad K\,M\cdot4096\,\xi^{1/7}\le u^2/4.
 $$
 
+The first estimate uses the exact $M$ and $u$. For the second,
+$u^2\ge2^{-20c}$ and $4K M\cdot4096\,\xi^{1/7}\le2^{14-34c}\le2^{-20c}$.
 Hence for each smaller row a random seed has probability at least $1/2$ of
 making their sum less than $u^2$. A [list of $3|I|+1$ seeds](PromiseSeeds.lean)
 suffices for all $2^{3|I|}$ smaller rows by a union bound. Alice sends the index
 of a good seed. The [budget calculations](TripleBudget.lean) bound this cost
-by $50\,000c$ bits.
+by $2\,833c$ bits since $|I|\le 2^{6+2824c}$ and $c\ge1$.
 
 At a stopping set, let $f$ be its indicator averaged over copies and the
 free bits on $I$. Its mean is at least $u$, and convexity gives
 $\sum_i J_i(f)^2<u^2/K$ by the [choice of representatives](TripleRows.lean).
 The surviving [probe columns](PromiseColumns.lean) have density at least
-$2^{-c}$. Since $2^{256}u^2/K\le u^4 2^{-4c}$, the hitting lemma realizes
+$2^{-c}$. Since $2^{94}u^2/K\le u^4 2^{-4c}$, the hitting lemma realizes
 every outside string. Inside $I$ the smaller lookup bits are preserved by
-construction. The bit cost is at most $50\,000c+2J=50\,672c$.
+construction. The bit cost is at most $2\,833c+2J=3\,253c$.
 
 ## All-field degree lifting with sixteen balanced addresses
 
@@ -178,7 +188,7 @@ For every field and every finite answer set, [the partition theorem](SpacedRealD
 gives
 
 $$
-d_{\mathbb F}(R) \le 608136\,D_{\mathbb R}(R\circ B_{16}^m).
+d_{\mathbb F}(R) \le 8 D^{\mathrm{cc}}(R\circ B_8^m) \le 26\,024\,D_{\mathbb R}(R\circ B_{16}^m).
 $$
 
 For [clause search](../ProofComplexity/IndexLifting.lean)
@@ -195,10 +205,17 @@ in one block and all or none of the other. This uses between one and four
 ones among five letters, so three spare letters always suffice to balance the table.
 
 There are $2^{H-\lceil j/4\rceil}$ vertices at level $j$ in the forest.
-Maximizing the [weighted tail](SpacedLevelCount.lean) with weight $(9/8)^K$
-gives a weight class whose upper tail at offset $a$ is at most $9(8/9)^a$
-times its size. Each monomial missing $d$ variables forces one of the two
-tensor weights to increase by at least $d/2$. Taking $a=6\lfloor d/12\rfloor$
-and using $(9/8)^6>2$ gives $2^{\lfloor d/12\rfloor}\le18L$ for $L$ leaves.
-For positive comparison depth $c$, use $L\le 2^{50672c}$ and absorb the rounding
-loss into $12(50672+6)c$. At depth zero a single answer works everywhere.
+For $a=\lfloor d/8\rfloor$ set $\lambda=2^{1/4}$ and
+$q=\lambda(1-1/(64(a+1)))$. In [the level count](SpacedLevelCount.lean), a
+moment at $(q+\lambda)/2$ places a maximum of $q^K$ times the upper tail
+strictly below the tree height. Since $q\ge8/7$, the upper tail at $K$
+is at most eight times the weight-$K$ slice. Bernoulli's inequality gives
+$q^{4a}\ge(15/16)2^a$. Thus the upper tail at $K+4a$ is at most $9/2^a$
+times the slice. A monomial missing $d$ variables forces at least one side
+to reach this tail, so $2^{\lfloor d/8\rfloor}\le18L$ for $L$ leaves.
+
+Run a depth-$b$ bit protocol on 64 copies and multiply the degree witnesses
+on disjoint blocks. The new gap is $64d$ and the number of leaves is at most
+$2^{64b}$. Hence $8d\le64b+5$, which forces $d\le8b$ by integrality.
+This also covers $b=0$. Apply degree duality and the balanced simulation
+to get $8\cdot3253=26024$.

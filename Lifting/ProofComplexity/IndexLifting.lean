@@ -100,7 +100,7 @@ theorem CNF.exists_partition_of_balanced16Search (F : Type*) [Field F]
     (p : RealProtocol (V → Fin 16) (V → BalancedTable (Fin 16)) (Clause V))
     (hp : ∀ x y, p.run x y ∈ φ ∧ (p.run x y).eval (fun j => decide (x j ∈ (y j).val)) = false) :
     ∃ e : Fin φ.length → Finset V → F,
-      (∀ i S, 608136 * p.depth < S.card → e i S = 0) ∧
+      (∀ i S, 26024 * p.depth < S.card → e i S = 0) ∧
       (∀ z i, (φ.get i).eval z = true → evalMultilinear (e i) z = 0) ∧
       ∀ z, (∑ i, evalMultilinear (e i) z) = 1 := by
   classical

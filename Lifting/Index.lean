@@ -37,6 +37,7 @@ public import Lifting.Index.RealDegree
 public import Lifting.Index.RealProtocol
 public import Lifting.Index.Representatives
 public import Lifting.Index.SeedList
+public import Lifting.Index.Seven
 public import Lifting.Index.SpacedAlternatingTree
 public import Lifting.Index.SpacedLevelCount
 public import Lifting.Index.SpacedRankGap

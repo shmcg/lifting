@@ -25,6 +25,8 @@ of suitable sets of private representatives.
 
 ## Main results
 
+* `exists_balanced_comparison_split` counts both stopping and cutoff sets using the
+  number of comparisons still available.
 * `exists_dense_comparison_split` gives a bit protocol producing the same answer
   as the real protocol on a rectangle. The public list of possible row sets
   and the exceptional sets are fixed before either private input is chosen.
@@ -188,7 +190,8 @@ private theorem split_aux {ε R B₀ : ℝ} (hε : 0 < ε) (hε' : 0 < 1 - ε)
     ∃ (L H : Finset (Finset X)) (q : Protocol (Finset X) (Finset Y) Z),
       (L.card : ℝ) ≤ R ^ j * B₀ ^ c ∧
       (∀ T ∈ L, T.card * 2 ^ j = U.card) ∧
-      H.card ≤ 4 ^ j ∧ q.depth ≤ 2 * j ∧ simulates ε U j c L H p q := by
+      H.card ≤ 4 ^ j ∧ (H.card : ℝ) ≤ R ^ j * B₀ ^ c ∧
+      q.depth ≤ 2 * j ∧ simulates ε U j c L H p q := by
   induction j generalizing p c U with
   | zero =>
     obtain ⟨z⟩ : Nonempty Z := by
@@ -196,9 +199,11 @@ private theorem split_aux {ε R B₀ : ℝ} (hε : 0 < ε) (hε' : 0 < 1 - ε)
       induction p with
       | output z => exact ⟨z⟩
       | query _ _ _ _ ih _ => exact ih
-    refine ⟨{U}, ∅, .output z, ?_, ?_, by simp, by simp, ?_⟩
+    refine ⟨{U}, ∅, .output z, ?_, ?_, by simp, ?_, by simp, ?_⟩
     · simpa using (one_le_pow₀ (n := c) hB₀)
     · simp
+    · rw [card_empty, Nat.cast_zero]
+      positivity
     · intro S hs y
       have hbad := hs.2 U (mem_singleton_self _)
       rw [pow_zero, one_mul] at hbad
@@ -207,11 +212,16 @@ private theorem split_aux {ε R B₀ : ℝ} (hε : 0 < ε) (hε' : 0 < 1 - ε)
   | succ j ih =>
     cases p with
     | output z =>
-      refine ⟨∅, {U}, .output z, ?_, by simp, ?_, by simp, ?_⟩
+      refine ⟨∅, {U}, .output z, ?_, by simp, ?_, ?_, by simp, ?_⟩
       · rw [card_empty, Nat.cast_zero]
         positivity
       · rw [card_singleton]
         exact Nat.pow_pos (by decide)
+      · have hR₁ : 1 ≤ R := by
+          apply le_of_mul_le_mul_right _ (show 0 < B₀ by linarith)
+          linarith
+        rw [card_singleton, Nat.cast_one]
+        exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ hR₁) (one_le_pow₀ hB₀)
       · intro S _ V
         refine ⟨U, mem_singleton_self _, V, Subset.rfl,
           Nat.le_mul_of_pos_right _ (Nat.pow_pos (by decide)), Subset.rfl,
@@ -233,13 +243,14 @@ private theorem split_aux {ε R B₀ : ℝ} (hε : 0 < ε) (hε' : 0 < 1 - ε)
           Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2) (ha.symm ▸ hU)
         have hdB : 2 ^ j ∣ B.card :=
           Nat.dvd_of_mul_dvd_mul_left (by decide : 0 < 2) (hb.symm ▸ hU)
-        obtain ⟨L₀, H₀, r₀, hl₀, hl₀', hh₀, hr₀, hr₀'⟩ := ih _ hc A hdA
-        obtain ⟨L₁, H₁, r₁, hl₁, hl₁', hh₁, hr₁, hr₁'⟩ := ih _ hc B hdB
-        obtain ⟨M₀, G₀, q₀, hm₀, hm₀', hg₀, hq₀, hq₀'⟩ := ih p₀ (c := c) (by omega) A hdA
-        obtain ⟨M₁, G₁, q₁, hm₁, hm₁', hg₁, hq₁, hq₁'⟩ := ih p₁ (c := c) (by omega) B hdB
+        obtain ⟨L₀, H₀, r₀, hl₀, hl₀', hh₀, hh₀b, hr₀, hr₀'⟩ := ih _ hc A hdA
+        obtain ⟨L₁, H₁, r₁, hl₁, hl₁', hh₁, hh₁b, hr₁, hr₁'⟩ := ih _ hc B hdB
+        obtain ⟨M₀, G₀, q₀, hm₀, hm₀', hg₀, hg₀b, hq₀, hq₀'⟩ := ih p₀ (c := c) (by omega) A hdA
+        obtain ⟨M₁, G₁, q₁, hm₁, hm₁', hg₁, hg₁b, hq₁, hq₁'⟩ := ih p₁ (c := c) (by omega) B hdB
         refine ⟨L₀ ∪ L₁ ∪ (M₀ ∪ M₁), H₀ ∪ H₁ ∪ (G₀ ∪ G₁),
           splitProtocol ε U A B a b r₀ r₁ q₀ q₁,
-          exception_count hR hB₀ hcount hl₀ hl₁ hm₀ hm₁, ?_, ?_, ?_,
+          exception_count hR hB₀ hcount hl₀ hl₁ hm₀ hm₁, ?_, ?_,
+          exception_count hR hB₀ hcount hh₀b hh₁b hg₀b hg₁b, ?_,
           run_split hε hε' hab hsum ha hb hord hr₀' hr₁' hq₀' hq₁'⟩
         · intro T hT
           rw [pow_succ, ← Nat.mul_assoc, Nat.mul_comm _ 2]
@@ -262,7 +273,8 @@ private theorem exists_split_of_bounds {ε R B₀ : ℝ} (hε : 0 < ε) (hε' : 
     (U : Finset X) (hU : 2 ^ j ∣ U.card) :
     ∃ (L H : Finset (Finset X)) (q : Protocol (Finset X) (Finset Y) Z),
       (L.card : ℝ) ≤ R ^ j * B₀ ^ c ∧
-      (∀ T ∈ L, T.card * 2 ^ j = U.card) ∧ H.card ≤ 4 ^ j ∧ q.depth ≤ 2 * j ∧
+      (∀ T ∈ L, T.card * 2 ^ j = U.card) ∧ H.card ≤ 4 ^ j ∧
+      (H.card : ℝ) ≤ R ^ j * B₀ ^ c ∧ q.depth ≤ 2 * j ∧
       ∀ S : Finset X, S ⊆ U → 0 < S.card →
         (∀ T ∈ L, ((S ∩ T).card : ℝ) < (1 - ε) ^ j * ε ^ c * S.card) →
         ∀ V : Finset Y, 0 < V.card →
@@ -270,9 +282,9 @@ private theorem exists_split_of_bounds {ε R B₀ : ℝ} (hε : 0 < ε) (hε' : 
             W ⊆ V ∧ V.card ≤ W.card * 2 ^ c ∧
             (1 - ε) ^ j * ε ^ c * S.card ≤ ((S ∩ T).card : ℝ) ∧
             ∀ x ∈ T, ∀ y ∈ W, p.run x y = q.run S V := by
-  obtain ⟨L, H, q, hL, hT, hH, hq, h⟩ :=
+  obtain ⟨L, H, q, hL, hT, hH, hcost, hq, h⟩ :=
     split_aux hε hε' hR hB₀ hcount j p hc U hU
-  refine ⟨L, H, q, hL, hT, hH, hq, fun S hs hp he V _ => ?_⟩
+  refine ⟨L, H, q, hL, hT, hH, hcost, hq, fun S hs hp he V _ => ?_⟩
   have hS : sufficient ε S U j c L := by
     rw [sufficient, inter_eq_left.mpr hs]
     exact ⟨hp, he⟩
@@ -296,8 +308,10 @@ theorem exists_dense_comparison_split (p : RealProtocol X Y Z) {c j : ℕ} (hc :
             (31 / 32 : ℝ) ^ j * (1 / 32 : ℝ) ^ c * S.card ≤ ((S ∩ T).card : ℝ) ∧
             ∀ x ∈ T, ∀ y ∈ W, p.run x y = q.run S V := by
   rw [show (31 / 32 : ℝ) = 1 - 1 / 32 by norm_num]
-  exact exists_split_of_bounds (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) p hc U hU
+  obtain ⟨L, H, q, hL, ht, hH, _, hq, hr⟩ :=
+    exists_split_of_bounds (ε := 1 / 32) (R := 9 / 4) (B₀ := 16)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) p hc U hU
+  exact ⟨L, H, q, hL, ht, hH, hq, hr⟩
 
 /-- The two retry branches and two advance branches per split give the exception
 bound `(33/16)^j 32^c`. With retry threshold `1/128` the private row fraction is
@@ -315,8 +329,32 @@ theorem exists_tight_comparison_split (p : RealProtocol X Y Z) {c j : ℕ} (hc :
             (127 / 128 : ℝ) ^ j * (1 / 128 : ℝ) ^ c * S.card ≤ ((S ∩ T).card : ℝ) ∧
             ∀ x ∈ T, ∀ y ∈ W, p.run x y = q.run S V := by
   rw [show (127 / 128 : ℝ) = 1 - 1 / 128 by norm_num]
-  exact exists_split_of_bounds (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) p hc U hU
+  obtain ⟨L, H, q, hL, ht, hH, _, hq, hr⟩ :=
+    exists_split_of_bounds (ε := 1 / 128) (R := 33 / 16) (B₀ := 32)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) p hc U hU
+  exact ⟨L, H, q, hL, ht, hH, hq, hr⟩
+
+/-- The two retry branches and two advance branches per split give the same
+bound `(257/128)^j 256^c` for both families. With retry threshold `1/128` the private row fraction is
+at least `(127/128)^j (1/128)^c` and the column fraction is at least `2^(-c)`. -/
+theorem exists_balanced_comparison_split (p : RealProtocol X Y Z) {c j : ℕ} (hc : p.depth ≤ c)
+    (U : Finset X) (hU : 2 ^ j ∣ U.card) :
+    ∃ (L H : Finset (Finset X)) (q : Protocol (Finset X) (Finset Y) Z),
+      (L.card : ℝ) ≤ (257 / 128 : ℝ) ^ j * 256 ^ c ∧
+      (∀ T ∈ L, T.card * 2 ^ j = U.card) ∧
+      (H.card : ℝ) ≤ (257 / 128 : ℝ) ^ j * 256 ^ c ∧ q.depth ≤ 2 * j ∧
+      ∀ S : Finset X, S ⊆ U → 0 < S.card →
+        (∀ T ∈ L, ((S ∩ T).card : ℝ) < (127 / 128 : ℝ) ^ j * (1 / 128 : ℝ) ^ c * S.card) →
+        ∀ V : Finset Y, 0 < V.card →
+          ∃ T ∈ H, ∃ W : Finset Y, T ⊆ U ∧ U.card ≤ T.card * 2 ^ j ∧
+            W ⊆ V ∧ V.card ≤ W.card * 2 ^ c ∧
+            (127 / 128 : ℝ) ^ j * (1 / 128 : ℝ) ^ c * S.card ≤ ((S ∩ T).card : ℝ) ∧
+            ∀ x ∈ T, ∀ y ∈ W, p.run x y = q.run S V := by
+  rw [show (127 / 128 : ℝ) = 1 - 1 / 128 by norm_num]
+  obtain ⟨L, H, q, hL, ht, _, hH, hq, hr⟩ :=
+    exists_split_of_bounds (ε := 1 / 128) (R := 257 / 128) (B₀ := 256)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) p hc U hU
+  exact ⟨L, H, q, hL, ht, hH, hq, hr⟩
 
 /-- For a real protocol of depth at most `c`, `j` halvings suffice on every private
 set `S` whose intersections with the listed exceptional sets are small. The bit protocol

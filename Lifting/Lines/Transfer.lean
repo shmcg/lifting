@@ -39,7 +39,7 @@ theorem bit_of_cbs (h : CbsAtLeast r k)
 theorem real_of_cbs (h : CbsAtLeast r k)
     (p : RealProtocol (ι → Fin 16) (ι → BalancedTable (Fin 16)) Z)
     (hp : ∀ x y, r (fun i => decide (x i ∈ (y i).val)) (p.run x y)) :
-    k ≤ 288 * 50672 * p.depth := by
+    k ≤ 288 * 3253 * p.depth := by
   obtain ⟨q, hd, hq⟩ := exists_balanced16_protocol r p hp
   rw [Nat.mul_assoc]
   exact (bit_of_cbs h q hq).trans (Nat.mul_le_mul_left _ hd)

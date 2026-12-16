@@ -122,28 +122,28 @@ private theorem small_influences {α : Type*} [Fintype α] (f : α → (ι × Fi
 No long path captures a fraction `u` of the representatives. Each stopping set
 capturing that fraction admits a low-influence weight on the outside rows, and
 every row of positive weight has a compatible representative in the stopping set. -/
-theorem exists_triple_rows {c : ℕ} (hc : 1 ≤ c) (hj : j = 336 * c)
+theorem exists_triple_rows {c : ℕ} (hc : 1 ≤ c) (hj : j = 210 * c)
     (L H : Finset (Finset ((ι × Fin 4 → Bool) × Fin (2 ^ j))))
-    (hl : (L.card : ℝ) ≤ (33 / 16 : ℝ) ^ j * 32 ^ c)
+    (hl : (L.card : ℝ) ≤ (257 / 128 : ℝ) ^ j * 256 ^ c)
     (hL : ∀ T ∈ L, T.card * 2 ^ j = Fintype.card ((ι × Fin 4 → Bool) × Fin (2 ^ j)))
-    (hH : H.card ≤ 4 ^ j) :
+    (hH : (H.card : ℝ) ≤ (257 / 128 : ℝ) ^ j * 256 ^ c) :
     let u := (127 / 128 : ℝ) ^ j * (1 / 128 : ℝ) ^ c
     ∃ (I : Finset ι) (s : Fin (I.card * 3 + 1) → ι → Fin 4)
         (w : Fin (I.card * 3 + 1) → ι × Fin 4 → Bool),
-      Nat.clog 2 (I.card * 3 + 1) ≤ 50000 * c ∧
+      Nat.clog 2 (I.card * 3 + 1) ≤ 2833 * c ∧
       ∀ b : I × Fin 3 → Bool, ∃ k, ∃ S : Finset ((ι × Fin 4 → Bool) × Fin (2 ^ j)),
         0 < S.card ∧ (∀ T ∈ L, ((S ∩ T).card : ℝ) < u * S.card) ∧
         ∀ T ∈ H, u * S.card ≤ ((S ∩ T).card : ℝ) →
           ∃ f : (ι × Fin 4 → Bool) → ℝ, (∀ x, f x ∈ Set.Icc 0 1) ∧
-            (2 : ℝ) ^ 256 * ∑ i, blockInf Prod.fst ((99 / 100 : ℝ) ^ 2) f i ^ 2 <
+            (2 : ℝ) ^ 94 * ∑ i, blockInf Prod.fst ((99 / 100 : ℝ) ^ 2) f i ^ 2 <
               (𝔼 x, f x) ^ 4 * (((2 : ℝ) ^ c)⁻¹) ^ 4 ∧
             ∀ x, 0 < f x → ∃ a ∈ T,
               (∀ (i : I) (d : Fin 3), a.1 (i.val, (s k i.val).succAbove d) =
                 (w k (i.val, (s k i.val).succAbove d) ^^ b (i, d))) ∧
               ∀ i ∉ I, ∀ d, a.1 (i, d) = x (i, d) := by
   subst j
-  let j := 336 * c
-  let ξ := (((2 : ℝ) ^ (7000 * c))⁻¹) ^ 7
+  let j := 210 * c
+  let ξ := (((2 : ℝ) ^ (372 * c))⁻¹) ^ 7
   have hξ : 0 < ξ := by
     unfold ξ
     positivity
@@ -182,7 +182,7 @@ theorem exists_triple_rows {c : ℕ} (hc : 1 ≤ c) (hj : j = 336 * c)
       exact (le_div_iff₀ (by positivity : 0 < (S.card : ℝ))).mpr hd
     have hs := (small_influences
       (fun z x => copyFraction T (sampleTriple I (s k) v z x))).trans_lt (hstop T hT)
-    refine (mul_lt_mul_of_pos_left hs (by positivity : (0 : ℝ) < 2 ^ 256)).trans_le ?_
+    refine (mul_lt_mul_of_pos_left hs (by positivity : (0 : ℝ) < 2 ^ 94)).trans_le ?_
     exact (triple_hit_budget hc).trans (mul_le_mul_of_nonneg_right
       (pow_le_pow_left₀ (by positivity) hmean 4) (by positivity))
 

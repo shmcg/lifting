@@ -180,7 +180,7 @@ open Cslib.Logic.PL.StabbingPlanes
 theorem narrow_real (L : ℕ) (prior : Bool)
     (p : RealProtocol (Coord L → Fin 16) (Coord L → BalancedTable (Fin 16)) (Vertex L))
     (hp : ∀ x y, answer prior (edge (fun i => decide (x i ∈ (y i).val))) (p.run x y)) :
-    (L+1)/2 ≤ 288 * 50672 * p.depth :=
+    (L+1)/2 ≤ 288 * 3253 * p.depth :=
   real_of_cbs (narrow_cbs L prior) p hp
 
 /-- A field may name any position or contain a null pointer. The decoder
@@ -284,7 +284,7 @@ theorem wide_cbs (D : Code L t) (prior : Bool) :
 theorem wide_real (D : Code L t) (prior : Bool)
     (p : RealProtocol (WideCoord L t → Fin 16) (WideCoord L t → BalancedTable (Fin 16)) (Vertex L))
     (hp : ∀ x y, answer prior (wideEdge D (fun i => decide (x i ∈ (y i).val))) (p.run x y)) :
-    (L+1)/2 ≤ 288 * 50672 * p.depth :=
+    (L+1)/2 ≤ 288 * 3253 * p.depth :=
   real_of_cbs (wide_cbs D prior) p hp
 
 end Cslib.Communication.Lifting.Lines.Grid.Variant

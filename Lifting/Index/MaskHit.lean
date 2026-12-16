@@ -98,7 +98,7 @@ influences is below the stated density threshold, then the supports contain a ro
 a probe vector for which every masked read agrees with the proposed bit. -/
 theorem mask_hit (f : (ι × Fin 4 → Bool) → ℝ) (g : (ι → Probe) → ℝ)
     (hf : ∀ x, f x ∈ Set.Icc 0 1) (hg : ∀ y, g y ∈ Set.Icc 0 1)
-    (h : (2 : ℝ) ^ 256 * ∑ i, blockInf Prod.fst ((99 / 100 : ℝ) ^ 2) f i ^ 2 <
+    (h : (2 : ℝ) ^ 94 * ∑ i, blockInf Prod.fst ((99 / 100 : ℝ) ^ 2) f i ^ 2 <
       (𝔼 x, f x) ^ 4 * (𝔼 y, g y) ^ 4) :
     ∃ x y, 0 < f x ∧ 0 < g y ∧ ∀ i,
       let (side, d, bit) := y i

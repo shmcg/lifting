@@ -84,10 +84,10 @@ For a search relation $R$ on $m$ bits, $R\circ G^m$ asks Alice and Bob for a val
 **Every deterministic bit lower bound for balanced eight-entry Index transfers to real comparisons with sixteen entries.** The outer relation and its promise stay the same.
 
 $$
-D^{\mathrm{cc}}(R\circ B_8^m)\le 50\,672\,D_{\mathbb R}(R\circ B_{16}^m).
+D^{\mathrm{cc}}(R\circ B_8^m)\le 3\,253\,D_{\mathbb R}(R\circ B_{16}^m).
 $$
 
-Here $D^{\mathrm{cc}}$ counts bits and $D_{\mathbb R}$ counts adaptive comparisons $u(x)<v(y)$ of arbitrary private real values, both in the worst case. The [balanced simulation](Lifting/Index/Balanced16.lean#L161) has no additive loss. For [unrestricted tables](Lifting/Index/PromiseSimulation.lean#L141), the corresponding bound compares $I_{16}$ with $I_{256}$ at a factor of $22\,768$.
+Here $D^{\mathrm{cc}}$ counts bits and $D_{\mathbb R}$ counts adaptive comparisons $u(x)<v(y)$ of arbitrary private real values, both in the worst case. The [balanced simulation](Lifting/Index/Balanced16.lean#L228) has no additive loss. For [unrestricted tables](Lifting/Index/PromiseSimulation.lean#L141), the corresponding bound compares $I_{16}$ with $I_{256}$ at a factor of $22\,768$.
 
 **Applications**
 
@@ -97,7 +97,7 @@ Here $D^{\mathrm{cc}}$ counts bits and $D_{\mathbb R}$ counts adaptive compariso
 ### End of Line and End of Potential Line
 
 A [critical block sensitivity bound](Lifting/Lines/Transfer.lean#L39) gives
-$\mathrm{cbs}(R)\le 288\cdot50{,}672\,D_{\mathbb R}(R\circ B_{16}^m)$.
+$\mathrm{cbs}(R)\le 288\cdot3{,}253\,D_{\mathbb R}(R\circ B_{16}^m)$.
 This detects hard search problems even when their algebraic degree is constant.
 
 For the following explicit families, $N$ counts vertices and $m$ counts input bits.
@@ -122,11 +122,11 @@ $$
 Then
 
 $$
-d_{\mathbb F}(R)\le 608\,136\,D_{\mathbb R}(R\circ B_{16}^m)
-\le 608\,136\,D_{\mathbb R}(R\circ I_{16}^m).
+d_{\mathbb F}(R)\le 26\,024\,D_{\mathbb R}(R\circ B_{16}^m)
+\le 26\,024\,D_{\mathbb R}(R\circ I_{16}^m).
 $$
 
-[Balanced Index](Lifting/Index/SpacedRealDegree.lean#L74) · [Unrestricted Index](Lifting/Index/SpacedRealDegree.lean#L88) · [CNF specialization](Lifting/ProofComplexity/IndexLifting.lean#L98) · [Factor 3072 with 256 entries](Lifting/Index/RealDegree.lean#L75)
+[Eight-address bit bound](Lifting/Index/SpacedRealDegree.lean#L69) · [Balanced Index](Lifting/Index/SpacedRealDegree.lean#L96) · [Unrestricted Index](Lifting/Index/SpacedRealDegree.lean#L110) · [CNF specialization](Lifting/ProofComplexity/IndexLifting.lean#L98) · [Factor 3072 with 256 entries](Lifting/Index/RealDegree.lean#L75)
 
 **Applications**
 
@@ -184,9 +184,12 @@ From the repository root with [elan](https://github.com/leanprover/elan) and Pyt
 python3 scripts/cache.py
 lake build --wfail --iofail
 lake env lean Check.lean
+lake env lean CheckManuscript.lean
 ```
 
 The first command fetches the needed Mathlib cache files. It is optional. Lake uses the committed toolchain and dependency revisions. [Check.lean](Check.lean) lists the main theorems, prints their axiom dependencies and rejects local theorems that depend on axioms outside `propext`, `Classical.choice` and `Quot.sound`.
+
+[CheckManuscript.lean](CheckManuscript.lean) derives the manuscript's bounds of $5\,000c$ bits and degree $40\,000c$ from the stronger theorems and checks intermediate estimates from the paper.
 
 To replay each module’s declarations in the Lean kernel, run `LEAN_NUM_THREADS=1 lake env leanchecker Lifting`.
 
@@ -204,11 +207,13 @@ import Lifting
 #check Cslib.Communication.Hierarchy.AM.disj_selected_patterns
 #check Cslib.Communication.Hierarchy.AM.disj_power
 #check Cslib.Communication.Hierarchy.AM.joint_lower_bound
+#check Cslib.Communication.Lifting.exists_balanced16_rectangle
 #check Cslib.Communication.Lifting.exists_balanced16_protocol
 #check Cslib.Communication.Lifting.Lines.real_of_cbs
 #check Cslib.Communication.Lifting.Lines.Host.real_lower
 #check Cslib.Communication.Lifting.Lines.Grid.sqrt_lower
 #check Cslib.Communication.Lifting.Lines.Grid.sqrt_upper
+#check Cslib.Communication.Lifting.Spaced.exists_partition_of_bit_protocol
 #check Cslib.Communication.Lifting.Spaced.exists_partition_of_real_protocol
 #check Cslib.Communication.Conical.HasSplit.pow_mul_sq_le_card_mul_of_approx_width
 #check Cslib.Communication.SoS.balancedIndex_lower_bound

@@ -32,11 +32,11 @@ total search relation $R$ on $m$ bits.
 $$
 \mathrm{cbs}(R)
 \le 288\,D^{\mathrm{cc}}(R\circ B_8^m)
-\le 288\cdot 50{,}672\,D_{\mathbb R}(R\circ B_{16}^m).
+\le 288\cdot 3{,}253\,D_{\mathbb R}(R\circ B_{16}^m).
 $$
 
 Here $B_q$ tests membership in a set of size $q/2$ on $q$ addresses.
-The second step is the [16-to-8 simulation](../Index/Balanced16.lean#L161).
+The second step is the [16-to-8 simulation](../Index/Balanced16.lean#L228).
 The first step implements the critical block sensitivity reduction
 of Göös and Pitassi directly for balanced Index.
 

@@ -12,11 +12,16 @@ collection, including results outside this list.
 open Cslib.Communication
 
 -- Real comparisons, deterministic protocols and algebraic tilings
+#print axioms Lifting.Seven.seven_set_fourth_moment
+#print axioms Lifting.exists_balanced16_rectangle
+#print axioms Lifting.exists_balanced16_core
 #print axioms Lifting.exists_balanced16_protocol
 #print axioms Lifting.exists_constant_index_protocol
 #print axioms Lifting.exists_protocol_of_subcube_search
 #print axioms Lifting.weighted_mobius_rectangle
 #print axioms Lifting.rank_sum_ge_of_no_partition
+#print axioms Lifting.Spaced.exists_rank_gap
+#print axioms Lifting.Spaced.exists_partition_of_bit_protocol
 #print axioms Lifting.Spaced.exists_partition_of_real_protocol
 #print axioms Lifting.Spaced.exists_partition_of_index16_protocol
 #print axioms Lifting.exists_partition_of_real_protocol

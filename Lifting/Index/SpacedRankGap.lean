@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 Suppose a polynomial with nonzero full coefficient agrees on each answer set with
 a polynomial missing at least `d` variables per monomial. We exhibit a matrix on repeated
 inputs to the balanced eight-letter index gadget. If `k` times a common upper bound on
-the local ranks covers its rank, then `2 ^ (d / 12) ≤ 18 * k`, over the original field.
+the local ranks covers its rank, then `2 ^ (d / 8) ≤ 18 * k`, over the original field.
 
 In the tensor bases of the alternating tree, a monomial missing `a` variables only contributes
 at pairs of levels summing to `2 * K + a`. Thus the full coefficient gives a diagonal block,
@@ -83,20 +83,14 @@ private theorem rank_transport {A : Type*} [Fintype A] [DecidableEq A]
     _ ≤ _ := (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
 private theorem rank_ratio {a s t m k : ℕ}
-    (hs : 0 < s) (ht : t * 9 ^ (6 * a) ≤ s * 8 ^ (6 * a) * 9)
+    (hs : 0 < s) (ht : t * 2 ^ a ≤ s * 9)
     (hm : s ≤ m) (hk : m ≤ k * (2 * t)) : 2 ^ a ≤ 18 * k := by
-  have hpow : 2 ^ a * 8 ^ (6 * a) ≤ 9 ^ (6 * a) := by
-    rw [pow_mul, pow_mul 9, ← mul_pow]
-    exact Nat.pow_le_pow_left (by decide) _
-  apply Nat.le_of_mul_le_mul_right _ (show 0 < s * 8 ^ (6 * a) from
-    Nat.mul_pos hs (Nat.pow_pos (by decide)))
+  apply Nat.le_of_mul_le_mul_right _ hs
   calc
-    2 ^ a * (s * 8 ^ (6 * a)) = s * (2 ^ a * 8 ^ (6 * a)) := by ring
-    _ ≤ s * 9 ^ (6 * a) := Nat.mul_le_mul_left s hpow
-    _ ≤ k * (2 * t) * 9 ^ (6 * a) := Nat.mul_le_mul_right _ (hm.trans hk)
-    _ = 2 * k * (t * 9 ^ (6 * a)) := by ring
-    _ ≤ 2 * k * (s * 8 ^ (6 * a) * 9) := Nat.mul_le_mul_left _ ht
-    _ = 18 * k * (s * 8 ^ (6 * a)) := by ring
+    2 ^ a * s ≤ 2 ^ a * (k * (2 * t)) := Nat.mul_le_mul_left _ (hm.trans hk)
+    _ = 2 * k * (t * 2 ^ a) := by ring
+    _ ≤ 2 * k * (s * 9) := Nat.mul_le_mul_left _ ht
+    _ = 18 * k * s := by ring
 
 omit [DecidableEq ι] in
 /-- An all-field rank witness from a degree gap. The restriction maps may repeat rows and
@@ -108,15 +102,15 @@ theorem exists_rank_gap {I : Type*} {d : ℕ} (c : Finset ι → F) (e : I → F
       (M : Matrix A A F) (N : I → Matrix A A F) (r : ℕ),
       (∀ a b i, evalMultilinear c (fun j => decide (x a j ∈ (y b j).val)) =
         evalMultilinear (e i) (fun j => decide (x a j ∈ (y b j).val)) → M a b = N i a b) ∧
-      (∀ i, (N i).rank ≤ r) ∧ ∀ k : ℕ, M.rank ≤ k * r → 2 ^ (d / 12) ≤ 18 * k := by
+      (∀ i, (N i).rank ≤ r) ∧ ∀ k : ℕ, M.rank ≤ k * r → 2 ^ (d / 8) ≤ 18 * k := by
   classical
-  obtain ⟨H, k, hk, hs, ht⟩ := exists_level_count ι (6 * (d / 12))
+  obtain ⟨H, k, hk, hs, ht⟩ := exists_level_count ι (d / 8)
   obtain ⟨x, y, L, R, W, L', R', hL, hR, hd, hu⟩ := exists_alternatingTree F H
   let G := fun a b => decide (x a ∈ (y b).val)
   let U := tensorMatrix (fun _ : ι => L)
   let V := tensorMatrix (fun _ : ι => R)
   let M := lifted (ι := ι) G W k
-  let tail := univ.filter fun a : ι → Vertex H => k + 6 * (d / 12) ≤ wt a
+  let tail := univ.filter fun a : ι → Vertex H => k + 4 * (d / 8) ≤ wt a
   have hr (p : Finset ι → F) : (U * M p * V).rank = (M p).rank := by
     apply rank_transport U V (tensorMatrix (fun _ : ι => L')) (tensorMatrix (fun _ : ι => R'))
     · simp only [U, tensorMatrix_mul, hL, tensorMatrix_one]

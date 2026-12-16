@@ -39,7 +39,7 @@ theorem cbs (L : ℕ) : CbsAtLeast (@relation L) ((L + 1) / 2) := by
 theorem real_lower {L : ℕ}
     (p : RealProtocol (Coord L → Fin 16) (Coord L → BalancedTable (Fin 16)) (Vertex L))
     (hp : ∀ x y, relation (fun i => decide (x i ∈ (y i).val)) (p.run x y)) :
-    L ≤ 2 * (288 * 50672) * p.depth := by
+    L ≤ 2 * (288 * 3253) * p.depth := by
   have h := real_of_cbs (cbs L) p hp
   omega
 
@@ -47,7 +47,7 @@ theorem real_lower {L : ℕ}
 theorem sqrt_lower {L : ℕ} (hL : 0 < L)
     (p : RealProtocol (Coord L → Fin 16) (Coord L → BalancedTable (Fin 16)) (Vertex L))
     (hp : ∀ x y, relation (fun i => decide (x i ∈ (y i).val)) (p.run x y)) :
-    Fintype.card (Vertex L) ≤ (3 * (2 * (288 * 50672)) * p.depth) ^ 2 := by
+    Fintype.card (Vertex L) ≤ (3 * (2 * (288 * 3253)) * p.depth) ^ 2 := by
   have h := real_lower p hp
   rw [card_vertex, sq]
   exact Nat.mul_le_mul (by omega) (by omega)

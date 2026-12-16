@@ -80,7 +80,7 @@ theorem cbs (hn : 0 < n) : CbsAtLeast (@problem n) ((2^n + 7) / 8) := by
 theorem address_lower (hn : 0 < n)
     (p : RealProtocol (TotalWire n → Fin 16) (TotalWire n → BalancedTable (Fin 16)) (TotalNode n))
     (hp : ∀ x y, problem (fun i => decide (x i ∈ (y i).val)) (p.run x y)) :
-    2^n ≤ 8 * (288 * 50672) * p.depth := by
+    2^n ≤ 8 * (288 * 3253) * p.depth := by
   have h := real_of_cbs (cbs hn) p hp
   omega
 
@@ -89,7 +89,7 @@ theorem real_lower (hn : 0 < n)
     (p : RealProtocol (TotalWire n → Fin 16) (TotalWire n → BalancedTable (Fin 16)) (TotalNode n))
     (hp : ∀ x y, problem (fun i => decide (x i ∈ (y i).val)) (p.run x y)) :
     Fintype.card (TotalNode n) ≤ 500 * (Nat.log 2 (Fintype.card (TotalNode n)) + 1)^3 *
-      (8 * (288 * 50672) * p.depth) :=
+      (8 * (288 * 3253) * p.depth) :=
   (near_linear n).trans (Nat.mul_le_mul_left _ (address_lower hn p hp))
 
 variable (F : Type*) [Field F]

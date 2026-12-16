@@ -14,6 +14,7 @@ import Lifting.Index.TagFourth
 import Lifting.Index.TagProduct
 import CslibFrontier.Foundations.Probability.CoordinateExpectation
 import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Tactic.NormNum
 
 /-!
 # A one-sided hitting lemma for tagged bits
@@ -101,8 +102,13 @@ theorem tag_hit (f : (RowBit ι → Bool) → ℝ) (g : (ι → Probe) → ℝ)
   have hu (u) : tagMean f u ∈ Set.Icc 0 1 := by
     unfold tagMean
     exact ⟨expect_nonneg fun _ _ => (hf _).1, expect_le univ_nonempty fun _ _ => (hf _).2⟩
+  -- The earlier unrestricted simulation uses the looser 2^256 budget.
+  have hpow : (2 : ℝ) ^ 94 ≤ 2 ^ 256 := pow_le_pow_right₀ (by norm_num) (by decide)
   obtain ⟨u, b, hx, hb⟩ := exists_tag_product_pos (tagMean f) g hu hg
-    (tagMean_update_fourth f) (by rwa [expect_tagMean])
+    (tagMean_update_fourth f) (by
+      rw [expect_tagMean]
+      refine lt_of_le_of_lt ?_ h
+      exact mul_le_mul_of_nonneg_right hpow (sum_nonneg fun _ _ => sq_nonneg _))
   unfold tagMean at hx
   obtain ⟨x, _, hx⟩ := exists_lt_of_lt_expect univ_nonempty hx
   refine ⟨fillRow u x, fun i => (b i, u i (b i)), hx, hb, ?_⟩

@@ -19,11 +19,11 @@ For **every promise search relation** $R$ on $m$ bits,
 
 $$
 \boxed{D_{\mathbb R}(R\circ B_{16}^m)
-\ \ge\ \frac{D^{\mathrm{cc}}(R\circ B_8^m)}{50\,672}.}
+\ \ge\ \frac{D^{\mathrm{cc}}(R\circ B_8^m)}{3\,253}.}
 $$
 
 Given a real protocol of depth $c$, the bit protocol reads only a fixed set of
-at most $2^{50\,000c}$ coordinates. Its one answer works for **every promised
+at most $2^{2\,833c}$ coordinates. Its one answer works for **every promised
 completion** of their lookup bits. The [proof](../Index/README.md) explains how
 four address bits suffice and why the cost has no additive $\log m$ term.
 

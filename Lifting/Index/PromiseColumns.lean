@@ -100,7 +100,7 @@ under the influence bound for four-bit addresses. -/
 theorem exists_mask_hit (f : (ι × Fin 4 → Bool) → ℝ) (hf : ∀ x, f x ∈ Set.Icc 0 1)
     (y : (ι → Probe) → Y) (W : Finset (((ι → Probe) → Y) × (ι → Probe)))
     (hw : W ⊆ probeColumns y) {c : ℕ} (hcard : (probeColumns y).card ≤ W.card * 2 ^ c)
-    (h : (2 : ℝ) ^ 256 * ∑ i, blockInf Prod.fst ((99 / 100 : ℝ) ^ 2) f i ^ 2 <
+    (h : (2 : ℝ) ^ 94 * ∑ i, blockInf Prod.fst ((99 / 100 : ℝ) ^ 2) f i ^ 2 <
       (𝔼 x, f x) ^ 4 * (((2 : ℝ) ^ c)⁻¹) ^ 4)
     (z : ι → Bool) :
     ∃ x b, 0 < f x ∧ (y, b) ∈ W ∧ ∀ i,

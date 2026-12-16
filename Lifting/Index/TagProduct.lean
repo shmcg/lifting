@@ -110,12 +110,12 @@ private noncomputable def pairedFourth (f : (ι → Reveal) → ℝ) (g : (ι �
 private theorem step_avg (f : (ι → Reveal) → ℝ) (g : (ι → Probe) → ℝ)
     (hf : ∀ x, f x ∈ Set.Icc 0 1) (hg : ∀ x, g x ∈ Set.Icc 0 1) (i : ι) :
     pairedFourth (avgAt f i) (avgAt g i) ≤
-      pairedFourth f g + (2 : ℝ) ^ 256 * centeredFourth f i := by
+      pairedFourth f g + (2 : ℝ) ^ 94 * centeredFourth f i := by
   calc
     _ ≤ 𝔼 u, 𝔼 b,
         ((𝔼 r : Reveal, 𝔼 t : Bool, f (Function.update u i r) ^ 4 *
             g (Function.update (joint u b) i (t, r t)) ^ 4) +
-          (2 : ℝ) ^ 256 * (𝔼 r, (f (Function.update u i r) - avgAt f i u) ^ 4)) := by
+          (2 : ℝ) ^ 94 * (𝔼 r, (f (Function.update u i r) - avgAt f i u) ^ 4)) := by
       refine expect_le_expect fun u _ => expect_le_expect fun b _ => ?_
       exact tag_step (fun r => f (Function.update u i r))
         (fun v => g (Function.update (joint u b) i v)) (fun _ => hf _) (fun _ => hg _)
@@ -133,7 +133,7 @@ private theorem tensor (s : Finset ι) (f : (ι → Reveal) → ℝ) (g : (ι �
     (sf : ∀ x y, (∀ j ∈ s, x j = y j) → f x = f y)
     (sg : ∀ x y, (∀ j ∈ s, x j = y j) → g x = g y) :
     (𝔼 u, f u) ^ 4 * (𝔼 v, g v) ^ 4 ≤
-      pairedFourth f g + (2 : ℝ) ^ 256 * ∑ i ∈ s, centeredFourth f i := by
+      pairedFourth f g + (2 : ℝ) ^ 94 * ∑ i ∈ s, centeredFourth f i := by
   induction s using Finset.induction_on generalizing f g with
   | empty =>
     have hfa (u) := sf u (fun _ _ => (0, false)) (by simp)
@@ -156,7 +156,7 @@ theorem tag_product (f : (ι → Reveal) → ℝ) (g : (ι → Probe) → ℝ)
     (hf : ∀ u, f u ∈ Set.Icc 0 1) (hg : ∀ v, g v ∈ Set.Icc 0 1) :
     (𝔼 u, f u) ^ 4 * (𝔼 v, g v) ^ 4 ≤
       (𝔼 u : ι → Reveal, 𝔼 b : ι → Bool, f u * g (fun i => (b i, u i (b i)))) +
-        (2 : ℝ) ^ 256 * ∑ i : ι, 𝔼 u, (f u - 𝔼 r, f (Function.update u i r)) ^ 4 := by
+        (2 : ℝ) ^ 94 * ∑ i : ι, 𝔼 u, (f u - 𝔼 r, f (Function.update u i r)) ^ 4 := by
   have h := tensor univ f g hf hg (fun x y e => congrArg f (funext fun j => e j (mem_univ j)))
     (fun x y e => congrArg g (funext fun j => e j (mem_univ j)))
   refine h.trans (add_le_add_left ?_ _)
@@ -171,11 +171,11 @@ the reveal test and the probe test are simultaneously positive for some choice o
 theorem exists_tag_product_pos (f : (ι → Reveal) → ℝ) (g : (ι → Probe) → ℝ)
     (hf : ∀ u, f u ∈ Set.Icc 0 1) (hg : ∀ v, g v ∈ Set.Icc 0 1)
     {err : ι → ℝ} (herr : ∀ i, (𝔼 u, (f u - 𝔼 r, f (Function.update u i r)) ^ 4) ≤ err i)
-    (h : (2 : ℝ) ^ 256 * ∑ i, err i < (𝔼 u, f u) ^ 4 * (𝔼 v, g v) ^ 4) :
+    (h : (2 : ℝ) ^ 94 * ∑ i, err i < (𝔼 u, f u) ^ 4 * (𝔼 v, g v) ^ 4) :
     ∃ (u : ι → Reveal) (b : ι → Bool), 0 < f u ∧ 0 < g (fun i => (b i, u i (b i))) := by
   have hs := sum_le_sum (s := univ) fun i _ => herr i
   have hpos := pos_of_lt_add_left
-    ((mul_le_mul_of_nonneg_left hs (show 0 ≤ (2 : ℝ) ^ 256 by positivity)).trans_lt
+    ((mul_le_mul_of_nonneg_left hs (show 0 ≤ (2 : ℝ) ^ 94 by positivity)).trans_lt
       (h.trans_le (tag_product f g hf hg)))
   obtain ⟨u, _, hpos⟩ := exists_lt_of_lt_expect univ_nonempty hpos
   obtain ⟨b, _, hpos⟩ := exists_lt_of_lt_expect univ_nonempty hpos
