@@ -64,7 +64,7 @@ private lemma biased_aux (a : ℕ) (s : ℝ) (hs : 0 ≤ s) (hs' : s ≤ 1)
       (show 0 ≤ w^i*u^(a-i)*(↑(a.choose i) : ℝ) by positivity)
     linarith
 
-private def indicatorW (F : W n → Prop) (X : W n) : ℝ := if F X then 1 else 0
+def indicatorW (F : W n → Prop) (X : W n) : ℝ := if F X then 1 else 0
 
 private lemma indicator_mono {F : W n → Prop}
     (hF : ∀ X Y, fits X Y → F X → F Y)
@@ -75,7 +75,7 @@ private lemma indicator_mono {F : W n → Prop}
     simp [hF X Y h hX]
   · split <;> norm_num
 
-private lemma increasing_bias (a : ℕ) (ha : a ≠ 0) (τ : ℝ) (hτ : 0 ≤ τ)
+lemma increasing_bias (a : ℕ) (ha : a ≠ 0) (τ : ℝ) (hτ : 0 ≤ τ)
     (hτ' : τ ≤ 1) (hs : 1/2 ≤ (1-τ)^a)
     (F : W n → Prop) (hF : ∀ X Y, fits X Y → F X → F Y) (D : W n) :
     avg (fun X => indicatorW F (gate D X)) ≤ (smooth τ D (indicatorW F))^a := by
@@ -123,7 +123,7 @@ private lemma rev_rev (D : W n) : rev (rev D) = D := by
   funext i
   simp [rev]
 
-private lemma smooth_rev (τ : ℝ) (D : W n) (f : W n → ℝ) :
+lemma smooth_rev (τ : ℝ) (D : W n) (f : W n → ℝ) :
     smooth τ (rev D) f = smooth τ D (fun E => f (rev E)) := by
   let e : W n ≃ W n := ⟨rev, rev, rev_rev, rev_rev⟩
   unfold smooth

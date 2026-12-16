@@ -1,5 +1,6 @@
 module
 
+public import Lifting.AM.Bounded.Private
 public import Lifting.AM.Collapse
 public import Lifting.AM.LayerDisj
 public import Lifting.AM.Precision

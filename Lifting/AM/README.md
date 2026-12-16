@@ -4,6 +4,7 @@ In [`Has c a b f`](Basic.lean), Arthur samples a uniform public tape from a fini
 
 | Result | Main Lean declaration | External inputs |
 | --- | --- | --- |
+| $n\le 10^{35}(c+1)^4 k^{10}$ with at most $k$ proofs per disjoint pair on each tape | [`disj_bounded_multiplicity`](Bounded/Uniform.lean) | None |
 | $\Omega(n^{1/4})$ for Disjointness with at most one proof per disjoint pair on each tape | [`disj_unambiguous`](UAM/Uniform.lean) | None |
 | A zero-test whose weight depends only on the family size | [`zero_test_coefficients`](ZeroCoefficients.lean) | None |
 | Many sets of false witnesses, even on selected intersection sizes | [`disj_selected_patterns`](LayerDisj.lean) | None |
@@ -14,6 +15,10 @@ In [`Has c a b f`](Basic.lean), Arthur samples a uniform public tape from a fini
 | Constant-error Tribes and its complement, and Disjointness at vanishing soundness | [`joint_lower_bound`](Tribes.lean) | Walsh rigidity and codes with good squares |
 
 Import [`Lifting.AM`](../AM.lean). The namespace is `Cslib.Communication.Hierarchy.AM`.
+
+## Bounded multiplicity
+
+For $k\ge 1$, suppose that each disjoint input lies in at most $k$ rectangles per tape. The [weighted theorem](Bounded/Main.lean) gives $c+1=\Omega(n^{1/4}/k^{5/2})$ with guarantees $(2/3,1/3)$ or $(1,1/2)$. It allows arbitrary multiplicity on intersecting inputs, and uses soundness only when the intersection has size one. See the [proof guide](Bounded/README.md).
 
 ## Unambiguous AM
 

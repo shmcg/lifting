@@ -58,6 +58,13 @@ open Cslib.Communication
 #print axioms Conical.xor_relaxation_factor_two
 #print axioms Conical.exists_xor_relaxation
 
+-- Bounded multiplicity, including perfect completeness and the promise version
+#print axioms Hierarchy.AM.disj_bounded_multiplicity
+#print axioms Hierarchy.AM.disj_private_unambiguous
+#print axioms UAM.Bounded.lower_bound
+#print axioms UAM.Bounded.perfect_lower_bound
+#print axioms UAM.Bounded.descent
+
 -- Unambiguous AM on Disjointness, including the unique-intersection promise
 #print axioms Hierarchy.AM.disj_unambiguous
 #print axioms UAM.rectangle_lower_bound
