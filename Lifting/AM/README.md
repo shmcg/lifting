@@ -4,6 +4,7 @@ In [`Has c a b f`](Basic.lean), Arthur samples a uniform public tape from a fini
 
 | Result | Main Lean declaration | External inputs |
 | --- | --- | --- |
+| $\Omega(n^{1/4})$ for Disjointness with at most one proof per disjoint pair on each tape | [`disj_unambiguous`](UAM/Uniform.lean) | None |
 | A zero-test whose weight depends only on the family size | [`zero_test_coefficients`](ZeroCoefficients.lean) | None |
 | Many sets of false witnesses, even on selected intersection sizes | [`disj_selected_patterns`](LayerDisj.lean) | None |
 | Simultaneous bounds after pruning | [`disj_witness_patterns_under_pruning`](WitnessPruning.lean) | None |
@@ -13,6 +14,12 @@ In [`Has c a b f`](Basic.lean), Arthur samples a uniform public tape from a fini
 | Constant-error Tribes and its complement, and Disjointness at vanishing soundness | [`joint_lower_bound`](Tribes.lean) | Walsh rigidity and codes with good squares |
 
 Import [`Lifting.AM`](../AM.lean). The namespace is `Cslib.Communication.Hierarchy.AM`.
+
+## Unambiguous AM
+
+Suppose that on every public tape, each disjoint input belongs to at most one accepting rectangle. With error at most $1/3$, [`disj_unambiguous`](UAM/Uniform.lean) gives $c\ge n^{1/4}/2{,}000{,}000$ for $n\ge 4$. On an intersecting input all $2^c$ rectangles may overlap.
+
+The [weighted version](UAM.lean) allows any finite distribution on tapes and uses soundness only for inputs with a single common coordinate. The [proof guide](UAM/README.md) explains the noisy split graph, search for a common label, and comparison of transcript distributions.
 
 ## The Möbius zero-test
 
@@ -191,4 +198,4 @@ In `code_reduction` the players encode columns of their $r\times m$ inputs. Each
 
 Disjointness itself has a logarithmic $\Pi_1^{\mathrm{cc}}$ protocol. If its constant-error AM cost is polylogarithmic, the complement of an AM sample can be tested on the players’ rectangle membership lists. This gives [closure under complement](CollapseClosure.lean). Soundness amplification allows an existential block after the coins. Together these give [a polynomial-cost simulation at every fixed level](Collapse.lean), so $\mathrm{PH}^{\mathrm{cc}}\subseteq\mathrm{AM}^{\mathrm{cc}}$. The reverse implication for Disjointness already follows from the first level.
 
-The witness results constrain how a cheap protocol could behave. They leave open a superlogarithmic lower bound for **one constant-error Disjointness test**.
+The witness results constrain how a cheap protocol could behave. For unrestricted AM, they leave open a superlogarithmic lower bound for **one constant-error Disjointness test**.

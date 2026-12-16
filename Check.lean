@@ -58,6 +58,11 @@ open Cslib.Communication
 #print axioms Conical.xor_relaxation_factor_two
 #print axioms Conical.exists_xor_relaxation
 
+-- Unambiguous AM on Disjointness, including the unique-intersection promise
+#print axioms Hierarchy.AM.disj_unambiguous
+#print axioms UAM.rectangle_lower_bound
+#print axioms UAM.lower_bound
+
 -- Möbius zero-tests and the structure of AM witnesses
 #print axioms Hierarchy.AM.zero_test_coefficients
 #print axioms Hierarchy.AM.disj_separator

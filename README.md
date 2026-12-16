@@ -40,6 +40,8 @@ Thus a linear $\Sigma_k^{\mathrm{cc}}$ lower bound requires $t\ge\log N-\log\log
 
 A cost-$c$ AM protocol samples a union of at most $2^c$ rectangles. Merlin sees the public randomness and names an accepting rectangle. The [AM proof map](Lifting/AM/README.md) separates the unconditional results about witnesses from the communication bounds that use external inputs.
 
+**Unambiguous AM.** If every disjoint input has at most one accepting label on each tape, [Disjointness requires $\Omega(n^{1/4})$ bits](Lifting/AM/UAM/Uniform.lean) at error $1/3$. This bound is unconditional. It allows any number of accepting labels on intersecting inputs. The [general theorem](Lifting/AM/UAM.lean) needs soundness only when the intersection has size one. See the [proof guide](Lifting/AM/UAM/README.md).
+
 **What would a cheap protocol for Disjointness look like?** Fix a public tape and record the set of accepting labels at each intersecting input with at least two such labels. At cost $c=o(\sqrt n)$ and error $1/3$, on at least a quarter of tapes there must be
 
 $$
@@ -56,7 +58,7 @@ $$
 
 With the additional [coding input](Lifting/AM/CodeEvaluation.lean), [square Tribes and its complement](Lifting/AM/Tribes.lean) both require $\Omega((\log N)^{3/2})$ AM communication at error $1/3$ on the same infinitely many side lengths $N$. Even arbitrarily slowly vanishing soundness rules out uniform $O(\log N)$ cost for Disjointness.
 
-A superlogarithmic AM lower bound for a single **constant-error** Disjointness test remains open here. [Polylogarithmic AM cost for Disjointness would imply](Lifting/AM/Collapse.lean) $\mathrm{PH}^{\mathrm{cc}}\subseteq\mathrm{AM}^{\mathrm{cc}}$.
+For unrestricted AM, a superlogarithmic lower bound for a single **constant-error** Disjointness test remains open here. [Polylogarithmic AM cost for Disjointness would imply](Lifting/AM/Collapse.lean) $\mathrm{PH}^{\mathrm{cc}}\subseteq\mathrm{AM}^{\mathrm{cc}}$.
 
 ## Constant-size lifting
 
@@ -166,7 +168,7 @@ The [proof](Lifting/SoS/README.md) builds one weighted Gram matrix per address, 
 
 ## Proof guides
 
-[Communication hierarchy](Lifting/Hierarchy/README.md) · [Arthur–Merlin and zero-tests](Lifting/AM/README.md) · [Balanced Index and degree](Lifting/Index/README.md) · [EOL and EOPL](Lifting/Lines/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
+[Communication hierarchy](Lifting/Hierarchy/README.md) · [Arthur–Merlin and zero-tests](Lifting/AM/README.md) · [Unambiguous AM](Lifting/AM/UAM/README.md) · [Balanced Index and degree](Lifting/Index/README.md) · [EOL and EOPL](Lifting/Lines/README.md) · [Monotone computation and proof depth](Lifting/Monotone/README.md) · [Conical lifting and LPs](Lifting/Conical/README.md) · [Sum of squares and SDPs](Lifting/SoS/README.md)
 
 ## Check the proofs
 
@@ -190,6 +192,7 @@ import Lifting
 #check Cslib.Communication.Hierarchy.hierarchy_of_prices
 #check Cslib.Communication.Hierarchy.fixed_budget_separation
 #check Cslib.Communication.Hierarchy.sigma_two_iff_moments
+#check Cslib.Communication.Hierarchy.AM.disj_unambiguous
 #check Cslib.Communication.Hierarchy.AM.zero_test_coefficients
 #check Cslib.Communication.Hierarchy.AM.disj_selected_patterns
 #check Cslib.Communication.Hierarchy.AM.disj_power
