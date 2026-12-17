@@ -100,6 +100,16 @@ open Cslib.Communication
 #print axioms Hierarchy.AM.tribes_lower
 #print axioms Hierarchy.AM.disj_vanishing
 
+-- Symmetric AND lifts and probabilistic degree. Geometry p is an explicit premise.
+#print axioms PHCC.price_rigidity
+#print axioms PHCC.intersection_iff
+#print axioms PHCC.intersection_classification
+#print axioms PHCC.threshold_protocols
+#print axioms PHCC.second_level_iff
+#print axioms PHCC.corollary_3
+#print axioms PHCC.intersection_lifting
+#print axioms PHCC.quantitative_lifting
+
 -- Quantitative separations at all fixed levels, from explicit geometric hypotheses
 #print axioms Hierarchy.RectanglePrice.rank_gt
 #print axioms Hierarchy.walshRigidity_of_prices

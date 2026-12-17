@@ -22,4 +22,10 @@ Lifting/DagLifting/CuttingPlanes.lean by Karn Seth. Both excerpts use the
 public declarations of the first revision above. The corresponding declarations
 in the upstream dependency are private.
 
+Lifting/PHCC.lean and CheckPHCC.lean adapt the Lean companion to
+Probabilistic Degree Lifting and the Communication Polynomial Hierarchy
+from shmcg/shmcg.github.io, revision f438d1576e12ae7d1cfd6909010e019149d15a0e,
+at lean/simpler-phcc/SimplerPHCC.lean. The mathematical declarations retain
+the PHCC namespace.
+
 These sources are distributed under the Apache License, Version 2.0.

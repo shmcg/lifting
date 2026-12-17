@@ -2,6 +2,33 @@
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
+## Symmetric AND lifts in the communication polynomial hierarchy
+
+Let $f_n(z)=F_n(|z|)$ be a symmetric Boolean family and write $M_f(x,y)=f_n(x\wedge y)$. Assuming the tensor price properties in characteristics two and three, the [AND-lift characterization](Lifting/PHCC.lean#L6554) and the [second-level theorem](Lifting/PHCC.lean#L7272) give
+
+$$
+M_f\in\mathrm{PH}^{\mathrm{cc}}
+\quad\Longleftrightarrow\quad f\in\mathrm{AC}^0
+\quad\Longleftrightarrow\quad M_f\in\Sigma_2^{\mathrm{cc}}\cap\Pi_2^{\mathrm{cc}}.
+$$
+
+Here [communication PH](Lifting/PHCC.lean#L3043) uses constant-depth, quasipolynomial-size circuits over arbitrary rectangle tests. The [ordinary circuits for $f$](Lifting/PHCC.lean#L4278) have polynomial size. Both models are nonuniform.
+
+**Which profiles qualify?** [Exactly those](Lifting/PHCC.lean#L3051) for which $F_n$ is constant on $[u(n),n-u(n)]$ for some polylogarithmic $u$ and all sufficiently large $n$. For example, Disjointness only distinguishes weight zero. [Inner product mod two, majority of the intersection and the exact middle layer](Lifting/PHCC.lean#L3066-L3087) all change value in the middle, so the same assumptions put them outside communication PH.
+
+**Where the assumptions enter.** Substituting $x_i\wedge y_i$ for each input of an ordinary circuit [gives the easy direction](Lifting/PHCC.lean#L4337) unconditionally. For the converse, [the argument over two fields](Lifting/PHCC.lean#L1822-L1843) gives periods that are powers of two and three on the remaining weights. Coprimality forces the profile to be constant there. Once the middle is constant, [explicit protocols for both outputs](Lifting/PHCC.lean#L7228) need no further assumption.
+
+Lean takes `PHCC.Geometry 2` and `PHCC.Geometry 3` as [explicit hypotheses](Lifting/PHCC.lean#L1483-L1490). They supply [tensor prices](Lifting/PHCC.lean#L77-L88) for the matrices $\lambda^{|x\cap y|}$ with $\lambda\ne 0,1$. Lean checks [rigidity from those prices](Lifting/PHCC.lean#L99) and the subsequent deductions. The existence of the prices remains an external input.
+
+**Quantitative lifting.** For each prime $p$, assuming `PHCC.Geometry p`, [the intersection lifting theorem](Lifting/PHCC.lean#L11299) gives a constant $C_p$ such that
+
+$$
+\mathrm{pdeg}^{p}_{1/3}(f_n)
+\le C_p\log_2\!\left(1+\mathrm{prank}^{p}_{1/3}(M_f)\right).
+$$
+
+[Paper](https://shmcg.github.io/papers/simpler-phcc.pdf) · [Proof guide](https://github.com/shmcg/shmcg.github.io/tree/main/lean/simpler-phcc#readme) · [Lean statements and checks](CheckPHCC.lean)
+
 ## Separating $\Sigma_k^{\mathrm{cc}}$ from $\Pi_k^{\mathrm{cc}}$ at fixed polylogarithmic cost
 
 For every fixed $k\ge 2$, the [hierarchy theorem](Lifting/Hierarchy/Separation.lean#L83) gives a family of functions with a logarithmic $\Pi_k^{\mathrm{cc}}$ protocol and a superlogarithmic $\Sigma_k^{\mathrm{cc}}$ lower bound at infinitely many input lengths. The proof assumes the Euclidean tensor geometry properties used in Josh Alman's Walsh–Hadamard rigidity argument.
@@ -68,7 +95,7 @@ For unrestricted AM, a superlogarithmic lower bound for a single **constant-erro
 
 ## Constant-size lifting
 
-The library proves four lifting theorems. The first three use fixed gadgets for all input lengths. The sum-of-squares theorem uses a fixed gadget when the degree lower bound is linear in the input length.
+The first three theorems below use fixed gadgets for all input lengths. The sum-of-squares theorem uses a fixed gadget when the degree lower bound is linear in the input length.
 
 | Lower bound for | Transfers to | Applications |
 | --- | --- | --- |
@@ -184,10 +211,13 @@ From the repository root with [elan](https://github.com/leanprover/elan) and Pyt
 python3 scripts/cache.py
 lake build --wfail --iofail
 lake env lean Check.lean
+lake env lean CheckPHCC.lean
 lake env lean CheckManuscript.lean
 ```
 
 The first command fetches the needed Mathlib cache files. It is optional. Lake uses the committed toolchain and dependency revisions. [Check.lean](Check.lean) lists the main theorems, prints their axiom dependencies and rejects local theorems that depend on axioms outside `propext`, `Classical.choice` and `Quot.sound`.
+
+[CheckPHCC.lean](CheckPHCC.lean) checks the AND-lift equivalences and the unconditional circuit substitution, then reports the axiom dependencies of 100 declarations. The price hypotheses are arguments to the theorems and appear in their statements.
 
 [CheckManuscript.lean](CheckManuscript.lean) derives the manuscript's bounds of $5\,000c$ bits and degree $40\,000c$ from the stronger theorems and checks intermediate estimates from the paper.
 
@@ -198,6 +228,12 @@ To explore the results in Lean, open a file in the project and follow a declarat
 ```lean
 import Lifting
 
+#check PHCC.intersection_classification
+#check PHCC.intersection_iff
+#check PHCC.second_level_iff
+#check PHCC.corollary_3
+#check PHCC.intersection_lifting
+#check PHCC.quantitative_lifting
 #check Cslib.Communication.Hierarchy.hierarchy_of_prices
 #check Cslib.Communication.Hierarchy.fixed_budget_separation
 #check Cslib.Communication.Hierarchy.sigma_two_iff_moments
@@ -220,7 +256,7 @@ import Lifting
 #check Cslib.Communication.SoS.max3XOR_sdp_lower_bound
 ```
 
-For narrower imports use `Lifting.Hierarchy`, `Lifting.AM`, `Lifting.Index`, `Lifting.Lines`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
+For narrower imports use `Lifting.PHCC`, `Lifting.Hierarchy`, `Lifting.AM`, `Lifting.Index`, `Lifting.Lines`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
 
 ## Credits
 
