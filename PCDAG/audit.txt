@@ -1,0 +1,55 @@
+PCL.lifting (α : ℝ) (hα : 0 < α) :
+  ∃ q n₀,
+    0 < q ∧
+      ∀ (I Z K : Type) [inst : Fintype I] [DecidableEq I] [inst_2 : Field K] (R : (I → Bool) → Z → Prop) (s : ℕ),
+        n₀ ≤ Fintype.card I →
+          s ≤ 2 ^ Fintype.card I →
+            ∀ (a : PCL.IndexDAG I Z (Fin q) R s), PCL.PolynomialCalculus K R ⌊α * ↑(Fintype.card I)⌋₊ 1
+PCL.rectangle_lower (a : ℕ) (ha : 0 < a) :
+  ∃ q,
+    0 < q ∧
+      ∀ (I Z K : Type) [inst : Fintype I] [DecidableEq I] [inst_2 : Field K] (R : (I → Bool) → Z → Prop),
+        2 * a ≤ Fintype.card I →
+          ¬PCL.PolynomialCalculus K R (Fintype.card I / a) 1 →
+            ∀ (s : ℕ) (a : PCL.IndexDAG I Z (Fin q) R s), 2 ^ Fintype.card I < s
+PCL.tseitin_polynomial_calculus {I V : Type} [Fintype I] [DecidableEq I] [Fintype V] [DecidableEq V]
+  (star : V → Finset I) (charge : V → ZMod 2) {d : ℕ} (hv : 4 ≤ Fintype.card V) (gap : PCL.ShoreGap star (3 * d))
+  (closed : ∀ (S : Finset V), 3 * S.card < Fintype.card V → PCL.cut star S = ∅ → ∑ v ∈ S, charge v = 0) :
+  ¬PCL.PolynomialCalculus ℚ (PCL.Tseitin star charge) d 1
+PCL.Walsh.degree_lower {n : ℕ} (hn : 4 ≤ 4 ^ n) :
+  ¬PCL.PolynomialCalculus ℚ (PCL.Tseitin (PCL.Walsh.incident n) (PCL.Walsh.charge n))
+      (Fintype.card (PCL.Walsh.Arc n) / 1536) 1
+PCL.Walsh.dag_exponential :
+  ∃ q,
+    0 < q ∧
+      ∀ (n : ℕ),
+        384 ≤ 4 ^ n →
+          ∀ (s : ℕ)
+            (a :
+              PCL.IndexDAG (PCL.Walsh.Arc n) (PCL.Walsh.V n) (Fin q)
+                (PCL.Tseitin (PCL.Walsh.incident n) (PCL.Walsh.charge n)) s),
+            2 ^ Fintype.card (PCL.Walsh.Arc n) < s
+PCL.Walsh.row_weight {n q : ℕ} (p : PCL.SpanGame.Port (PCL.Walsh.incident n) (Fin q)) :
+  {i | PCL.SpanGame.row (PCL.Walsh.incident n) (PCL.Walsh.charge n) p i ≠ 0}.card ≤ 17
+PCL.Walsh.exponential :
+  ∃ q,
+    0 < q ∧
+      (∀ (L : ℕ), Monotone (PCL.Walsh.language q L)) ∧
+        ∀ (L : ℕ),
+          (384 + 4 * q ^ 16) * (4 * q ^ 16) ≤ L →
+            ∀ (s : ℕ) (C : PCL.MonoCircuit (Fin L) s), C.Computes (PCL.Walsh.language q L) → 2 ^ (L / (4 * q ^ 16)) < s
+'PCL.lifting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.rectangle_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.PolynomialCalculus.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.tseitin_polynomial_calculus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.Walsh.gap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.Walsh.degree_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.Walsh.dag_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.MonoCircuit.rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.Walsh.row_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.Walsh.native_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.Walsh.explicit_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.Walsh.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.Uniform.exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.monotone_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCL.binary_span_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]

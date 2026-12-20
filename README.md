@@ -2,6 +2,20 @@
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
+## Constant-size lifting from polynomial calculus to rectangle DAGs
+
+For every $\alpha>0$, the [lifting theorem](PCDAG/PCProof/Lifting.lean#L89) gives a fixed Index alphabet $q=q(\alpha)$ such that, for every sufficiently large $n$, every Boolean search relation $R$, and every field $K$,
+
+$$
+\mathsf{RectDAG}(R\circ\mathsf{Ind}_q^n)\le 2^n
+\quad\Longrightarrow\quad
+\mathsf{PC}_K(R)\le\lfloor\alpha n\rfloor.
+$$
+
+The [circuit theorem](PCDAG/PCProof/WalshLayout.lean#L82) gives an explicit monotone function on $L$ bits requiring $2^{\Omega(L)}$ internal fan-in-two gates at every sufficiently large length. The input selects binary vectors of weight at most 17 and the function tests whether they span a fixed target. The proof includes [expansion](PCDAG/PCProof/PotentialExpander.lean), [Tseitin degree over the rationals](PCDAG/PCProof/TseitinPC.lean), and the [circuit reduction](PCDAG/PCProof/Circuit.lean). The polynomial running time of Gaussian elimination is an informal observation.
+
+[PCDAG](PCDAG/README.md) is a standalone Lean 4.29.0 package with its own mathlib pin. Run `cd PCDAG && bash check.sh` to build the proofs and check the [axiom audit](PCDAG/audit.txt). The root Lake build covers the separate CSLib-based library.
+
 ## Symmetric AND lifts in the communication polynomial hierarchy
 
 Let $f_n(z)=F_n(|z|)$ be a symmetric Boolean family and write $M_f(x,y)=f_n(x\wedge y)$. Assuming the tensor price properties in characteristics two and three, the [AND-lift characterization](Lifting/PHCC.lean#L6554) and the [second-level theorem](Lifting/PHCC.lean#L7272) give
