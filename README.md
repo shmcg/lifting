@@ -2,6 +2,14 @@
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
+## Rational rank for AND-functions
+
+Let $F(X,Y)=f(X\cap Y)$ for any Boolean function $f$ on subsets of a finite set. Let $R$ be the least integer such that the zeros and the ones of $F$ are each the support of a complex matrix of rank at most $R$.
+
+[RR.rationalRankAND](RationalRank/RR.lean#L100) bounds the AND decision tree depth of $f$ by a polynomial in $\log_2(2R)$, independently of the number of variables. [RR.rankProtocol](RationalRank/RR.lean#L151) gives a deterministic protocol for $F$ with at most twice that depth bound. The [proof guide](RationalRank/README.md) gives the explicit bounds and the scope of the [paper](https://shmcg.github.io/papers/rational-rank-for-and-functions.pdf) covered by Lean.
+
+Run `cd RationalRank && bash verify.sh` from the repository root to build this standalone Lean 4.37.0 package, check the [axioms](RationalRank/Audit.lean) and replay the proofs in Lean’s kernel.
+
 ## Constant-size lifting from polynomial calculus to rectangle DAGs
 
 For every $\alpha>0$, the [lifting theorem](PCDAG/PCProof/Lifting.lean#L89) gives a fixed Index alphabet $q=q(\alpha)$ such that, for every sufficiently large $n$, every Boolean search relation $R$, and every field $K$,

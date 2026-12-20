@@ -1,0 +1,12 @@
+name = "RationalRank"
+version = "0.1.0"
+defaultTargets = ["RR"]
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "195c8b9417830039098423b49224717fbec8d4ad"
+
+[[lean_lib]]
+name = "RR"
+allowNonModules = true
