@@ -93,7 +93,7 @@ theorem root_hole {P : Finset (I × Q)} {y : Table I Q} {v : Fin s}
     (∃ u : Fin s, y ∈ C.left (sectionAt B C u)) ∨ (P,y) ∈ C.right (sectionAt B C v) := by
   by_cases h : ∃ u : Fin s, y ∈ C.left (sectionAt B C u)
   · exact .inl h
-  push_neg at h
+  push Not at h
   have hs : y ∈ sectionAt B C v :=
     ⟨by rw [full]; trivial, (survives B C y _).mpr (fun i _ => h i)⟩
   right

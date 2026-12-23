@@ -129,7 +129,7 @@ private theorem subadd {a b : Y → ℝ} {m : Four Y → ℝ}
       rw [prod_div_distrib]
       exact div_ne_zero hp.ne' hq.ne'
     unfold term f
-    rw [← mul_sum,← Real.log_prod _ _ hn,prod_div_distrib]
+    rw [← mul_sum,← Real.log_prod hn,prod_div_distrib]
     change _ = _ + m z * log (prodLaw a z / prodLaw b z)
     rw [log_div hz.ne' hq.ne',log_div hz.ne' hp.ne',log_div hp.ne' hq.ne']
     ring
