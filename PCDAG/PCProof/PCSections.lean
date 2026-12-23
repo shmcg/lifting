@@ -156,7 +156,7 @@ def Witnesses (K : Type) [Field K] (P : Index A R s) (E : Edges P)
 
 theorem index_of_witnesses (P : Index A R s) (E : Edges P)
     (e : Letter Q ≃ A) (hr : r ≤ D) (h : Witnesses K P E e r D) :
-    PolynomialCalculus K R (2 * D) 1 := by
+    Refutes K R (2 * D) := by
   obtain ⟨d,⟨L,hL⟩,⟨M,hM⟩⟩ := h
   exact assemble (restrictIndex P e d) (E.restrict e d) (L.toSide hr hL) (M.toSide hr hM)
 
@@ -167,7 +167,7 @@ def encoding (m : ℕ) : Letter (Fin m) ≃ Fin (2 * m * 2^m) :=
 to the number of input bits is used by the deterministic simulation. -/
 theorem simulate (m t : ℕ) (P : Index (Fin (2 * m * 2^m)) R s)
     (E : Edges P) (h : Witnesses K P E (encoding m) (16 * t) (8 * (16 * t))) :
-    PolynomialCalculus K R (256 * t) 1 := by
+    Refutes K R (256 * t) := by
   have h' := index_of_witnesses P E (encoding m)
     (show 16 * t ≤ 8 * (16 * t) by omega) h
   rwa [show 2 * (8 * (16 * t)) = 256 * t by omega] at h'

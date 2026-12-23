@@ -54,3 +54,10 @@ import PCProof
 #check PCAll.rectangle_lower
 #print axioms PCAll.lifting
 #print axioms PCAll.rectangle_lower
+#check PCAll.tradeoff
+#print axioms PCAll.all_degrees_cubes
+#print axioms PCAll.Block.weights
+#print axioms PCAll.Block.project
+#print axioms PCAll.Block.lower
+#print axioms PCAll.Block.compress
+#print axioms PCAll.tradeoff

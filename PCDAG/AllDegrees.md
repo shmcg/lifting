@@ -32,8 +32,36 @@ All names below are relative to `PCAll`.
 | Assembly | `one_side`, `pc_of_per_request`, `all_degrees` | Satisfy all requests at once and derive the syntactic PC conclusion using the crossed gadget inside Index. |
 
 The fixed-alphabet theorem is independent of the earlier linear-degree
-argument in `PCL.lifting`. The draft's further tradeoff allowing an
-arbitrary prescribed exponent by varying the gadget is outside this proof.
+argument in `PCL.lifting`.
+
+## Choosing the constant in the exponent
+
+In [PCTradeoff.lean](PCProof/PCTradeoff.lean), `PCAll.tradeoff` gives an
+absolute $C$ such that for every positive integer $a$ there is an Index
+alphabet $q$ with $0<q\le 2^{Ca}$. For every field and every $d>0$, if
+there is no degree-$(d-1)$ derivation of 1, then every rectangle DAG for
+this lift has more than $2^{ad}$ vertices. Rounding $a$ up covers real
+exponents at least one. Alice can send one selector in at most $Ca$ bits.
+
+The proof of this tradeoff takes a different route from the last page of
+the draft. It keeps the first gadget fixed and groups $3b$ selectors,
+with $b=768a$. Bob's grouped table stores the threshold at $b$ of the
+chosen bits. Pulling the DAG back gives a cube derivation at degree
+$D=256\lceil\log_2(2s)\rceil$ on the expanded coordinates.
+
+* `Block.weights` chooses signed weights on each of the two threshold
+  fibers. They agree on every face fixing fewer than $b$ bits. Alternating
+  signs on a free $b$-cube give cancellation over every field.
+* `Block.project` chooses the weights separately for each target cube
+  and tensors them. Only blocks with at least $b$ fixed positions can
+  affect the projected function. Each nonzero value has a witness.
+* `Block.lower` projects each cube inference. Its conclusion is a
+  derivation of degree at most $\lfloor D/b\rfloor$ on the original bits.
+  This step uses the cube structure of the simulated proof. It makes no
+  general assertion about projecting arbitrary polynomial calculus proofs.
+
+If $s\le 2^{ad}$, the projected degree is strictly below $d$.
+`Block.compress` translates the result to ordinary polynomial calculus.
 
 Run `bash check.sh` in this directory to build the pinned project and
 compare the axiom dependencies with the audit record.

@@ -7,8 +7,8 @@ This is the deterministic assembly in §§8–9 of *Constant-size lifting for
 polynomial calculus degree*. Both sides can now own logical variables.
 Each side supplies a list of projected terms at every node and a span
 certificate for every requested cover. We combine matched certificates
-without expanding the DAG to a tree. The output is a derivation in
-ordinary polynomial calculus, over an arbitrary field.
+without expanding the DAG to a tree. The output retains the subcube lines,
+which translate to ordinary polynomial calculus over an arbitrary field.
 -/
 
 namespace PCAll
@@ -36,25 +36,47 @@ def spanTerms (K : Type) [Field K] (D : ℕ) (L : Set (Term I)) :
     Submodule K ((I → Bool) → K) :=
   Submodule.span K {f | ∃ p ∈ L, ∃ a : Term I, Refines a p ∧ a.1.card ≤ D ∧ f = ind K a}
 
-/-- One submodule for each target degree. Membership is a syntactic
-derivation of the unique multilinear interpolant. -/
+/-- Intermediate sums of indicators of previously derived cubes. Only
+cube lines enter the derivation. -/
 def derived (K : Type) [Field K] (R : (I → Bool) → Z → Prop) (D : ℕ) :
-    Submodule K ((I → Bool) → K) where
-  carrier := {f | PolynomialCalculus K R D (interpolate K f)}
-  zero_mem' := by
-    change PolynomialCalculus _ _ _ _
-    rw [map_zero]
-    exact .zero
-  add_mem' := by
-    intro f g hf hg
-    change PolynomialCalculus _ _ _ _
-    rw [map_add]
-    exact PolynomialCalculus.add hf hg
-  smul_mem' := by
-    intro a f hf
-    change PolynomialCalculus _ _ _ _
-    rw [map_smul]
-    exact PolynomialCalculus.scale a hf
+    Submodule K ((I → Bool) → K) :=
+  Submodule.span K {f | ∃ p : Term I, PC K R D p.1 p.2 ∧ f = ind K p}
+
+private lemma lineSize {S : Finset I} {v : I → Bool} (h : PC K R D S v) :
+    S.card ≤ D := by
+  cases h with
+  | start size _ => exact size
+  | step size _ _ _ _ _ _ _ => exact size
+
+/-- A cube in the span of the known indicators can itself be added
+as a line, using the identity map on the known cubes. -/
+theorem cube_of_mem {S : Finset I} {x : I → Bool}
+    (hs : S.card ≤ D) (h : cube K S x ∈ derived K R D) :
+    PC K R D S x := by
+  refine .step hs {p : Term I | PC K R D p.1 p.2} id
+    (fun _ hp => lineSize hp) (fun _ _ => Subset.refl _)
+    (fun _ _ _ _ => rfl) (fun _ hp => hp) ?_
+  refine Submodule.span_le.mpr ?_ h
+  rintro _ ⟨p,hp,rfl⟩
+  exact Submodule.subset_span ⟨p,hp,rfl⟩
+
+theorem derived_of_line {S : Finset I} {v : I → Bool} (h : PC K R D S v) :
+    cube K S v ∈ derived K R D :=
+  Submodule.subset_span ⟨(S,v), h, rfl⟩
+
+/-- A single refinement can be added by a one-summand inference. -/
+theorem refine_mem {S T : Finset I} {x : I → Bool}
+    (hp : PC K R D S x) (hst : S ⊆ T) (ht : T.card ≤ D) :
+    cube K T x ∈ derived K R D := by
+  apply derived_of_line
+  refine .step ht {(T,x)} (fun _ => (S,x)) ?_ ?_ ?_ (fun _ _ => hp) ?_
+  · rintro _ rfl
+    exact ht
+  · rintro _ rfl
+    exact hst
+  · rintro _ rfl _ _
+    rfl
+  · exact Submodule.subset_span ⟨(T,x),rfl,rfl⟩
 
 omit [Fintype I] in
 private lemma intersection (p q : Term I) (z : I → Bool) (hp : Fits p z) (hq : Fits q z) :
@@ -90,11 +112,11 @@ private lemma refinePair {p q a b : Term I} (ha : Refines a p) (hb : Refines b q
     have zq : Fits q z := fun i hi => (zb i (hb.1 hi)).trans (hb.2 i hi)
     rw [intersection p q z zp zq] at hp
     rw [intersection a b z za zb]
-    change PolynomialCalculus _ _ _ (interpolate _ _) at hp ⊢
-    rw [interpolate_cube] at hp ⊢
-    apply hp.refineBox (union_subset_union ha.1 hb.1) (fun _ _ => rfl)
-    rw [two_mul]
-    exact (card_union_le _ _).trans (Nat.add_le_add sa sb)
+    have hs := union_subset_union ha.1 hb.1
+    have ht : (a.1 ∪ b.1).card ≤ 2 * D := by
+      rw [two_mul]
+      exact (card_union_le _ _).trans (Nat.add_le_add sa sb)
+    exact refine_mem (cube_of_mem ((card_le_card hs).trans ht) hp) hs ht
   · rw [emptyIntersection a b hz]
     exact Submodule.zero_mem _
 
@@ -107,9 +129,8 @@ private lemma sinkPair {p q : Term I}
   by_cases hz : ∃ z, Fits p z ∧ Fits q z
   · obtain ⟨z, zp, zq⟩ := hz
     rw [intersection p q z zp zq]
-    change PolynomialCalculus _ _ _ (interpolate _ _)
-    rw [interpolate_cube]
-    refine .axiomLine ?_ ⟨a, ?_⟩
+    apply derived_of_line
+    refine .start ?_ ⟨a, ?_⟩
     · rw [two_mul]
       exact (card_union_le _ _).trans (Nat.add_le_add sa sb)
     · intro y hy
@@ -268,7 +289,7 @@ theorem assemble {owner : I → Bool} {readA : X → I → Bool} {readB : Y → 
     (E : Edges P)
     (L : Side K D P.A P.root E.first E.second (fun i => owner i = true) readA)
     (M : Side K D P.B P.root E.first E.second (fun i => owner i = false) readB) :
-    PolynomialCalculus K R (2 * D) 1 := by
+    Refutes K R (2 * D) := by
   have ok : ∀ v, Products K R D (L.terms v) (M.terms v) := by
     intro v
     induction v using WellFoundedLT.induction with
@@ -291,12 +312,11 @@ theorem assemble {owner : I → Bool} {readA : X → I → Bool} {readB : Y → 
   have root : (1 : (I → Bool) → K) * 1 ∈ derived K R (2 * D) :=
     matched L.full (fun p hp => ⟨M.terms P.root, M.full, ok P.root p hp⟩)
   rw [one_mul] at root
-  change PolynomialCalculus _ _ _ (interpolate _ _) at root
   have empty : cube K (∅ : Finset I) (fun _ => false) = 1 := by
     funext z
     simp [cube]
-  rw [← empty,interpolate_cube] at root
-  simpa [boxPoly] using root
+  rw [← empty] at root
+  exact cube_of_mem (by simp) root
 
 end
 end PCAll

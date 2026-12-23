@@ -160,7 +160,7 @@ theorem per_request_witnesses (E : Edges P) (H : PerRequest K P E e) :
 is one common law with a marginal estimate for each of the 6s+2 requests. -/
 theorem pc_of_per_request (m : ℕ) (P : Index (Fin (2 * m * 2^m)) R s)
     (E : Edges P) (H : PerRequest K P E (encoding m)) :
-    PolynomialCalculus K R (256 * logSize s) 1 :=
+    Refutes K R (256 * logSize s) :=
   simulate m _ P E (per_request_witnesses E H)
 
 end

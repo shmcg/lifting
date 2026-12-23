@@ -57,7 +57,7 @@ theorem pc_of_sampler_and_covers {m : ℕ} [Nonempty (Fin m)]
     (K : Type) [Field K] (M : Sampler I (Fin m) X)
     (P : Index (Fin (2*m*2^m)) R s)
     (F : ∀ A : Set (Table I (Fin m)), Erase.Cover A (16*logSize s)) :
-    PolynomialCalculus K R (256 * logSize s) 1 := by
+    Refutes K R (256 * logSize s) := by
   obtain ⟨E⟩ := edgesExist P
   have earlier (v) (h : E.first v < v) : E.second v < v := by
     rcases E.step v with ⟨he,_⟩|⟨_,hw,_⟩
@@ -82,7 +82,7 @@ theorem pc_of_sampler_and_contraction {m : ℕ} [Nonempty (Fin m)]
     (P : Index (Fin (2*m*2^m)) R s)
     (contract : ∀ A : Set (Table I (Fin m)),
       Removal.Packing.Contracts Erase.left Erase.right (Erase.edge A (16*logSize s))) :
-    PolynomialCalculus K R (256 * logSize s) 1 := by
+    Refutes K R (256 * logSize s) := by
   have hr : 16 ≤ 16*logSize s := by
     have hs : 0 < s := (Nat.zero_le _).trans_lt P.root.isLt
     have h : 2*s ≤ 2^logSize s := Nat.le_pow_clog (by decide : 1 < 2) (2*s)

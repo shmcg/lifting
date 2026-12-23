@@ -18,7 +18,7 @@ $
 \mathsf{PC}_K(R)\le 256\lceil\log_2(2s)\rceil.
 $
 
-The [proof map](PCDAG/AllDegrees.md) gives the alphabet and the main lemmas. This bound applies to sublinear degree as well.
+The [proof map](PCDAG/AllDegrees.md) gives the alphabet and the main lemmas. This bound applies to sublinear degree as well. The [exponent tradeoff](PCDAG/PCProof/PCTradeoff.lean) gives a fixed Index alphabet of size at most $2^{Ca}$ for each integer $a\ge 1$. With that alphabet, degree at least $d>0$ forces more than $2^{ad}$ vertices.
 
 For every $\alpha>0$, the [linear-degree theorem](PCDAG/PCProof/Lifting.lean#L89) gives a fixed Index alphabet $q=q(\alpha)$ such that, for every sufficiently large $n$, every Boolean search relation $R$, and every field $K$,
 
