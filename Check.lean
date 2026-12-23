@@ -12,6 +12,7 @@ collection, including results outside this list.
 open Cslib.Communication
 
 -- Balanced Index DAG lifting
+#print axioms TriangleLift.balanced16_supported
 #print axioms TriangleLift.balanced16_to_8
 
 -- Real comparisons, deterministic protocols and algebraic tilings

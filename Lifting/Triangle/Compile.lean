@@ -112,7 +112,7 @@ theorem compile (seed : X → ι) (A : Fin s → X → ℝ) (B : Fin s → ι �
     (L : Fin s → Finset ℝ) (k : ℕ) (hc : ∀ v, (L v).card ≤ k)
     (hA : ∀ v x, A v x ∈ L v) (r : Fin s) (ha : ∀ x, A r x = 0)
     (hb : ∀ i y, B r i y = 0)
-    (step : ∀ v, (∃ z, ∀ x y, B v (seed x) y ≤ A v x → R x y z) ∨
+    (step : ∀ v, (∀ t ∈ L v, ∃ z, ∀ x y, t ≤ A v x → B v (seed x) y ≤ t → R x y z) ∨
        ∃ u w, u < v ∧ w < v ∧ ∀ x y, B v (seed x) y ≤ A v x →
          B u (seed x) y ≤ A u x ∨ B w (seed x) y ≤ A w x) :
     let K := Fintype.card ι * k
@@ -138,12 +138,18 @@ theorem compile (seed : X → ι) (A : Fin s → X → ℝ) (B : Fin s → ι �
       · let v : Fin s := ⟨n,hn⟩
         have one : ∀ t ∈ C v, ∀ l', Built R l' → (∀ p ∈ l, p ∈ l') →
             ∃ l'', Extends R l' l'' (2*K+1) ∧ D v t ∈ l'' := by
-          intro t _ l' hl' keep
+          intro t ht' l' hl' keep
           have parent (x y) (h : Inside (D v t) x y) : B v (seed x) y ≤ A v x := by
             rw [show seed x = t.1 from h.1.1]
             exact le_trans h.2 h.1.2
-          rcases step v with ⟨z,hz⟩|⟨u,w,hu,hw,hcover⟩
-          · have rule : Rule R l' (D v t) := .inl ⟨z,fun x y h => hz x y (parent x y h)⟩
+          rcases step v with leaf|⟨u,w,hu,hw,hcover⟩
+          · obtain ⟨z,hz⟩ := leaf t.2 (mem_product.mp ht').2
+            have rule : Rule R l' (D v t) := by
+              refine .inl ⟨z,?_⟩
+              intro x y h
+              apply hz x y h.1.2
+              rw [show seed x = t.1 from h.1.1]
+              exact h.2
             exact ⟨D v t :: l',⟨.cons hl' rule,by simp,fun _ h => List.mem_cons_of_mem _ h⟩,
               List.mem_cons_self⟩
           -- On each row class the first comparison has a fixed threshold.
@@ -197,5 +203,26 @@ theorem compile (seed : X → ι) (A : Fin s → X → ℝ) (B : Fin s → ι �
     exact ⟨⟨rfl,le_rfl⟩,by change B r (seed x) y ≤ A r x; rw [hb,ha]⟩
   obtain ⟨o,ho,hroot⟩ := splitRows (C r) (f r) _ _ hl (fun x _ => hf r x) top
   exact ⟨o,ho.1,by have := ho.2.1; have := ccard r; omega,hroot⟩
+
+/-- Pull every rectangle back along the players' input maps. A sink may
+receive a new answer depending on its entire original rectangle and its
+answer there. The new answer must work throughout the preimage. -/
+theorem RectDAG.pull {X Y Z U W T : Type*} {R : X → Y → Z → Prop}
+    {Q : U → W → T → Prop} {m : ℕ} (h : RectDAG R m) (f : U → X) (g : W → Y)
+    (sink : ∀ (p : Box X Y) (z : Z), (∀ x y, Inside p x y → R x y z) →
+      ∃ t, ∀ u w, Inside p (f u) (g w) → Q u w t) :
+    RectDAG Q m := by
+  let pull (p : Box X Y) : Box U W := (f ⁻¹' p.1, g ⁻¹' p.2)
+  obtain ⟨l, hl, size, root⟩ := h
+  refine ⟨l.map pull, ?_, by simpa using size, List.mem_map.mpr ⟨_, root, rfl⟩⟩
+  clear size root
+  induction hl with
+  | nil => exact .nil
+  | @cons p l _ rule ih =>
+    refine .cons ih ?_
+    rcases rule with ⟨z,hz⟩ | ⟨a,ha,b,hb,hcover⟩
+    · exact .inl (sink p z hz)
+    · exact .inr ⟨pull a, List.mem_map.mpr ⟨_, ha, rfl⟩, pull b, List.mem_map.mpr ⟨_, hb, rfl⟩,
+        fun u w hu => hcover (f u) (g w) hu⟩
 
 end TriangleLift
