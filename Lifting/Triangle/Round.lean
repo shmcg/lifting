@@ -110,10 +110,10 @@ theorem round_side (p : X → ℝ) (a level : Fin s → X → ℝ) (t m : Fin s 
     exact ⟨⟨x, hx, fun j => hj j (mem_univ _)⟩, hq⟩
   intro I
   induction I using Finset.induction_on_max with
-  | h0 =>
+  | empty =>
     refine ⟨fun _ => 0, univ, ?_⟩
     simp [hp1]
-  | step i I hlt ih =>
+  | insert i I hlt ih =>
     obtain ⟨A, S, hmass, hlive, hw⟩ := ih
     have hi : i ∉ I := fun h => (hlt i h).false
     have hiBudget : (∑ j ∈ insert i I, (t j + m j)) ≤ 1 :=

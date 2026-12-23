@@ -70,7 +70,7 @@ theorem splitRows {ι : Type*} (C : Finset ι) (f : X → ι) (A : Set X) (B : S
         have ne : j ≠ i := by rintro rfl; contradiction
         have e : {x | x ∈ D ∧ f x = j} = {x | x ∈ A ∧ f x = j} := by
           ext x
-          simp only [D, Set.mem_setOf_eq]
+          simp only [D, Set.mem_ofPred_eq]
           exact ⟨fun a => ⟨a.1.1,a.2⟩, fun a => ⟨⟨a.1, a.2 ▸ ne⟩,a.2⟩⟩
         rw [e]
         exact h j (mem_insert_of_mem hj))
