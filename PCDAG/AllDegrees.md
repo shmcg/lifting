@@ -1,30 +1,39 @@
-# Lifting below linear degree
+# Lifting polynomial calculus degree to rectangle DAG size
 
-The goal is a single finite Index alphabet for all input lengths, relations
-and fields. The target inequality is PC degree at most 256 times the ceiling
-of log base two of twice the rectangle DAG size.
+`PCAll.all_degrees` in [AllDegrees.lean](PCProof/AllDegrees.lean) proves
+Theorem 1 of *Constant-size lifting for polynomial calculus degree*. Set
+$m = 32768$ and $k = 2m 2^m$. For any finite set of input coordinates, any
+search relation $R$, and any field $K$, a size-$s$ rectangle DAG for the
+coordinatewise Index lift gives
 
-**Current endpoint.** `PCAll.pc_of_per_request` derives 1 by ordinary
-polynomial calculus from a DAG and a `PerRequest` distribution on the
-coupled samples. This hypothesis remains open in the formalization.
-The existing unconditional theorem `PCL.lifting` covers linear degree.
+$$
+\mathrm{PC}_K(R) \le 256\lceil\log_2(2s)\rceil.
+$$
 
-| Part of the proof | Lean entry point | Scope |
+The theorem takes the DAG itself. Its conclusion is a derivation of 1 in
+`PCL.PolynomialCalculus`, using the literal products of valid subcubes,
+linear combinations and multiplication by a single variable. No Boolean
+reduction rule is used. There is no hypothesis on degree relative to the
+number of input bits. The parameter $m$ stays symbolic with an equality
+hypothesis to keep Lean from evaluating the large alphabet during elaboration.
+
+## Proof map
+
+All names below are relative to `PCAll`.
+
+| Step | Lean entry points | Role |
 | --- | --- | --- |
-| Random projection | `projection_moment`, `badMass_le` | Direct induction works for reveal probability p with p(2a+1) ≤ 1. |
-| Weighted removal | `Removal.removal_of_bridges` | Takes two entropy estimates for a common intermediate law. |
-| Erasure graph | `Erase.small_cover` | Assumes entropy contraction. At p = 1/4096 the stronger projection bound permits a = 2000, absorbing the factor two in greedy saturation. |
-| One pass through the DAG | `Pruning.valid_off_exceptions`, `Pruning.exception_mass` | Builds physical lists. One exceptional set covers all root and child requests, of mass at most s / 10^(r+1) given the vertex covers. |
-| Duality and holes | `supported_witness`, `average_dimension`, `layer_mass` | Separates a failed span, bounds dimension by sampling Hamming balls, and sums layer bounds. |
-| Row sampling | `Thinning.fair_owner`, `Thinning.product_thinning` | At 32768 addresses activation is fair after mask averaging. Joint masses avoid conditioning on null events. |
-| DAG assembly | `assemble`, `index_of_witnesses`, `pc_of_per_request` | Pulls back the actual crossed gadget, handles overlapping child rectangles, and converts span witnesses to the existing syntactic PC system. |
+| Projection | `projection_moment`, `badMass_le` | Bound the cost of narrow certificates after independently exposing cells. |
+| Two-sided entropy bound | `Cell.contract_forward`, `Cell.contract_reverse`, `Channel.tensor`, `Markov.contraction` | Prove one-cell contraction, pass to finite products, and recover the edge measure through a common intermediate word. |
+| Weighted removal | `Removal.removal_of_bridges`, `Erase.small_cover` | Convert the entropy and projection estimates into two exceptional vertex sets. At reveal probability 1/4096 the projection estimate permits a moment parameter of 2000. |
+| Pruning | `Pruning.valid_off_exceptions`, `Pruning.exception_mass` | Obtain one exceptional set for all root and child requests on a side. |
+| Span recovery | `supported_witness`, `average_dimension`, `layer_mass`, `cover_with_holes` | Separate a failed span and bound its probability using dimensions on Hamming balls and the mass of the holes. |
+| Sampling | `Sampling.sampler`, `Coupling.perRequest` | Make ownership fair at 32768 addresses, control the read addresses and couple complementary owners. |
+| Assembly | `one_side`, `pc_of_per_request`, `all_degrees` | Satisfy all requests at once and derive the syntactic PC conclusion using the crossed gadget inside Index. |
 
-All names are relative to `PCAll`. The proof still needs the erasure-channel
-entropy estimates and the construction of the common law with the stated
-marginal bounds. In particular, one must connect the local span witnesses
-to the dimension estimate after projection and check the joint law of
-the two players' masks, symbols and read addresses.
+The fixed-alphabet theorem is independent of the earlier linear-degree
+argument in `PCL.lifting`. The draft's further tradeoff allowing an
+arbitrary prescribed exponent by varying the gadget is outside this proof.
 
 Run `bash check.sh` in this directory to build the pinned project and
-compare the theorem dependencies with the audit record. The new sources
-are imported by `PCProof.AllDegrees`.
+compare the axiom dependencies with the audit record.

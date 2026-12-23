@@ -41,3 +41,12 @@ import PCProof
 #print axioms PCAll.index_of_witnesses
 #print axioms PCAll.pc_of_per_request
 #print axioms PCAll.bad_read_estimate
+#print axioms PCAll.cover_with_holes
+#print axioms PCAll.Coupling.perRequest
+#print axioms PCAll.pc_of_sampler_and_contraction
+#print axioms PCAll.Cell.contract_forward
+#print axioms PCAll.Cell.contract_reverse
+#print axioms PCAll.Channel.tensor
+#print axioms PCAll.Markov.contraction
+#print axioms PCAll.Sampling.sampler
+#print axioms PCAll.all_degrees

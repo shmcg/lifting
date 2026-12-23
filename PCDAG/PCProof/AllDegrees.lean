@@ -1,15 +1,24 @@
-import PCProof.PCBudget
-import PCProof.PCExceptions
-import PCProof.PCRecouple
-import PCProof.PCWitnesses
-import PCProof.PCThinning
+import PCProof.PCFinal
 
 /-!
-# Arbitrary-degree rectangle DAG lifting, in progress
+# Lifting polynomial calculus degree to rectangle DAG size
 
-The endpoint `PCAll.pc_of_per_request` proves the syntactic PC conclusion
-under a probabilistic assumption, `PCAll.PerRequest`. No restriction on
-the number of variables appears in this implication. The projection,
-entropy, pruning, dimension and thinning modules give parts of the argument
-for constructing this law. See `AllDegrees.md` for the remaining steps.
+One fixed Index alphabet works for all fields and all finite coordinate
+sets. The parameter m is kept symbolic to avoid evaluating the alphabet
+size during elaboration. See AllDegrees.md for the proof structure.
 -/
+
+namespace PCAll
+
+/-- A size-s rectangle DAG for the lifted search problem yields a
+syntactic PC derivation of 1 of degree at most 256 ⌈log₂(2s)⌉. -/
+theorem all_degrees {I Z : Type} [Fintype I] [DecidableEq I]
+    {R : (I → Bool) → Z → Prop} {s m : ℕ} (hm : m = 32768)
+    (K : Type) [Field K] (P : Index (Fin (2*m*2^m)) R s) :
+    PCL.PolynomialCalculus K R (256 * logSize s) 1 := by
+  letI : Nonempty (Fin m) := ⟨⟨0, by omega⟩⟩
+  exact pc_of_sampler_and_contraction K
+    (Sampling.sampler (I := I) (Q := Fin m) (by rw [Fintype.card_fin, hm])) P
+    (fun A => Markov.contraction A _)
+
+end PCAll

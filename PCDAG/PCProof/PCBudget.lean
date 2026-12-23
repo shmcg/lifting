@@ -129,7 +129,7 @@ theorem Sample.witnesses (E : Edges P) (x : Sample P e r)
 /-- Natural ceiling logarithm including the factor two in Theorem 1. -/
 def logSize (s : ℕ) := Nat.clog 2 (2 * s)
 
-/-- The outstanding per-request estimate can be established by choosing
+/-- The per-request estimate can be established by choosing
 a distribution on a finite space of coupled samples. This statement
 imposes no prior bound on the number of variables. -/
 structure PerRequest (K : Type) [Field K] (P : Index A R s)
