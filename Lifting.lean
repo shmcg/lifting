@@ -2,6 +2,7 @@ module
 
 public import CslibFrontier.Computability.Communication.Lifting.LogarithmicLifting
 public import Lifting.Index
+public import Lifting.Triangle.Balanced
 public import Lifting.Lines
 public import Lifting.Conical
 public import Lifting.Hierarchy
