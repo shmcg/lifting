@@ -1,0 +1,26 @@
+name: Polynomial calculus DAGs
+on:
+  push:
+    paths:
+      - 'PCDAG/**'
+      - '.github/workflows/pcdag.yml'
+  pull_request:
+    paths:
+      - 'PCDAG/**'
+      - '.github/workflows/pcdag.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "false"
+      - name: Build PCDAG and compare axiom dependencies
+        run: bash PCDAG/check.sh
