@@ -78,3 +78,5 @@ PCL.Walsh.exponential :
 'PCAll.Markov.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PCAll.Sampling.sampler' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PCAll.all_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCAll.lifting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PCAll.rectangle_lower' depends on axioms: [propext, Classical.choice, Quot.sound]

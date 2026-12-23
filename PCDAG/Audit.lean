@@ -50,3 +50,7 @@ import PCProof
 #print axioms PCAll.Markov.contraction
 #print axioms PCAll.Sampling.sampler
 #print axioms PCAll.all_degrees
+#check PCAll.lifting
+#check PCAll.rectangle_lower
+#print axioms PCAll.lifting
+#print axioms PCAll.rectangle_lower
