@@ -71,7 +71,7 @@ theorem simulate [Fintype X] [DecidableEq X] [Fintype Y]
     (P : TriangleDAG R s) (hc : 1 ≤ c) (hs : s ≤ 2^c)
     (hdiv : 2^(210*c) ∣ Fintype.card X) (reps : Representatives R Q c) :
     RectDAG Q (2^(6090*c)) := by
-  letI : Nonempty Z := by
+  have : Nonempty Z := by
     rcases P.step ⟨0, by have := P.root.isLt; omega⟩ with ⟨z,_⟩|⟨u,w,hu,_⟩
     · exact ⟨z⟩
     · exact (Nat.not_lt_zero _ hu).elim
