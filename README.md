@@ -2,6 +2,20 @@
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
+## A strict PPP hierarchy in communication complexity
+
+For every fixed $k\ge 2$, [Collision.strict](Lifting/Collision/Hierarchy.lean#L31) proves a strict inclusion for fixed-label collision protocols of polylogarithmic cost.
+
+$$
+\mathsf{PPP}^{\mathrm{cc}}_k \subsetneq \mathsf{PPP}^{\mathrm{cc}}_{k+1}.
+$$
+
+The [separating problem](Lifting/Collision/Model.lean#L130) asks Alice and Bob to find $k+1$ distinct indices with the same image under a map from $kN+1$ indices to $N=2^\ell$ values. Each image bit is a masked inner product on 15 bits per party. In the [fixed-label model](Lifting/Collision/Model.lean#L30), each colliding tuple determines an answer in advance, with no further communication.
+
+The [quantitative bounds](Lifting/Collision/Hierarchy.lean#L25) give an upper bound of $k+17\ell$ at arity $k+1$ and a lower bound of $\Omega_k(N^{1/3})$ at arity $k$. In particular, [finding three equal images](Lifting/Collision.lean#L42) costs $O(\log N)$ with triple collisions but requires $\Omega(N^{1/3})$ with pair collisions in ordinary fixed-label PPP.
+
+[Proof guide](Lifting/Collision/README.md) · [Structured dimension and PSD rank](Lifting/Collision.lean#L26) · [Lean statements and axiom audit](CheckCollision.lean)
+
 ## Rational rank for AND-functions
 
 Let $F(X,Y)=f(X\cap Y)$ for any Boolean function $f$ on subsets of a finite set. Let $R$ be the least integer such that the zeros and the ones of $F$ are each the support of a complex matrix of rank at most $R$.
@@ -233,6 +247,7 @@ From the repository root with [elan](https://github.com/leanprover/elan) and Pyt
 python3 scripts/cache.py
 lake build --wfail --iofail
 lake env lean Check.lean
+lake env lean CheckCollision.lean
 lake env lean CheckPHCC.lean
 lake env lean CheckManuscript.lean
 ```
@@ -250,6 +265,10 @@ To explore the results in Lean, open a file in the project and follow a declarat
 ```lean
 import Lifting
 
+#check Collision.strict
+#check Collision.hierarchy
+#check Collision.triple_vs_pair
+#check Collision.geometric_gap
 #check PHCC.intersection_classification
 #check PHCC.intersection_iff
 #check PHCC.second_level_iff
