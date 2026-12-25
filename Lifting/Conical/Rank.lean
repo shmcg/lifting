@@ -44,8 +44,8 @@ the uniform mean on the fiber over `z`. -/
   𝔼 x, 𝔼 y, (∏ i, if G (x i) (y i) = z i then (2 : ℝ) else 0) * M x y
 
 variable {R : Type*} [Fintype R]
-
-private theorem factor_budget {u : R → X → ℝ} {v : R → Y → ℝ}
+/-- Nonnegativity and Cauchy–Schwarz bound the total cost of a finite factorization. -/
+theorem factor_budget {u : R → X → ℝ} {v : R → Y → ℝ}
     (hu : ∀ j x, 0 ≤ u j x) (hv : ∀ j y, 0 ≤ v j y) :
     (∑ j, Real.sqrt (𝔼 x, u j x ^ 2) * Real.sqrt (𝔼 y, v j y ^ 2)) ≤
       Real.sqrt (Fintype.card R : ℝ) *

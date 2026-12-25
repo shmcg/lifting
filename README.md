@@ -208,6 +208,8 @@ $$
 
 where $\lVert f\rVert_2$ is the root mean square under the uniform distribution. The [general rank theorem](Lifting/Conical/Rank.lean#L222) applies to any balanced gadget admitting the required [weighted conical decomposition](Lifting/Conical/Local.lean#L208).
 
+**Four-bit gadget.** With just two input bits per player, [positive recovery](Lifting/FourBit/Recovery.lean#L101) gives a single exact nonnegative subcube expansion on all output fibers. The pointwise weighted cost is bounded by $\lVert u\rVert_{1.99}\lVert v\rVert_{1.99}$. The [four-bit rank theorem](Lifting/FourBit/Rank.lean#L103) gives the inequality above with $4^d$ replaced by $\gamma^{2d}$, where [the verified gain](Lifting/FourBit/Scale.lean#L38) satisfies $\gamma\ge 1+8^{-65536}$. See the [proof guide](Lifting/FourBit/README.md).
+
 **Applications**
 
 - **Nondeterministic communication.** With ordinary 16-bit inner product, covering even [one prescribed fiber](Lifting/Conical/IP16.lean#L29) by sound rectangles requires at least $2^d$ rectangles if the target word needs a certificate of size $d$. Rectangles may overlap. This gives [at least $d$ nondeterministic bits](Lifting/Conical/Nondeterministic.lean#L32) for the forced answer.
@@ -297,7 +299,7 @@ import Lifting
 #check Cslib.Communication.SoS.max3XOR_sdp_lower_bound
 ```
 
-For narrower imports use `Lifting.PHCC`, `Lifting.Hierarchy`, `Lifting.AM`, `Lifting.Index`, `Lifting.Lines`, `Lifting.Conical`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
+For narrower imports use `Lifting.PHCC`, `Lifting.Hierarchy`, `Lifting.AM`, `Lifting.Index`, `Lifting.Lines`, `Lifting.Conical`, `Lifting.FourBit`, `Lifting.SoS` or `Lifting.Applications`. The project keeps the original declaration names so that theorem references carry over.
 
 ## Credits
 

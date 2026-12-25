@@ -4,6 +4,7 @@ public import CslibFrontier.Computability.Communication.Lifting.LogarithmicLifti
 public import Lifting.Index
 public import Lifting.Lines
 public import Lifting.Conical
+public import Lifting.FourBit
 public import Lifting.Collision
 public import Lifting.Hierarchy
 public import Lifting.PHCC
