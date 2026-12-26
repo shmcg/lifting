@@ -18,7 +18,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 
 In the [four-bit gadget](Lifting/FourBit/Positive.lean#L15), Alice holds two signs and Bob chooses one and optionally negates it. Thus $G(x,(i,b))=b x_i$ has a $4\times4$ table. Balanced Index $B_4$ has a $4\times6$ table.
 
-Results marked **Draft** come from *Recovery Theorems for Four-Bit Lifting* (December 2026). Their proofs are outside this repository. Links to Lean files point to the statements checked here.
+The four-bit results come from *Recovery Theorems for Four-Bit Lifting* (December 2026). See the proof guides for [algebraic](Lifting/FourBit/Algebra/README.md), [positive](Lifting/FourBit/README.md), [signed](Lifting/FourBit/Signed/README.md), and [sum-of-squares recovery](https://github.com/shmcg/lifting/blob/9c6f3bc9cdf169c38cb5fbd6682d7e11e2ac53dd/Lifting/FourBit/SoS/README.md).
 
 ### Real communication
 
@@ -41,7 +41,7 @@ For a finite answer set and any field $K$, let $d$ be the least degree of a mult
 | [Unrestricted Index with 256 addresses](Lifting/Index/RealDegree.lean#L75) | At least $d/3{,}072$ real comparisons |
 | [Unrestricted Index with 16 addresses](Lifting/Index/ConstantIndex.lean#L48) | Total algebraic tiling rank at least $2^{\lfloor d/4\rfloor}/6$ over $K$ |
 
-**Four-bit bound (Draft, Part I, Corollary 1.2).** The total tiling rank of $R\circ G^n$ over $K$ is at least $\Gamma^d$, where $\Gamma=\sqrt{\ell}$ and $\ell>1$ solves $\ell^6=\ell+1$.
+**[Four-bit bound](Lifting/FourBit/Algebra/Lifting.lean#L85).** The total tiling rank of $R\circ G^n$ over $K$ is at least $\Gamma^d$, where $\Gamma=\sqrt{\ell}$ and $\ell>1$ solves $\ell^6=\ell+1$.
 
 ### Conical degree to nonnegative rank
 
@@ -61,7 +61,7 @@ For $0\le f\le 1$ and fixed errors $\xi<\delta$, either gadget gives $r\ge 2^{\O
 
 For $f\ge 0$, let $\Delta_d(f)$ be its uniform distance from sums of squares $\sum_j p_j^2$ with $\deg p_j<d$. The degree cutoff applies **before squaring**. Assume $d\ge 1$ and entrywise error $0\le\xi<\Delta_d(f)$.
 
-**Four-bit bound (Draft, Part IV, Theorem 1.1).** Any nonnegative matrix of real PSD rank $r$ approximating $f\circ G^n$ to error $\xi$ satisfies, for absolute constants $c,C>0$,
+**[Four-bit bound](https://github.com/shmcg/lifting/blob/9c6f3bc9cdf169c38cb5fbd6682d7e11e2ac53dd/Lifting/FourBit/SoS/Statement.lean#L69).** Any nonnegative matrix of real PSD rank $r$ approximating $f\circ G^n$ to error $\xi$ satisfies, for absolute constants $c,C>0$,
 
 $$
 r\ge e^{cd/2}\sqrt{\frac{\Delta_d(f)-\xi}{C(\lVert f\rVert_\infty+\xi)}}.
@@ -75,13 +75,13 @@ For $0\le f\le 1$ and a fixed positive gap $\Delta_d(f)-\xi$, this gives $r\ge 2
 
 Let $f$ be a **partial symmetric sign function** on a nonempty union of Hamming layers. Its threshold degree $d$ is the least degree of a polynomial with the prescribed strict signs. It equals the number of sign changes along the prescribed layers in increasing order of weight.
 
-Sign rank is the least rank of a real matrix with the prescribed strict signs on the lifted promise. The **four-bit bound (Draft, Part III, Theorem 1.1(ii))** is
+Sign rank is the least rank of a real matrix with the prescribed strict signs on the lifted promise. The [four-bit lifting theorem](Lifting/FourBit/Signed/ThresholdDegree.lean#L145) gives
 
 $$
 \operatorname{signrank}(f\circ G^n)\ge 2^{\lfloor d/9\rfloor}.
 $$
 
-The proof groups nine coordinates to simulate a nine-address selector while fixing the Hamming weight contributed by the other outputs. The [interpolation theorem](https://shmcg.github.io/papers/recovery-theorems.pdf#page=11) then applies to this selector. For a [larger $252\times192$ gadget](https://shmcg.github.io/papers/recovery-theorems.pdf#page=2), the sign-rank bound is $(\sqrt{84}-1)^d$.
+For $d>0$ the [rank is also at least two](Lifting/FourBit/Signed/ThresholdDegree.lean#L159). The [proof](Lifting/FourBit/Signed/Threshold.lean#L27) groups nine coordinates to simulate a nine-address selector while fixing the Hamming weight contributed by the other outputs. The [layer interpolation argument](Lifting/FourBit/Signed/Interpolate.lean#L132) then applies to this selector. For a [larger $252\times192$ gadget](https://shmcg.github.io/papers/recovery-theorems.pdf#page=2), the sign-rank bound is $(\sqrt{84}-1)^d$.
 
 ## DAG-like lifting
 
