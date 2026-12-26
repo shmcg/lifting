@@ -53,6 +53,16 @@ open Cslib.Communication
 #print axioms Lifting.Lines.Grid.Variant.narrow_upper
 #print axioms Lifting.Lines.Grid.Variant.wide_real
 
+-- Lift threshold degree to sign rank on four bits for partial symmetric functions
+#print axioms FourBit.Signed.matrixRecovery
+#print axioms FourBit.Signed.twoTestRank
+#print axioms FourBit.Signed.parityRank
+#print axioms FourBit.Signed.ninePair
+#print axioms FourBit.Signed.layer_bound
+#print axioms FourBit.Signed.thresholdRank
+#print axioms FourBit.Signed.thresholdDegreeRank
+#print axioms FourBit.Signed.thresholdDegreeRank_two
+
 -- Four-bit positive recovery and its pointwise rank transfer
 #print axioms FourBit.Positive.prof_eq_fiber
 #print axioms FourBit.Positive.paper_gain_le

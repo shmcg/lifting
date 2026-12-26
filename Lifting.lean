@@ -6,6 +6,7 @@ public import Lifting.Triangle.Balanced
 public import Lifting.Lines
 public import Lifting.Conical
 public import Lifting.FourBit
+public import Lifting.FourBit.Signed.ThresholdDegree
 public import Lifting.Collision
 public import Lifting.Hierarchy
 public import Lifting.PHCC
