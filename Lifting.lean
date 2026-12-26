@@ -12,6 +12,7 @@ public import Lifting.Hierarchy
 public import Lifting.PHCC
 public import Lifting.AM
 public import Lifting.SoS
+public import Lifting.FourBit.SoS.Statement
 public import Lifting.Applications
 
 /-! # Lifting theorems in communication complexity -/
