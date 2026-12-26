@@ -2,11 +2,11 @@
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
-A lifting theorem turns a lower bound on a Boolean problem into a communication lower bound by replacing each input bit with a two-party gadget. One **four-bit gadget** lifts conical degree to nonnegative rank and sum-of-squares degree to PSD rank. For partial symmetric functions it also lifts threshold degree to sign rank.
+A lifting theorem turns a lower bound on a Boolean problem into a communication lower bound by replacing each input bit with a two-party gadget. Lean verifies [four degree-lifting theorems](#four-bit-lifting) for the same gadget, with **two bits per player**.
 
 | Thread | Main results |
 | --- | --- |
-| [Lifting](#lifting) | [Real communication](#real-communication), [Nullstellensatz degree](#nullstellensatz-degree-and-algebraic-tilings), [conical degree](#conical-degree-to-nonnegative-rank), [SoS degree](#sos-degree-to-psd-rank) and [threshold degree](#threshold-degree-to-sign-rank) |
+| [Lifting](#lifting) | [Four-bit lifting](#four-bit-lifting) for Nullstellensatz, conical, SoS and threshold degree, plus [real communication](#real-communication) |
 | [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and rectangle DAGs to triangle DAGs |
 | [Communication PH](#communication-ph) | Symmetric AND lifts, fixed-budget separations and Arthur–Merlin protocols |
 | [Rational rank](#rational-rank) | AND decision trees and deterministic protocols for arbitrary AND lifts |
@@ -16,9 +16,73 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 
 ## Lifting
 
-In the [four-bit gadget](Lifting/FourBit/Positive.lean#L15), Alice holds two signs and Bob chooses one and optionally negates it. Thus $G(x,(i,b))=b x_i$ has a $4\times4$ table. Balanced Index $B_4$ has a $4\times6$ table.
+### Four-bit lifting
 
-The four-bit results come from *Recovery Theorems for Four-Bit Lifting* (December 2026). See the proof guides for [algebraic](Lifting/FourBit/Algebra/README.md), [positive](Lifting/FourBit/README.md), [signed](Lifting/FourBit/Signed/README.md), and [sum-of-squares recovery](https://github.com/shmcg/lifting/blob/9c6f3bc9cdf169c38cb5fbd6682d7e11e2ac53dd/Lifting/FourBit/SoS/README.md).
+Alice holds two signs $x_0,x_1$. Bob chooses an index $i$ and a sign $b$. The [gadget](Lifting/FourBit/Gadget.lean#L24) returns $G(x,(i,b))=b x_i$. Its four columns read $x_0,x_1,-x_1,-x_0$. This $4\times4$ table is a restriction of the $4\times6$ balanced Index table $B_4$.
+
+These four results from *Recovery Theorems for Four-Bit Lifting* use one copy of $G$ per input bit. The middle column links to the Lean statements.
+
+| Degree lower bound $d$ | Lower bound for the lift | Proof guide |
+| --- | --- | --- |
+| [Nullstellensatz](#nullstellensatz-degree-and-algebraic-tilings) over any field | [Total algebraic tiling rank](Lifting/FourBit/Algebra/Lifting.lean#L85) at least $\Gamma^d$ | [Algebraic recovery](Lifting/FourBit/Algebra/README.md) |
+| [Conical](#conical-degree-to-nonnegative-rank) | [Approximate nonnegative rank](Lifting/FourBit/Rank.lean#L103) at least $2^{\Omega(d)}$ | [Positive recovery](Lifting/FourBit/README.md) |
+| [Sum of squares](#sos-degree-to-psd-rank) | [Approximate PSD rank](Lifting/FourBit/SoS/Statement.lean#L110) at least $2^{\Omega(d)}$ | [SoS recovery](Lifting/FourBit/SoS/README.md) |
+| [Threshold](#threshold-degree-to-sign-rank) for partial symmetric functions | [Sign rank](Lifting/FourBit/Signed/ThresholdDegree.lean#L145) at least $2^{\lfloor d/9\rfloor}$ | [Signed recovery](Lifting/FourBit/Signed/README.md) |
+
+Here $\Gamma>1$ is an absolute constant. The two approximation bounds hold for $0\le f\le1$, even at **sublinear degree**. They require the entrywise error on the lift to be smaller by a fixed positive amount than the best uniform error achievable below degree $d$.
+
+### Nullstellensatz degree and algebraic tilings
+
+For a finite answer set and any field $K$, let $d$ be the least degree of a multilinear partition of unity for $R$. There is one polynomial per answer, zero wherever that answer is invalid, and the polynomials sum to one on the Boolean cube.
+
+For the four-bit gadget, the [total tiling rank](Lifting/FourBit/Algebra/Lifting.lean#L85) of $R\circ G^n$ over $K$ is at least $\Gamma^d$, where $\Gamma=\sqrt{\ell}$ and $\ell>1$ solves $\ell^6=\ell+1$.
+
+| Index gadget | Lower bound certified by degree $d$ |
+| --- | --- |
+| [Balanced Index with 8 addresses](Lifting/Index/SpacedRealDegree.lean#L69) | At least $d/8$ deterministic bits |
+| [Balanced](Lifting/Index/SpacedRealDegree.lean#L96) or [unrestricted](Lifting/Index/SpacedRealDegree.lean#L110) Index with 16 addresses | At least $d/26{,}024$ real comparisons |
+| [Unrestricted Index with 256 addresses](Lifting/Index/RealDegree.lean#L75) | At least $d/3{,}072$ real comparisons |
+| [Unrestricted Index with 16 addresses](Lifting/Index/ConstantIndex.lean#L48) | Total algebraic tiling rank at least $2^{\lfloor d/4\rfloor}/6$ over $K$ |
+
+### Conical degree to nonnegative rank
+
+The conical degree at a given error is the minimum width of a nonnegative combination of subcube indicators approximating $f$. The width is the maximum number of bits fixed by a single term. Suppose every such combination of width below $d$ has uniform error at least $\delta$. If a matrix of nonnegative rank $r$ approximates $f\circ G^n$ entrywise to error $0\le\xi<\delta$, then the [four-bit lifting theorem](Lifting/FourBit/Rank.lean#L103) gives
+
+$$
+r(\lVert f\rVert_2+\xi)^2\ge\gamma^{2d}(\delta-\xi)^2.
+$$
+
+Here $\lVert f\rVert_2$ is the root mean square under the uniform distribution and [the gain satisfies $\gamma\ge 1+8^{-65536}$](Lifting/FourBit/Scale.lean#L38). For [masked inner product](Lifting/Conical/Lifting.lean#L30) on 15 bits per player, [the same inequality holds with $\gamma=2$](Lifting/Conical/Rank.lean#L222).
+
+For $0\le f\le 1$ and fixed errors $\xi<\delta$, either gadget gives $r\ge 2^{\Omega(d)}$. The key step is [positive recovery](Lifting/FourBit/Recovery.lean#L101). One nonnegative combination of subcube indicators represents the fiber averages of a nonnegative product simultaneously for all outputs. [General conical lifting](Lifting/Conical/README.md)
+
+**Certificate width.** If a word needs a certificate of size $d$, covering just its fiber requires at least $2^d$ sound rectangles, even with overlaps. This holds for both [15-bit masked](Lifting/Conical/Lifting.lean#L36) and [16-bit ordinary](Lifting/Conical/IP16.lean#L29) inner product, counting bits per player.
+
+### SoS degree to PSD rank
+
+For $f\ge 0$, let $\Delta_d(f)$ be its uniform distance from sums of squares $\sum_j p_j^2$ with $\deg p_j<d$. The degree cutoff applies **before squaring**. [The Walsh characterization](Lifting/FourBit/SoS/Walsh.lean#L133) identifies this cone with the one used in Lean. Assume $d\ge 1$ and entrywise error $0\le\xi<\Delta_d(f)$.
+
+**[Four-bit bound](Lifting/FourBit/SoS/Statement.lean#L69).** Any nonnegative matrix of real PSD rank $r$ approximating $f\circ G^n$ to error $\xi$ satisfies, for absolute constants $c,C>0$,
+
+$$
+r\ge e^{cd/2}\sqrt{\frac{\Delta_d(f)-\xi}{C(\lVert f\rVert_\infty+\xi)}}.
+$$
+
+For $0\le f\le 1$ and a [fixed positive gap](Lifting/FourBit/SoS/Statement.lean#L110) $\Delta_d(f)-\xi$, this gives $r\ge 2^{\Omega(d)}$ even for **sublinear degree**.
+
+**Balanced Index.** For positive even $q$ with $qd\ge 32n$, the [approximation theorem](Lifting/SoS/Balanced.lean#L68) gives $r(\lVert f\rVert_\infty+\xi)\ge 2^{d/2}(\Delta_d(f)-\xi)$ for the lift by $B_q$. A fixed $q$ suffices for linear $d$. The [exact theorem](Lifting/SoS/Balanced.lean#L46) uses a pseudoexpectation gap. [Proof guide](Lifting/SoS/README.md)
+
+### Threshold degree to sign rank
+
+Let $f$ be a **partial symmetric sign function** on a nonempty union of Hamming layers. Its threshold degree $d$ is the least degree of a polynomial with the prescribed strict signs. The proof first [extracts $d+1$ alternating layers](Lifting/FourBit/Signed/ThresholdDegree.lean#L126) in increasing order of weight. The gaps between them can be arbitrary.
+
+Sign rank is the least rank of a real matrix with the prescribed strict signs on the lifted promise. The [four-bit lifting theorem](Lifting/FourBit/Signed/ThresholdDegree.lean#L145) gives
+
+$$
+\operatorname{signrank}(f\circ G^n)\ge 2^{\lfloor d/9\rfloor}.
+$$
+
+For $d>0$, the [rank is also at least two](Lifting/FourBit/Signed/ThresholdDegree.lean#L159). The [simulation](Lifting/FourBit/Signed/Threshold.lean#L27) groups nine coordinates to simulate a nine-address selector while fixing the Hamming weight contributed by the other outputs. The [layer interpolation argument](Lifting/FourBit/Signed/Interpolate.lean#L132) then applies to this selector. For a [larger $252\times192$ gadget](https://shmcg.github.io/papers/recovery-theorems.pdf#page=2), the sign-rank bound is $(\sqrt{84}-1)^d$.
 
 ### Real communication
 
@@ -29,59 +93,6 @@ D(R\circ B_8^n)\le 3{,}253\,D_{\mathbb R}(R\circ B_{16}^n).
 $$
 
 The [simulator](Lifting/Index/README.md) preserves the outer relation with no additive cost in $n$. For [unrestricted Index](Lifting/Index/PromiseSimulation.lean#L141), the corresponding pair is $I_{16},I_{256}$ with factor $22{,}768$. For [subcube answers](Lifting/Index/SubcubeSimulation.lean#L49), including [CNF clause search](Lifting/ProofComplexity/IndexLifting.lean#L54), that factor drops to $775$.
-
-### Nullstellensatz degree and algebraic tilings
-
-For a finite answer set and any field $K$, let $d$ be the least degree of a multilinear partition of unity for $R$. There is one polynomial per answer, zero wherever that answer is invalid, and the polynomials sum to one on the Boolean cube.
-
-| Lift | Lower bound certified by degree $d$ |
-| --- | --- |
-| [Balanced Index with 8 addresses](Lifting/Index/SpacedRealDegree.lean#L69) | At least $d/8$ deterministic bits |
-| [Balanced](Lifting/Index/SpacedRealDegree.lean#L96) or [unrestricted](Lifting/Index/SpacedRealDegree.lean#L110) Index with 16 addresses | At least $d/26{,}024$ real comparisons |
-| [Unrestricted Index with 256 addresses](Lifting/Index/RealDegree.lean#L75) | At least $d/3{,}072$ real comparisons |
-| [Unrestricted Index with 16 addresses](Lifting/Index/ConstantIndex.lean#L48) | Total algebraic tiling rank at least $2^{\lfloor d/4\rfloor}/6$ over $K$ |
-
-**[Four-bit bound](Lifting/FourBit/Algebra/Lifting.lean#L85).** The total tiling rank of $R\circ G^n$ over $K$ is at least $\Gamma^d$, where $\Gamma=\sqrt{\ell}$ and $\ell>1$ solves $\ell^6=\ell+1$.
-
-### Conical degree to nonnegative rank
-
-The conical degree at a given error is the minimum width of a nonnegative combination of subcube indicators approximating $f$. Width counts the most bits fixed by any term. Suppose every such combination of width below $d$ has uniform error at least $\delta$. If a matrix of nonnegative rank $r$ approximates $f\circ G^n$ entrywise to error $0\le\xi<\delta$, then the [four-bit lifting theorem](Lifting/FourBit/Rank.lean#L103) gives
-
-$$
-r(\lVert f\rVert_2+\xi)^2\ge\gamma^{2d}(\delta-\xi)^2.
-$$
-
-Here $\lVert f\rVert_2$ is the root mean square under the uniform distribution and [the gain satisfies $\gamma\ge 1+8^{-65536}$](Lifting/FourBit/Scale.lean#L38). For [masked inner product](Lifting/Conical/Lifting.lean#L30) on 15 bits per player, [the same inequality holds with $\gamma=2$](Lifting/Conical/Rank.lean#L222).
-
-For $0\le f\le 1$ and fixed errors $\xi<\delta$, either gadget gives $r\ge 2^{\Omega(d)}$. The key step is [positive recovery](Lifting/FourBit/Recovery.lean#L101). One nonnegative combination of subcube indicators represents the fiber averages of a nonnegative product simultaneously for all outputs. [Four-bit proof](Lifting/FourBit/README.md) · [Conical lifting](Lifting/Conical/README.md)
-
-**Certificate width.** If a word needs a certificate of size $d$, covering just its fiber requires at least $2^d$ sound rectangles, even with overlaps. This holds for both [15-bit masked](Lifting/Conical/Lifting.lean#L36) and [16-bit ordinary](Lifting/Conical/IP16.lean#L29) inner product, counting bits per player.
-
-### SoS degree to PSD rank
-
-For $f\ge 0$, let $\Delta_d(f)$ be its uniform distance from sums of squares $\sum_j p_j^2$ with $\deg p_j<d$. The degree cutoff applies **before squaring**. Assume $d\ge 1$ and entrywise error $0\le\xi<\Delta_d(f)$.
-
-**[Four-bit bound](https://github.com/shmcg/lifting/blob/9c6f3bc9cdf169c38cb5fbd6682d7e11e2ac53dd/Lifting/FourBit/SoS/Statement.lean#L69).** Any nonnegative matrix of real PSD rank $r$ approximating $f\circ G^n$ to error $\xi$ satisfies, for absolute constants $c,C>0$,
-
-$$
-r\ge e^{cd/2}\sqrt{\frac{\Delta_d(f)-\xi}{C(\lVert f\rVert_\infty+\xi)}}.
-$$
-
-For $0\le f\le 1$ and a fixed positive gap $\Delta_d(f)-\xi$, this gives $r\ge 2^{\Omega(d)}$ even for **sublinear degree**.
-
-**Balanced Index (Lean).** For positive even $q$ with $qd\ge 32n$, the [approximation theorem](Lifting/SoS/Balanced.lean#L68) gives $r(\lVert f\rVert_\infty+\xi)\ge 2^{d/2}(\Delta_d(f)-\xi)$ for the lift by $B_q$. A fixed $q$ suffices for linear $d$. The [exact theorem](Lifting/SoS/Balanced.lean#L46) uses a pseudoexpectation gap. [Proof guide](Lifting/SoS/README.md)
-
-### Threshold degree to sign rank
-
-Let $f$ be a **partial symmetric sign function** on a nonempty union of Hamming layers. Its threshold degree $d$ is the least degree of a polynomial with the prescribed strict signs. It equals the number of sign changes along the prescribed layers in increasing order of weight.
-
-Sign rank is the least rank of a real matrix with the prescribed strict signs on the lifted promise. The [four-bit lifting theorem](Lifting/FourBit/Signed/ThresholdDegree.lean#L145) gives
-
-$$
-\operatorname{signrank}(f\circ G^n)\ge 2^{\lfloor d/9\rfloor}.
-$$
-
-For $d>0$ the [rank is also at least two](Lifting/FourBit/Signed/ThresholdDegree.lean#L159). The [proof](Lifting/FourBit/Signed/Threshold.lean#L27) groups nine coordinates to simulate a nine-address selector while fixing the Hamming weight contributed by the other outputs. The [layer interpolation argument](Lifting/FourBit/Signed/Interpolate.lean#L132) then applies to this selector. For a [larger $252\times192$ gadget](https://shmcg.github.io/papers/recovery-theorems.pdf#page=2), the sign-rank bound is $(\sqrt{84}-1)^d$.
 
 ## DAG-like lifting
 
