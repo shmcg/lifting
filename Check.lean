@@ -161,6 +161,11 @@ open Cslib.Communication
 #print axioms SoS.IsXORSDP.factors
 #print axioms SoS.max3XOR_sdp_lower_bound
 
+-- Lift sum-of-squares degree to approximate PSD rank on four bits
+#print axioms SOSLift.Walsh.sos_iff
+#print axioms SOSLift.recovery_and_lifting_G4
+#print axioms SOSLift.fixed_gap_G4
+
 -- Circuit and proof complexity
 #print axioms Cslib.Circuits.Monotone.exists_linear_circuit_hard_real_formula
 #print axioms Cslib.Pebbling.ptcLiftedCNF_bounds
