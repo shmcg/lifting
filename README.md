@@ -26,7 +26,15 @@ Run `cd RationalRank && bash verify.sh` from the repository root to build this s
 
 ## Constant-size lifting from polynomial calculus to rectangle DAGs
 
-For every $\alpha>0$, the [lifting theorem](PCDAG/PCProof/Lifting.lean#L89) gives a fixed Index alphabet $q=q(\alpha)$ such that, for every sufficiently large $n$, every Boolean search relation $R$, and every field $K$,
+The [all-degree theorem](PCDAG/PCProof/RectangleLower.lean) fixes one Index alphabet $k$ for every field $K$, input length $n$ and Boolean search relation $R$. For $s=\mathsf{RectDAG}(R\circ\mathsf{Ind}_k^n)$ it proves
+
+$
+\mathsf{PC}_K(R)\le 256\lceil\log_2(2s)\rceil.
+$
+
+The [proof map](PCDAG/AllDegrees.md) gives the alphabet and the main lemmas. This bound applies to sublinear degree as well. The [exponent tradeoff](PCDAG/PCProof/PCTradeoff.lean) gives a fixed Index alphabet of size at most $2^{Ca}$ for each integer $a\ge 1$. With that alphabet, degree at least $d>0$ forces more than $2^{ad}$ vertices.
+
+For every $\alpha>0$, the [linear-degree theorem](PCDAG/PCProof/Lifting.lean#L89) gives a fixed Index alphabet $q=q(\alpha)$ such that, for every sufficiently large $n$, every Boolean search relation $R$, and every field $K$,
 
 $$
 \mathsf{RectDAG}(R\circ\mathsf{Ind}_q^n)\le 2^n
