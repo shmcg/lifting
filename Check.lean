@@ -31,6 +31,13 @@ open Cslib.Communication
 #print axioms Lifting.exists_partition_of_real_protocol
 #print axioms Cslib.Logic.PL.CNF.exists_partition_of_balanced16Search
 
+-- Lift Nullstellensatz degree to algebraic tiling rank on four bits
+#print axioms FourBit.Algebra.root
+#print axioms FourBit.Algebra.weightedRank
+#print axioms FourBit.Algebra.tilingLift
+#print axioms FourBit.Algebra.gadgetAgreement
+#print axioms FourBit.Algebra.rank_sum_ge_of_no_partition
+
 -- Critical block sensitivity, End of Line and End of Potential Line
 #print axioms Lifting.Lines.bit_of_cbs
 #print axioms Lifting.Lines.real_of_cbs
