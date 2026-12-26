@@ -2,19 +2,25 @@
 
 Lean 4 formalizations by Sam McGuire, built on [CSLib-frontier](https://github.com/cslib-community/cslib-frontier).
 
-A lifting theorem turns a lower bound on a Boolean problem into a communication lower bound by replacing each input bit with a two-party gadget. Balanced Index with 8 and 16 addresses gives a constant-factor transfer for both **tree depth** and **the logarithm of DAG size**. For [positive recovery and nonnegative rank](#rank-bounds-and-max-3-xor), two bits per player suffice.
+A lifting theorem turns a lower bound on a Boolean problem into a communication lower bound by replacing each input bit with a two-party gadget. One **four-bit gadget** lifts conical degree to nonnegative rank and sum-of-squares degree to PSD rank. For partial symmetric functions it also lifts threshold degree to sign rank.
 
 | Thread | Main results |
 | --- | --- |
-| [Tree-like lifting](#tree-like-lifting) | Deterministic bits and Nullstellensatz degree to real comparison depth |
+| [Lifting](#lifting) | [Real communication](#real-communication), [Nullstellensatz degree](#nullstellensatz-degree-and-algebraic-tilings), [conical degree](#conical-degree-to-nonnegative-rank), [SoS degree](#sos-degree-to-psd-rank) and [threshold degree](#threshold-degree-to-sign-rank) |
 | [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and rectangle DAGs to triangle DAGs |
 | [Communication PH](#communication-ph) | Symmetric AND lifts, fixed-budget separations and Arthur–Merlin protocols |
 | [Rational rank](#rational-rank) | AND decision trees and deterministic protocols for arbitrary AND lifts |
-| [Applications](#applications) | [Circuits and proof depth](#circuits-and-proof-depth), [search problems](#search-problems), [matrix rank and optimization](#rank-bounds-and-max-3-xor) |
+| [Applications](#applications) | [Circuits and proof depth](#circuits-and-proof-depth), [search problems](#search-problems), [Max 3-XOR](#max-3-xor) |
 
 **Notation.** In $R\circ G^n$, the players must give a valid answer for the word $z$ with $z_i=G(x_i,y_i)$. Every answer is allowed outside the promise. In Index $I_q$, Alice holds an address in $[q]$ and Bob a $q$-bit table. Balanced Index $B_q$ requires exactly $q/2$ ones. The subscript counts addresses. All logarithms are base two. [Build instructions](#check-the-proofs)
 
-## Tree-like lifting
+## Lifting
+
+In the [four-bit gadget](Lifting/FourBit/Positive.lean#L15), Alice holds two signs and Bob chooses one and optionally negates it. Thus $G(x,(i,b))=b x_i$ has a $4\times4$ table. Balanced Index $B_4$ has a $4\times6$ table.
+
+Results marked **Draft** come from *Recovery Theorems for Four-Bit Lifting* (December 2026). Their proofs are outside this repository. Links to Lean files point to the statements checked here.
+
+### Real communication
 
 A bit protocol sends one bit at each internal node. A real protocol compares arbitrary private real values. Write $D$ and $D_{\mathbb R}$ for their minimum worst-case depths. For every promise search relation, the [balanced Index simulation](Lifting/Index/Balanced16.lean#L228) gives
 
@@ -34,6 +40,48 @@ For a finite answer set and any field $K$, let $d$ be the least degree of a mult
 | [Balanced](Lifting/Index/SpacedRealDegree.lean#L96) or [unrestricted](Lifting/Index/SpacedRealDegree.lean#L110) Index with 16 addresses | At least $d/26{,}024$ real comparisons |
 | [Unrestricted Index with 256 addresses](Lifting/Index/RealDegree.lean#L75) | At least $d/3{,}072$ real comparisons |
 | [Unrestricted Index with 16 addresses](Lifting/Index/ConstantIndex.lean#L48) | Total algebraic tiling rank at least $2^{\lfloor d/4\rfloor}/6$ over $K$ |
+
+**Four-bit bound (Draft, Part I, Corollary 1.2).** The total tiling rank of $R\circ G^n$ over $K$ is at least $\Gamma^d$, where $\Gamma=\sqrt{\ell}$ and $\ell>1$ solves $\ell^6=\ell+1$.
+
+### Conical degree to nonnegative rank
+
+The conical degree at a given error is the minimum width of a nonnegative combination of subcube indicators approximating $f$. Width counts the most bits fixed by any term. Suppose every such combination of width below $d$ has uniform error at least $\delta$. If a matrix of nonnegative rank $r$ approximates $f\circ G^n$ entrywise to error $0\le\xi<\delta$, then the [four-bit lifting theorem](Lifting/FourBit/Rank.lean#L103) gives
+
+$$
+r(\lVert f\rVert_2+\xi)^2\ge\gamma^{2d}(\delta-\xi)^2.
+$$
+
+Here $\lVert f\rVert_2$ is the root mean square under the uniform distribution and [the gain satisfies $\gamma\ge 1+8^{-65536}$](Lifting/FourBit/Scale.lean#L38). For [masked inner product](Lifting/Conical/Lifting.lean#L30) on 15 bits per player, [the same inequality holds with $\gamma=2$](Lifting/Conical/Rank.lean#L222).
+
+For $0\le f\le 1$ and fixed errors $\xi<\delta$, either gadget gives $r\ge 2^{\Omega(d)}$. The key step is [positive recovery](Lifting/FourBit/Recovery.lean#L101). One nonnegative combination of subcube indicators represents the fiber averages of a nonnegative product simultaneously for all outputs. [Four-bit proof](Lifting/FourBit/README.md) · [Conical lifting](Lifting/Conical/README.md)
+
+**Certificate width.** If a word needs a certificate of size $d$, covering just its fiber requires at least $2^d$ sound rectangles, even with overlaps. This holds for both [15-bit masked](Lifting/Conical/Lifting.lean#L36) and [16-bit ordinary](Lifting/Conical/IP16.lean#L29) inner product, counting bits per player.
+
+### SoS degree to PSD rank
+
+For $f\ge 0$, let $\Delta_d(f)$ be its uniform distance from sums of squares $\sum_j p_j^2$ with $\deg p_j<d$. The degree cutoff applies **before squaring**. Assume $d\ge 1$ and entrywise error $0\le\xi<\Delta_d(f)$.
+
+**Four-bit bound (Draft, Part IV, Theorem 1.1).** Any nonnegative matrix of real PSD rank $r$ approximating $f\circ G^n$ to error $\xi$ satisfies, for absolute constants $c,C>0$,
+
+$$
+r\ge e^{cd/2}\sqrt{\frac{\Delta_d(f)-\xi}{C(\lVert f\rVert_\infty+\xi)}}.
+$$
+
+For $0\le f\le 1$ and a fixed positive gap $\Delta_d(f)-\xi$, this gives $r\ge 2^{\Omega(d)}$ even for **sublinear degree**.
+
+**Balanced Index (Lean).** For positive even $q$ with $qd\ge 32n$, the [approximation theorem](Lifting/SoS/Balanced.lean#L68) gives $r(\lVert f\rVert_\infty+\xi)\ge 2^{d/2}(\Delta_d(f)-\xi)$ for the lift by $B_q$. A fixed $q$ suffices for linear $d$. The [exact theorem](Lifting/SoS/Balanced.lean#L46) uses a pseudoexpectation gap. [Proof guide](Lifting/SoS/README.md)
+
+### Threshold degree to sign rank
+
+Let $f$ be a **partial symmetric sign function** on a nonempty union of Hamming layers. Its threshold degree $d$ is the least degree of a polynomial with the prescribed strict signs. It equals the number of sign changes along the prescribed layers in increasing order of weight.
+
+Sign rank is the least rank of a real matrix with the prescribed strict signs on the lifted promise. The **four-bit bound (Draft, Part III, Theorem 1.1(ii))** is
+
+$$
+\operatorname{signrank}(f\circ G^n)\ge 2^{\lfloor d/9\rfloor}.
+$$
+
+The proof groups nine coordinates to simulate a nine-address selector while fixing the Hamming weight contributed by the other outputs. The [interpolation theorem](https://shmcg.github.io/papers/recovery-theorems.pdf#page=11) then applies to this selector. For a [larger $252\times192$ gadget](https://shmcg.github.io/papers/recovery-theorems.pdf#page=2), the sign-rank bound is $(\sqrt{84}-1)^d$.
 
 ## DAG-like lifting
 
@@ -120,23 +168,9 @@ Here $f$ is **any Boolean function** on subsets of a finite set. Write $F(X,Y)=f
 
 **Fixed-label PPP.** For every $k\ge 2$, [collision protocols](Lifting/Collision/Hierarchy.lean#L25-L31) satisfy $\mathrm{PPP}^{\mathrm{cc}}_k\subsetneq\mathrm{PPP}^{\mathrm{cc}}_{k+1}$. For $N=2^\ell$ possible images, finding $k+1$ indices with equal images among $kN+1$ indices costs $O_k(\log N)$ at arity $k+1$ and $\Omega_k(N^{1/3})$ at arity $k$. The [model](Lifting/Collision/README.md) fixes the answer for each colliding tuple in advance.
 
-### Rank bounds and Max 3-XOR
+### Max 3-XOR
 
-**Four-bit positive recovery.** Alice holds two bits. Bob selects one and optionally flips it. The [signed selector](Lifting/FourBit/Positive.lean#L15) has a $4\times4$ table. Balanced Index $B_4$ has a $4\times6$ table. [Positive recovery](Lifting/FourBit/Recovery.lean#L101) expresses the fiber averages of a nonnegative product as one nonnegative combination of subcube indicators, simultaneously for all outputs.
-
-Suppose $f$ has uniform distance at least $\delta$ from every nonnegative combination of subcubes fixing fewer than $d$ bits each. An entrywise approximation to the lift with error $0\le\xi<\delta$ and nonnegative rank $r$ satisfies
-
-$$
-r(\lVert f\rVert_2+\xi)^2\ge\gamma^{2d}(\delta-\xi)^2.
-$$
-
-Here $\lVert f\rVert_2$ is the root mean square under the uniform distribution. The [four-bit bound](Lifting/FourBit/Rank.lean#L103) has [gain $\gamma\ge 1+8^{-65536}$](Lifting/FourBit/Scale.lean#L38). [Masked inner product](Lifting/Conical/Lifting.lean#L30) uses 15 bits per player and gives [gain $2$](Lifting/Conical/Rank.lean#L222). [Four-bit proof](Lifting/FourBit/README.md) · [Conical lifting](Lifting/Conical/README.md)
-
-**Certificate width.** If a word needs a certificate of size $d$, covering just its fiber requires at least $2^d$ sound rectangles, even with overlaps. This holds for both [15-bit masked](Lifting/Conical/Lifting.lean#L36) and [16-bit ordinary](Lifting/Conical/IP16.lean#L29) inner product, counting bits per player.
-
-**Sum of squares and PSD rank.** For $k\ge 1$ and $0\le f\le M$, suppose $f$ has uniform distance at least $\delta$ from sums of squares of polynomials of degree below $k$. With $B_q$ for positive even $q$ and $qk\ge 32n$, [entrywise error $0\le\xi\le\delta$](Lifting/SoS/Balanced.lean#L68) forces PSD rank $r$ satisfying $r(M+\xi)\ge 2^{k/2}(\delta-\xi)$. A fixed $q$ suffices for linear $k$. The [exact bound](Lifting/SoS/Balanced.lean#L46) uses a pseudoexpectation gap. [Proof guide](Lifting/SoS/README.md)
-
-**Max 3-XOR.** For fixed $0<\varepsilon<1$, factor $2-\varepsilon$ requires $2^{\Omega_\varepsilon(N)}$ inequalities in a [common LP relaxation](Lifting/Conical/Max3XOR.lean#L78) and exponential matrix dimension in a [common SDP relaxation](Lifting/SoS/SDP.lean#L90). At factor two, [$2\binom{N}{3}$ LP inequalities suffice](Lifting/Conical/XOREndpoint.lean#L45). The Gram matrix argument builds on [Kothari and Lin](https://eccc.weizmann.ac.il/report/2026/355/).
+For fixed $0<\varepsilon<1$, factor $2-\varepsilon$ requires $2^{\Omega_\varepsilon(N)}$ inequalities in a [common LP relaxation](Lifting/Conical/Max3XOR.lean#L78) and exponential matrix dimension in a [common SDP relaxation](Lifting/SoS/SDP.lean#L90). At factor two, [$2\binom{N}{3}$ LP inequalities suffice](Lifting/Conical/XOREndpoint.lean#L45). The Gram matrix argument builds on [Kothari and Lin](https://eccc.weizmann.ac.il/report/2026/355/).
 
 ## Check the proofs
 
