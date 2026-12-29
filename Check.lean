@@ -15,6 +15,37 @@ open Cslib.Communication
 #print axioms TriangleLift.balanced16_supported
 #print axioms TriangleLift.balanced16_to_8
 
+-- One rectangle DAG for both bounds, including all logical completions
+#print axioms TriangleLift.ComparisonDAG.blocks
+#print axioms TriangleLift.reserve
+#print axioms TriangleLift.split_blocks
+#print axioms TriangleLift.compile_blocks
+#print axioms TriangleLift.simulate_joint
+#print axioms TriangleLift.balanced16_joint_supported
+#print axioms TriangleLift.balanced16_joint
+#print axioms TriangleLift.balanced16_triangle_joint
+#print axioms TriangleLift.JointRect.forget
+#print axioms TriangleLift.JointRect.toProtocol
+
+-- Check that both input models and both output projections work together.
+section
+open TriangleLift Cslib.Logic.PL.StabbingPlanes
+open Cslib.Communication.Lifting
+
+variable {ι Z : Type} [Fintype ι] [DecidableEq ι] {R : (ι → Bool) → Z → Prop}
+
+example {s h : ℕ} (T : TriangleDAG (balanced 16 R) s) (hh : T.HasDepth h) :
+    RectDAG (balanced 8 R) ((4*s)^19521) :=
+  (balanced16_triangle_joint T hh).forget
+
+example (p : RealProtocol (ι → Fin 16) (ι → BalancedTable (Fin 16)) Z)
+    (correct : ∀ x y, balanced 16 R x y (p.run x y)) :
+    ∃ q : Protocol (ι → Fin 8) (ι → BalancedTable (Fin 8)) Z,
+      q.depth ≤ 19520 * p.depth ∧ ∀ x y, balanced 8 R x y (q.run x y) :=
+  (balanced16_joint (ComparisonDAG.ofProtocol p le_rfl correct)).toProtocol
+
+end
+
 -- Real comparisons, deterministic protocols and algebraic tilings
 #print axioms Lifting.Seven.seven_set_fourth_moment
 #print axioms Lifting.exists_balanced16_rectangle

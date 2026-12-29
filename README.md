@@ -7,7 +7,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 | Thread | Main results |
 | --- | --- |
 | [Lifting](#lifting) | [Four-bit lifting](#four-bit-lifting) for Nullstellensatz, conical, SoS and threshold degree, plus [real communication](#real-communication) |
-| [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and rectangle DAGs to triangle DAGs |
+| [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and [simultaneous size and depth](#simultaneous-size-and-depth) for comparison DAGs |
 | [Communication PH](#communication-ph) | Symmetric AND lifts, fixed-budget separations and Arthur–Merlin protocols |
 | [Rational rank](#rational-rank) | AND decision trees and deterministic protocols for arbitrary AND lifts |
 | [Applications](#applications) | [Circuits and proof depth](#circuits-and-proof-depth), [search problems](#search-problems), [Max 3-XOR](#max-3-xor) |
@@ -120,7 +120,19 @@ $$
 
 The [stronger statement](Lifting/Triangle/Balanced.lean#L122) fixes one coordinate set $I$ for the whole DAG, with $3\lvert I\rvert+1\le 2^{2833c}$. Each simulated sink identifies a rectangle in an original triangle that realizes every completion outside $I$.
 
-The two DAG theorems use different gadgets. To apply the second directly, we would need a rectangle lower bound for $B_8$.
+The polynomial calculus theorem uses a different gadget. To apply this simulation directly, we would need a rectangle lower bound for $B_8$.
+
+### Simultaneous size and depth
+
+[Theorem 1.4](https://shmcg.github.io/papers/real-communication.pdf#page=2) preserves size–depth tradeoffs. Suppose a [comparison DAG](Lifting/Triangle/JointModel.lean#L42) for $R\circ B_{16}^n$ has $s$ vertices, at most $b$ comparisons per local tree path, and at most $h$ comparisons along any syntactic path from the root. The [Lean theorem](Lifting/Triangle/Joint.lean#L66-L80) gives **one [rectangle DAG](Lifting/Triangle/JointDepth.lean#L36)** for $R\circ B_8^n$ satisfying both bounds
+
+$$
+\mathrm{size}\le (2s\,2^b)^{19521},\qquad \mathrm{depth}\le 19520h.
+$$
+
+The DAG reads only a fixed set of at most $(2s\,2^b)^{8499}$ coordinates. Each sink answer works for every completion of the other lookup bits. The proof sends the seed once per block, giving larger constants than in the paper.
+
+[Triangle DAGs](Lifting/Triangle/Joint.lean#L93-L96) use one comparison per internal vertex. A [real protocol](Lifting/Triangle/JointModel.lean#L116) uses one vertex for the entire tree. [Routing the rectangle covers](Lifting/Triangle/JointRouting.lean#L52) then gives a deterministic bit protocol of depth at most $19520h$.
 
 ## Communication PH
 

@@ -170,4 +170,21 @@ theorem balanced16_to_8 {R : (ι → Bool) → Z → Prop} {s c : ℕ}
   unfold balanced at good ⊢
   rwa [he] at good
 
+/-- Expose the representative guarantee without exposing the auxiliary
+tags, encodings or column probes. The two maps locally decode a tagged
+input of the 16-address lift. -/
+theorem balanced16_representatives (R : (ι → Bool) → Z → Prop) {c : ℕ} (hc : 1 ≤ c) :
+    ∃ (X Y : Type) (_ : Fintype X) (_ : DecidableEq X)
+      (f : X → ι → Fin 16) (g : Y → ι → BalancedTable (Fin 16)),
+      2^(210*c) ∣ Fintype.card X ∧
+      Representatives (U := fun I : Finset ι => I → Fin 8)
+        (W := fun I : Finset ι => I → BalancedTable (Fin 8))
+        (fun x y => balanced 16 R (f x) (g y)) (completions R)
+        (fun I => I.card * 3 + 1 ≤ 2^(2833*c)) c := by
+  refine ⟨Rows ι c, Columns ι, inferInstance, inferInstance, fun x => largeAddress x.1,
+    fun y => y.1 y.2, ?_, representatives16 R hc⟩
+  unfold Rows
+  rw [Fintype.card_prod, Fintype.card_fin]
+  exact Nat.dvd_mul_left _ _
+
 end TriangleLift
