@@ -13,4 +13,7 @@ diff -u balanced-audit.txt "$out"
 lake env lean CheckSparse.lean > "$out"
 cat "$out"
 diff -u sparse-audit.txt "$out"
+lake env lean CheckSampling.lean > "$out"
+cat "$out"
+diff -u sampling-audit.txt "$out"
 lake env lean --run Replay.lean

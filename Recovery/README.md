@@ -1,4 +1,28 @@
-# Sparse sums of squares for arbitrary Boolean gadgets
+# Two-way lifting for quantum sampling
+
+Import `Lifting.Sampling`. [Theorem 1](Lifting/Sampling.lean) proves all three comparisons between interactive quantum sampling cost, degree plus log joint support, and degree plus log maximum individual support. The gadget may be biased. Its two color graphs must be connected and biregular.
+
+```lean
+import Lifting.Sampling
+
+#check Arbitrary.Sampling.two_way
+#check Arbitrary.Sampling.recover_uniform
+#check Arbitrary.Sampling.selector_two_way
+#print axioms Arbitrary.Sampling.two_way
+```
+
+| Where to start | What to look for |
+| --- | --- |
+| [Sampling guide](SAMPLING.md) | Statements, model, loss accounting and proof dependencies |
+| [Quantum operations](Lifting/Sampling/State.lean) and [sampling](Lifting/Sampling/Protocol.lean) | Product start, local isometries, messages in either direction, private output labels |
+| [Costs](Lifting/Sampling/Costs.lean) | Attained minima and the two SOS support conventions |
+| [Recovery](Lifting/Sampling/Reverse.lean) | From an approximate sampler to a joint-support SOS |
+| [Simulation](Lifting/Sampling/Forward.lean) | Exact error preservation from joint support and approximation from individual support |
+| [Sampling audit](sampling-audit.txt) | Public statements, protocol definitions and axiom dependencies |
+
+The 19 sampling modules extend the 134 mathematical modules in the sparse recovery package. All 134 sources are unchanged. For build and kernel replay commands see [Reproduction](#reproduction).
+
+## Sparse sums of squares for arbitrary Boolean gadgets
 
 Import `Lifting.Sparse`. Start with [the explicit theorem](Lifting/Sparse.lean) or the [proof guide](SPARSE.md). The sparse extension adds 19 modules, leaving the previous 115 mathematical source files unchanged.
 
@@ -83,6 +107,6 @@ lake exe cache get
 ./verify.sh
 ```
 
-The script builds the three library roots, compares the axiom output against the [arbitrary-gadget audit](axiom-audit.txt), [balanced audit](balanced-audit.txt) and [sparse audit](sparse-audit.txt), then runs [Replay.lean](Replay.lean). The utility rechecks the project declarations in Lean's kernel, trusting the imported external dependencies. The [recorded run](kernel-replay.txt) covers all three roots. The local clean build used cached dependencies at the pinned versions and compiled every project module directly with Lean in dependency order, with warnings treated as errors. All three audit files matched and a second kernel replay passed after the clean build. No network fetch is needed for the mathematical checks once the dependencies are available.
+The script builds the four library roots, compares the axiom output against the [arbitrary-gadget audit](axiom-audit.txt), [balanced audit](balanced-audit.txt), [sparse audit](sparse-audit.txt) and [sampling audit](sampling-audit.txt), then runs [Replay.lean](Replay.lean). The utility rechecks the project declarations in Lean's kernel, trusting the imported external dependencies. The [recorded run](kernel-replay.txt) covers all four roots. The local clean build used cached dependencies at the pinned versions and compiled every project module directly with Lean in dependency order, with warnings treated as errors. All four audit files matched the clean build. No network fetch is needed for the mathematical checks once the dependencies are available.
 
-The scope is analytic recovery. Search and field-valued recovery have separate statements.
+The quantum sampling model is described in [SAMPLING.md](SAMPLING.md). Search and field-valued recovery have separate statements.

@@ -8,6 +8,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 | --- | --- |
 | [Lifting](#lifting) | [Four-bit lifting](#four-bit-lifting) for Nullstellensatz, conical, SoS and threshold degree, plus [real communication](#real-communication) |
 | [Sparse SoS recovery](#sparse-sos-recovery-for-arbitrary-gadgets) | Characterization for arbitrary gadgets, with individual and joint Fourier support bounds |
+| [Quantum sampling](#two-way-lifting-for-quantum-sampling) | Two-way lifting between quantum communication and SoS root degree plus log Fourier sparsity |
 | [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and [simultaneous size and depth](#simultaneous-size-and-depth) for comparison DAGs |
 | [Communication PH](#communication-ph) | Symmetric AND lifts, fixed-budget separations and Arthur–Merlin protocols |
 | [Rational rank](#rational-rank) | AND decision trees and deterministic protocols for arbitrary AND lifts |
@@ -85,6 +86,27 @@ $$
 $$
 
 Here $C,c>0$ depend only on the gadget. One may take $L=r\lVert M\rVert_\infty$ for PSD rank $r$. [Sparse recovery](Recovery/Lifting/Sparse/Recovery.lean) gives an SoS with at most $1+\lceil 9^d e^{cd}\rceil$ Walsh characters per root at twice the error bound. [Joint support](Recovery/Lifting/Sparse/Joint.lean) controls the union of all root supports in $L_1$ of any chosen law. [Proof guide](Recovery/SPARSE.md) · [Axiom checks](Recovery/sparse-audit.txt)
+
+### Two-way lifting for quantum sampling
+
+How much communication does it take to sample a pair of words? Given a law $\mu$ on Boolean words, its lift $\mathcal L_g\mu$ draws $z\sim\mu$ and then a uniform pair in the fiber $g^n(x,y)=z$. Write $Q_\varepsilon$ for the minimum qubits exchanged to sample within total variation $\varepsilon$, starting with no inputs, shared randomness or entanglement.
+
+For the same connected, biregular gadgets, the [two-way theorem](Recovery/Lifting/Sampling.lean) relates this cost to sparse sums of squares. Approximate $\mu$ by an SoS density relative to the output law of independent uniform inputs. Minimize $d+\log_2 m$ over approximations within error $\varepsilon$ with root degree at most $d$. In $U_\varepsilon$ one set of $m$ Walsh characters supports **all roots**. In $S_\varepsilon$ each root may use **its own set** of $m$ characters.
+
+For $0\le\varepsilon<1$ and $0<\eta<1-\varepsilon$, with $R$ the real rank of the gadget sign matrix,
+
+$$
+\begin{aligned}
+U_{\varepsilon+\eta}(\mu)
+&\le C_g\bigl(Q_\varepsilon(\mathcal L_g\mu)+\log_2(2/\eta)\bigr),\\
+Q_\varepsilon(\mathcal L_g\mu)
+&\le \left\lceil\max(1,\log_2 R)\,U_\varepsilon(\mu)\right\rceil,\\
+Q_{\varepsilon+\eta}(\mathcal L_g\mu)
+&\le C_g\bigl(S_\varepsilon(\mu)+\log_2(2/\eta)\bigr).
+\end{aligned}
+$$
+
+The middle bound preserves the error and has coefficient one for the four-bit selector. The [recovery bound](Recovery/Lifting/Sampling/Reverse.lean) also applies to any target with uniform word marginals and output law $\mu$. [Protocol model and proof guide](Recovery/SAMPLING.md) · [Lean audit](Recovery/sampling-audit.txt)
 
 ### Threshold degree to sign rank
 
@@ -224,7 +246,7 @@ lake env lean CheckManuscript.lean
 
 The cache step is optional. [Check.lean](Check.lean) audits local theorems for dependencies beyond `propext`, `Classical.choice` and `Quot.sound`. External mathematical hypotheses, such as tensor prices, appear as theorem arguments. The [collision](CheckCollision.lean), [PH](CheckPHCC.lean) and [manuscript](CheckManuscript.lean) checks cover their respective statements.
 
-Use [`import Lifting`](Lifting.lean) to explore the root library. For a kernel replay, run `LEAN_NUM_THREADS=1 lake env leanchecker Lifting`. The three standalone packages require separate checks.
+Use [`import Lifting`](Lifting.lean) to explore the root library. For a kernel replay, run `LEAN_NUM_THREADS=1 lake env leanchecker Lifting`. The three standalone packages require separate checks. The first command below builds the recovery and quantum sampling theorems, checks their [axiom dependencies](Recovery/CheckSampling.lean) and runs [kernel replay](Recovery/Replay.lean).
 
 ```sh
 (cd Recovery && lake exe cache get && ./verify.sh)
