@@ -8,6 +8,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 | --- | --- |
 | [Lifting](#lifting) | [Four-bit lifting](#four-bit-lifting) for Nullstellensatz, conical, SoS and threshold degree, plus [real communication](#real-communication) |
 | [Sparse SoS recovery](#sparse-sos-recovery-for-arbitrary-gadgets) | Characterization for arbitrary gadgets, with individual and joint Fourier support bounds |
+| [Quantum lifting](#two-way-quantum-lifting) | Fiber simulation with prior entanglement; query complexity bounded by $O(rq)$ and $O(q^2)$ |
 | [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and [simultaneous size and depth](#simultaneous-size-and-depth) for comparison DAGs |
 | [Communication PH](#communication-ph) | Symmetric AND lifts, fixed-budget separations and Arthur–Merlin protocols |
 | [Rational rank](#rational-rank) | AND decision trees and deterministic protocols for arbitrary AND lifts |
@@ -85,6 +86,16 @@ $$
 $$
 
 Here $C,c>0$ depend only on the gadget. One may take $L=r\lVert M\rVert_\infty$ for PSD rank $r$. [Sparse recovery](Recovery/Lifting/Sparse/Recovery.lean) gives an SoS with at most $1+\lceil 9^d e^{cd}\rceil$ Walsh characters per root at twice the error bound. [Joint support](Recovery/Lifting/Sparse/Joint.lean) controls the union of all root supports in $L_1$ of any chosen law. [Proof guide](Recovery/SPARSE.md) · [Axiom checks](Recovery/sparse-audit.txt)
+
+### Two-way quantum lifting
+
+The [standalone quantum lifting package](QuantumLifting/README.md) formalizes the four-bit fiber simulation in the finite Gram/isometry and phase-query models. The [sampling theorem](QuantumLifting/Quantum/TwoWay.lean) gives an algorithm for the fiber output law of a protocol with $r$ alternating nonempty messages totaling $q$ qubits, using
+
+$$
+\min\{n,\ O(r(q+\log(1/\varepsilon)+1))\}
+$$
+
+queries at pointwise total variation error $0<\varepsilon<1/2$, with finite public randomness and arbitrary finite prior entanglement. The [lifting and lower-bound declarations](QuantumLifting/Quantum/TwoWay.lean) yield $Q_{1/3}(f)\le O(rq)\le O(q^2)$ for partial Boolean functions in these models. The message factor remains in the general bound. See the [model and proof guide](QuantumLifting/README.md), [printed theorem statements and axioms](QuantumLifting/axioms.txt), and [original kernel replay log](QuantumLifting/replay.txt). Reproduce with `bash QuantumLifting/verify.sh` after fetching its pinned Mathlib dependencies.
 
 ### Threshold degree to sign rank
 

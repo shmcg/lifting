@@ -1,0 +1,30 @@
+name: Quantum lifting
+on:
+  push:
+    paths:
+      - 'QuantumLifting/**'
+      - '.github/workflows/quantum-lifting.yml'
+  pull_request:
+    paths:
+      - 'QuantumLifting/**'
+      - '.github/workflows/quantum-lifting.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          use-mathlib-cache: 'false'
+      - name: Fetch Mathlib dependencies
+        working-directory: QuantumLifting
+        run: lake exe cache get
+      - name: Build the library, audit and replay
+        run: bash QuantumLifting/verify.sh
