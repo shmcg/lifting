@@ -1,0 +1,88 @@
+# Sparse sums of squares for arbitrary Boolean gadgets
+
+Import `Lifting.Sparse`. Start with [the explicit theorem](Lifting/Sparse.lean) or the [proof guide](SPARSE.md). The sparse extension adds 19 modules, leaving the previous 115 mathematical source files unchanged.
+
+| Result | Lean declaration in `Arbitrary.Sparse` |
+| --- | --- |
+| Two polynomial frames on a common probability space | [`two_sided_smoothing`](Lifting/Sparse/TwoSided.lean) |
+| Root budget, sparse approximation and shifted cutoff | [`analytic_recovery`](Lifting/Sparse.lean) |
+| Sparse recovery at PSD rank scale, with converse | [`sparse_table_iff`](Lifting/Sparse/Recovery.lean) |
+| One common Fourier support, under any output law | [`joint_recovery`](Lifting/Sparse/Joint.lean) |
+| Four-bit selector and biased five-by-five gadget | [`selector_sparse` and `five_sparse`](Lifting/Sparse/Examples.lean) |
+
+The [sparse audit](sparse-audit.txt) prints the main statements and axiom checks. See [Reproduction](#reproduction) for build and replay commands.
+
+## Original degree-to-rank lifting theorems
+
+Import `Lifting.Arbitrary`. The main declaration is [`Arbitrary.characterization`](Lifting/Arbitrary/Characterization.lean).
+It proves the analytic characterization in Theorem 1 with the balance assumption removed.
+[`Arbitrary.strong_characterization`](Lifting/Arbitrary/Recovery.lean) gives the related one-coordinate and factorization statements.
+
+## Statement
+
+Let $g:X\times Y\to\{0,1\}$ be a finite surjective gadget. For each output $b$, put an edge between row $x$ and column $y$ if $g(x,y)=b$. Keep all vertices on both sides.
+
+**The criterion is that both graphs are connected and biregular.** Within each graph all rows have the same degree and all columns have the same degree. The row degree may differ from the column degree. [Graph.lean](Lifting/Arbitrary/Graph.lean) defines these properties by counting neighbors and taking the equivalence closure of the edge relation.
+
+Take uniform independent inputs and set
+$$
+  \Phi_g M(z)=\mathbb E[M(X,Y)\mid g^n(X,Y)=z].
+$$
+Surjectivity is needed because every word must have a nonempty fiber. [Fiber.lean](Lifting/Arbitrary/Fiber.lean) proves this formula with the actual size of each fiber. The Walsh coefficients always use uniform measure on the output cube. The bit `false` corresponds to sign $+1$.
+
+Each row of the following table is **individually equivalent** to the criterion. For some $C,c>0$ depending only on the gadget, all $n$, every applicable matrix $M$, and each $d\ge 1$ admit the displayed kind of $q$ with
+$$
+  \sum_S |\widehat{\Phi_g M-q}(S)|\le C e^{-cd} r\|M\|_\infty.
+$$
+
+| Lean predicate | Matrix measure $r$ | Approximant |
+| --- | --- | --- |
+| [`SignedTable`](Lifting/Arbitrary/SignedTable.lean) | Ordinary real rank | Polynomial of degree below $d$ |
+| [`ConicalTable`](Lifting/Arbitrary/PositiveTable.lean) | Nonnegative rank | Conical junta of width at most $d$ |
+| [`SOSTable`](Lifting/Arbitrary/LowSOS.lean) | Real PSD rank | Sum of squares of root degree below $d$ |
+
+The positive and PSD statements quantify over every exhibited factorization of size $r$. In particular one may take a shortest factorization. The matrix bound $L$ can be any upper bound on the absolute values of entries. The SOS approximant may depend on $d$.
+
+The criterion is also equivalent to [`ExactTable`](Lifting/Arbitrary/PositiveTable.lean). For some $1<p<2$ and $\gamma>1$, every nonnegative matrix with a nonnegative factorization of size $r$ admits one expansion in subcube indicators with
+$$
+ \Phi_g M = \sum_\tau c_\tau C_\tau,\qquad c_\tau\ge 0,\qquad
+ \sum_\tau \gamma^{|\tau|} c_\tau C_\tau(z)
+ \le r^{1-1/p}\|M\|_p\quad\text{for every }z.
+$$
+The entry norm uses probability measure. The [factorization bound](Lifting/Arbitrary/PositiveMatrix.lean) also bounds the cost by the sum of the products of the two factor norms.
+
+`DegreeLT d` means the linear span of functions of fewer than $d$ coordinates, `Conical d` means sums of nonnegative local functions on at most $d$ coordinates, and `SOS d` allows nonnegative linear combinations of squares. These descriptions agree with the usual Boolean cube definitions. For example, a local nonnegative function expands by listing its values on its support.
+
+## A single fixed-error test suffices
+
+[`Low G`](Lifting/Arbitrary/Low.lean) asks whether a single degree bound, independent of $n$, suffices to approximate all indicator rectangle profiles to uniform error $1/64$. This is another equivalent condition. [`obstruction`](Lifting/Arbitrary/Obstruction.lean) puts the quantifiers in lower-bound order. If the graph test fails, then for each cutoff there is one rectangle defeating every approximant of that degree.
+
+1. Every recovery conclusion implies `Low`. For the exact positive expansion, discard all terms whose width exceeds the cutoff. For SOS, squaring at most doubles the degree.
+2. Starting with a constant word $b^n$, flip each coordinate independently with probability $t$. The expected value of a degree-bounded approximant is a polynomial in $1-2t$. [Interpolation.lean](Lifting/Arbitrary/Interpolation.lean) fixes the interpolation nodes before $n$ is chosen. Continuity then supplies one $0<t<1$ for which every rectangle probability changes by at most $1/8$.
+3. This compares the product of one conditional law with the product of a mixture of both laws. Distinct one-sided marginals become distinguishable under repetition since their [Hellinger affinity](Lifting/Arbitrary/NecProduct.lean) decays geometrically. Thus the two colors have equal marginals, which must be uniform.
+4. A disconnected color supplies a nonconstant common sign on the two sides. The sign correlation is one on that color and strictly smaller under the mixture. [Necessary.lean](Lifting/Arbitrary/Necessary.lean) takes products of signs and bounds their correlation gap by the discrepancies of four rectangles.
+
+## Why the graph criterion suffices
+
+Sample a uniform row and, conditionally, two independent uniform columns, one of each color. The [pair law](Lifting/Arbitrary/Channel.lean) is invariant under swapping. Two rows that share a minority-color neighbor also share a neighbor of the other color. The resulting common observation bounds their squared difference by a multiple of the conditional variance. [Gap.lean](Lifting/Arbitrary/Gap.lean) propagates this bound along paths to obtain strict contraction.
+
+[Pairing.lean](Lifting/Arbitrary/Pairing.lean) combines this experiment with its transpose for signed and positive recovery. [SOSApply.lean](Lifting/Arbitrary/SOSApply.lean) feeds the contracting channel into the general Gram smoothing proof. The [swap identity](Lifting/Arbitrary/SOSFiber.lean) transfers the approximation back to the correct conditional average.
+
+## Checks and examples
+
+- `balanced_criterion` specializes the graph test to real sign-matrix rank at least two. [BalancedCase.lean](Lifting/Arbitrary/BalancedCase.lean) checks the equality of profiles and the unchanged recovery predicates. The original [balanced development](BALANCED.md) is included.
+- `five_recovery` verifies all four conclusions for the gadget on $\mathbb Z/5$ with output zero exactly when $y-x\in\{0,1\}$. Its zero fiber has probability $2/5$.
+- `and_fails` and `xor_fails` check the degree and connectivity obstructions, respectively.
+
+## Reproduction
+
+The project pins Lean 4.37.0-rc2 and mathlib commit `0c200c9b54fe785fbaeea52be8f47c60245788bc`. From the unpacked project directory, with Elan installed, run
+
+```sh
+lake exe cache get
+./verify.sh
+```
+
+The script builds the three library roots, compares the axiom output against the [arbitrary-gadget audit](axiom-audit.txt), [balanced audit](balanced-audit.txt) and [sparse audit](sparse-audit.txt), then runs [Replay.lean](Replay.lean). The utility rechecks the project declarations in Lean's kernel, trusting the imported external dependencies. The [recorded run](kernel-replay.txt) covers all three roots. The local clean build used cached dependencies at the pinned versions and compiled every project module directly with Lean in dependency order, with warnings treated as errors. All three audit files matched and a second kernel replay passed after the clean build. No network fetch is needed for the mathematical checks once the dependencies are available.
+
+The scope is analytic recovery. Search and field-valued recovery have separate statements.

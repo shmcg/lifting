@@ -1,0 +1,45 @@
+Balanced.characterization {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (G : Balanced.Gadget X Y) :
+  [2 ≤ (Matrix.of G.g).rank, ¬Balanced.Factorable G, ∃ ρ, 0 < ρ ∧ ρ < 1 ∧ Balanced.NormBound G ρ,
+      ∃ l, 1 < l ∧ Balanced.SignedRecovery G l, ∃ p γ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ Balanced.Positive.Step G γ p,
+      ∃ p γ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ Balanced.PositiveRecovery G γ p,
+      ∃ p r B, 1 < p ∧ p < 2 ∧ 1 < r ∧ 0 < B ∧ Balanced.ConicalRecovery G r p B,
+      ∃ C c, 0 < C ∧ 0 < c ∧ Balanced.SOSRecovery G C c].TFAE
+Balanced.positive_iff_sos {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (G : Balanced.Gadget X Y) :
+  (∃ p γ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ Balanced.PositiveRecovery G γ p) ↔ ∃ C c, 0 < C ∧ 0 < c ∧ Balanced.SOSRecovery G C c
+Balanced.uniform_sos {l : ℝ} (hl : 1 < l) :
+  ∃ C c,
+    0 < C ∧
+      0 < c ∧
+        ∀ {X Y : Type} [inst : Fintype X] [inst_1 : Fintype Y] [Nonempty X] [Nonempty Y] (G : Balanced.Gadget X Y),
+          Balanced.Spectral G l → Balanced.SOSRecovery G C c
+Balanced.exists_positive_fourier_iff_rank {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
+  (G : Balanced.Gadget X Y) :
+  (∃ p r B, 1 < p ∧ p < 2 ∧ 1 < r ∧ 0 < B ∧ Balanced.PositiveRecovery G r p ∧ Balanced.ConicalRecovery G r p B) ↔
+    2 ≤ (Matrix.of G.g).rank
+Balanced.six_recovery :
+  (∀ (y z : Fin 6), ¬∀ (x : Fin 6), Balanced.six.g x z = -Balanced.six.g x y) ∧
+    (∃ l, 1 < l ∧ Balanced.SignedRecovery Balanced.six l) ∧
+      (∃ p γ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ Balanced.PositiveRecovery Balanced.six γ p) ∧
+        ∃ C c, 0 < C ∧ 0 < c ∧ Balanced.SOSRecovery Balanced.six C c
+'Balanced.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.profile_eq_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.fiber_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.signed_iff_spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.spectral_iff_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.exists_signed_iff_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.Signed.recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.Signed.gamma_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.Signed.matrix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.exists_split_iff_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.exists_positive_iff_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.exists_positive_fourier_iff_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.exists_conical_iff_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.Gadget.paired_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.Swap.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.Swap.remove_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmoothLift.smoothing_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.uniform_sos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.exists_sos_iff_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.positive_iff_sos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.parity_rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.six_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]

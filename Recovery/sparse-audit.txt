@@ -1,0 +1,96 @@
+Arbitrary.Sparse.analytic_recovery {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y)
+  (hg : Arbitrary.Combinatorial G) :
+  ∃ C c,
+    0 < C ∧
+      0 < c ∧
+        ∀ {n r : ℕ} (d : ℕ) (A : (Fin n → X) → Balanced.Swap.Mat (Fin r)) (B : (Fin n → Y) → Balanced.Swap.Mat (Fin r))
+          {u v : ℝ},
+          (∀ (x : Fin n → X), Matrix.PosSemidef (A x)) →
+            (∀ (y : Fin n → Y), Matrix.PosSemidef (B y)) →
+              (∀ (x : Fin n → X), Matrix.trace (A x) ≤ u) →
+                (∀ (y : Fin n → Y), Matrix.trace (B y) ≤ v) →
+                  have L := u * v;
+                  have f := Arbitrary.profile G fun x y => (A x * B y).trace;
+                  have m := 1 + ⌈9 ^ d * Real.exp (c * ↑d)⌉₊;
+                  (∃ J x p,
+                      (∀ (i : J), Balanced.Swap.DegreeLT (d + 1) (p i)) ∧
+                        ∑ i, (∑ s, |Balanced.fourier (p i) s|) ^ 2 ≤ C * 9 ^ d * L ∧
+                          ∑ s, |Balanced.fourier (fun z => f z - ∑ i, p i z ^ 2) s| ≤ C * Real.exp (-c * ↑d) * L) ∧
+                    (∃ q,
+                        Arbitrary.Sparse.SparseSOS (d + 1) m q ∧
+                          ∑ s, |Balanced.fourier (fun z => f z - q z) s| ≤ 2 * C * Real.exp (-c * ↑d) * L) ∧
+                      Arbitrary.Sparse.SparseSOS (d + 1) m fun z =>
+                        Balanced.Positive.cutFourier (2 * d) f z + 2 * C * Real.exp (-c * ↑d) * L
+Arbitrary.Sparse.two_sided_smoothing {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y)
+  [Arbitrary.Regular G] [Nonempty X] [Nonempty Y] (hc : ∀ (b : Bool), Arbitrary.Connected G b) :
+  ∃ K k,
+    0 < K ∧
+      0 < k ∧
+        ∀ {n r : ℕ} (d : ℕ) (A : (Fin n → X) → Balanced.Swap.Mat (Fin r)) (B : (Fin n → Y) → Balanced.Swap.Mat (Fin r)),
+          (∀ (x : Fin n → X), Matrix.PosSemidef (A x)) →
+            (∀ (y : Fin n → Y), Matrix.PosSemidef (B y)) →
+              (∀ (x : Fin n → X), Matrix.trace (A x) ≤ 1) →
+                (∀ (y : Fin n → Y), Matrix.trace (B y) ≤ 1) →
+                  Arbitrary.Sparse.Frame G d K k (Arbitrary.Sparse.smooth (Arbitrary.Sparse.postX G) A) ∧
+                    Arbitrary.Sparse.Frame G d K k (Arbitrary.Sparse.smooth (Arbitrary.Sparse.postY G) B)
+Arbitrary.Sparse.sparse_table_iff {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y) :
+  (∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.Sparse.SparseTable G C c) ↔ Arbitrary.Combinatorial G
+Arbitrary.Sparse.joint_recovery {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y)
+  (hg : Arbitrary.Combinatorial G) :
+  ∃ C c,
+    0 < C ∧
+      0 < c ∧
+        ∀ {n r : ℕ} (d : ℕ) (A : (Fin n → X) → Balanced.Swap.Mat (Fin r)) (B : (Fin n → Y) → Balanced.Swap.Mat (Fin r))
+          {L : ℝ},
+          (∀ (x : Fin n → X), Matrix.PosSemidef (A x)) →
+            (∀ (y : Fin n → Y), Matrix.PosSemidef (B y)) →
+              (∀ (x : Fin n → X) (y : Fin n → Y), (A x * B y).trace ≤ L) →
+                ∀ (ν : Balanced.Word n → ℝ),
+                  (∀ (z : Balanced.Word n), 0 ≤ ν z) →
+                    ∑ z, ν z = 1 →
+                      ∀ (δ : ℝ),
+                        0 < δ →
+                          ∃ g,
+                            Arbitrary.Sparse.JointSOS (d + 1) (Arbitrary.Sparse.jointSize (C * 9 ^ d * (↑r * L)) δ) g ∧
+                              ∑ z, ν z * |Arbitrary.profile G (fun x y => (A x * B y).trace) z - g z| ≤
+                                C * Real.exp (-c * ↑d) * (↑r * L) + δ
+Arbitrary.Sparse.joint_compression {n d : ℕ} {B δ : ℝ} {q : Balanced.Word n → ℝ} (ν : Balanced.Word n → ℝ)
+  (hν : ∀ (z : Balanced.Word n), 0 ≤ ν z) (hν1 : ∑ z, ν z = 1) (hd : 1 ≤ d) (hδ : 0 < δ)
+  (hq : Arbitrary.Sparse.Budget d q B) :
+  ∃ g, Arbitrary.Sparse.JointSOS d (Arbitrary.Sparse.jointSize B δ) g ∧ ∑ z, ν z * |q z - g z| ≤ δ
+Arbitrary.Sparse.balanced_sparse_iff {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
+  (H : Balanced.Gadget X Y) :
+  (∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.Sparse.SparseTable (Arbitrary.ofBalanced H) C c) ↔ 2 ≤ (Matrix.of H.g).rank
+'Arbitrary.Sparse.fiber_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.systemX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.systemY' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.profile_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.Swap.transport_kernel_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Balanced.Swap.cut_error_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmoothLift.smoothing_fourth_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.two_sided_smoothing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.pair_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.fourier_mul_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.convolution_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.gram_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.budget_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.Budget.roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.root_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.TraceRecovery.rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.sparsify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.shifted_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.sparse_of_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.SparseSOS.roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.sparse_trace_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.sparse_sos_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.analytic_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.sparse_table_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.balanced_sparse_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.selector_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.five_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.bounded_mixture_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.empirical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.joint_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.joint_compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.RootRecovery.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sparse.joint_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,57 @@
+Arbitrary.characterization {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y) :
+  [Arbitrary.Combinatorial G, Arbitrary.Low G, ∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.SignedTable G C c,
+      ∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.ConicalTable G C c, ∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.SOSTable G C c,
+      ∃ p γ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ Arbitrary.ExactTable G p γ].TFAE
+Arbitrary.strong_characterization {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
+  (G : Arbitrary.Gadget X Y) :
+  [Arbitrary.Combinatorial G, Arbitrary.Stable G, Arbitrary.Low G, ∃ l, 1 < l ∧ Arbitrary.SignedRecovery G l,
+      ∃ p γ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ Arbitrary.Positive.Step G γ p,
+      ∃ p γ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ Arbitrary.PositiveRecovery G γ p,
+      ∃ p r B, 1 < p ∧ p < 2 ∧ 1 < r ∧ 0 < B ∧ Arbitrary.ConicalRecovery G r p B,
+      ∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.SOSRecovery G C c].TFAE
+Arbitrary.low_iff {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (G : Arbitrary.Gadget X Y) :
+  Arbitrary.Low G ↔ Arbitrary.Combinatorial G
+Arbitrary.balanced_criterion {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] (H : Balanced.Gadget X Y) :
+  Arbitrary.Combinatorial (Arbitrary.ofBalanced H) ↔ 2 ≤ (Matrix.of H.g).rank
+Arbitrary.five_recovery :
+  Arbitrary.five.freq false = 2 / 5 ∧
+    Arbitrary.Combinatorial Arbitrary.five ∧
+      (∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.SignedTable Arbitrary.five C c) ∧
+        (∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.ConicalTable Arbitrary.five C c) ∧
+          (∃ C c, 0 < C ∧ 0 < c ∧ Arbitrary.SOSTable Arbitrary.five C c) ∧
+            ∃ p γ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ Arbitrary.ExactTable Arbitrary.five p γ
+Arbitrary.obstruction {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y) (h : ¬Arbitrary.Combinatorial G)
+  (d : ℕ) :
+  ∃ n u v,
+    (∀ (x : Fin n → X), u x = 0 ∨ u x = 1) ∧
+      (∀ (y : Fin n → Y), v y = 0 ∨ v y = 1) ∧
+        ∀ (q : Balanced.Word n → ℝ),
+          Balanced.Swap.DegreeLT d q → ∃ z, 1 / 64 < |Arbitrary.profile G (fun x y => u x * v y) z - q z|
+'Arbitrary.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.strong_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.good_iff_combinatorial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.profile_eq_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.fiber_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.signed_table_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.conical_table_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.sos_table_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.exact_table_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Gadget.paired_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Gadget.hasPairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Signed.matrix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Signed.gamma_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Positive.matrix_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Positive.matrix_conical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Transfer.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Gadget.exists_sos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Interpolation.small_drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.stable_of_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Nec.marginal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Nec.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.low_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.stable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.balanced_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.five_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.and_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.xor_fails' depends on axioms: [propext, Classical.choice, Quot.sound]

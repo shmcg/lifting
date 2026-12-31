@@ -7,6 +7,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 | Thread | Main results |
 | --- | --- |
 | [Lifting](#lifting) | [Four-bit lifting](#four-bit-lifting) for Nullstellensatz, conical, SoS and threshold degree, plus [real communication](#real-communication) |
+| [Sparse SoS recovery](#sparse-sos-recovery-for-arbitrary-gadgets) | Characterization for arbitrary gadgets, with individual and joint Fourier support bounds |
 | [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and [simultaneous size and depth](#simultaneous-size-and-depth) for comparison DAGs |
 | [Communication PH](#communication-ph) | Symmetric AND lifts, fixed-budget separations and Arthur–Merlin protocols |
 | [Rational rank](#rational-rank) | AND decision trees and deterministic protocols for arbitrary AND lifts |
@@ -71,6 +72,19 @@ $$
 For $0\le f\le 1$ and a [fixed positive gap](Lifting/FourBit/SoS/Statement.lean#L110) $\Delta_d(f)-\xi$, this gives $r\ge 2^{\Omega(d)}$ even for **sublinear degree**.
 
 **Balanced Index.** For positive even $q$ with $qd\ge 32n$, the [approximation theorem](Lifting/SoS/Balanced.lean#L68) gives $r(\lVert f\rVert_\infty+\xi)\ge 2^{d/2}(\Delta_d(f)-\xi)$ for the lift by $B_q$. A fixed $q$ suffices for linear $d$. The [exact theorem](Lifting/SoS/Balanced.lean#L46) uses a pseudoexpectation gap. [Proof guide](Lifting/SoS/README.md)
+
+### Sparse SoS recovery for arbitrary gadgets
+
+The [standalone recovery package](Recovery/README.md) characterizes which finite Boolean gadgets admit sparse SoS recovery. Both color graphs must be connected and biregular. The two colors may have different probabilities.
+
+Let $f$ be the uniform fiber average of a matrix $M$ with a real PSD factorization. For every $d\ge 0$, [two-sided smoothing](Recovery/Lifting/Sparse/TwoSided.lean) yields an [approximation by squares](Recovery/Lifting/Sparse.lean) $q=\sum_j p_j^2$ with $\deg p_j\le d$ and
+
+$$
+\sum_S |\widehat{f-q}(S)| \le C e^{-cd} L,\qquad
+\sum_j \left(\sum_S |\widehat p_j(S)|\right)^2 \le C 9^d L.
+$$
+
+Here $C,c>0$ depend only on the gadget. One may take $L=r\lVert M\rVert_\infty$ for PSD rank $r$. [Sparse recovery](Recovery/Lifting/Sparse/Recovery.lean) gives an SoS with at most $1+\lceil 9^d e^{cd}\rceil$ Walsh characters per root at twice the error bound. [Joint support](Recovery/Lifting/Sparse/Joint.lean) controls the union of all root supports in $L_1$ of any chosen law. [Proof guide](Recovery/SPARSE.md) · [Axiom checks](Recovery/sparse-audit.txt)
 
 ### Threshold degree to sign rank
 
@@ -210,9 +224,10 @@ lake env lean CheckManuscript.lean
 
 The cache step is optional. [Check.lean](Check.lean) audits local theorems for dependencies beyond `propext`, `Classical.choice` and `Quot.sound`. External mathematical hypotheses, such as tensor prices, appear as theorem arguments. The [collision](CheckCollision.lean), [PH](CheckPHCC.lean) and [manuscript](CheckManuscript.lean) checks cover their respective statements.
 
-Use [`import Lifting`](Lifting.lean) to explore the root library. For a kernel replay, run `LEAN_NUM_THREADS=1 lake env leanchecker Lifting`. The two standalone packages require separate checks.
+Use [`import Lifting`](Lifting.lean) to explore the root library. For a kernel replay, run `LEAN_NUM_THREADS=1 lake env leanchecker Lifting`. The three standalone packages require separate checks.
 
 ```sh
+(cd Recovery && lake exe cache get && ./verify.sh)
 (cd PCDAG && bash check.sh)
 (cd RationalRank && bash verify.sh)
 ```
