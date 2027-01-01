@@ -7,6 +7,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 | Thread | Main results |
 | --- | --- |
 | [Lifting](#lifting) | [Four-bit lifting](#four-bit-lifting) for Nullstellensatz, conical, SoS and threshold degree, plus [real communication](#real-communication) |
+| [Algebraic recovery](#cycles-and-balanced-gadgets) | Nullstellensatz degree to tiling rank over every field, with an exact characterization for balanced gadgets |
 | [Sparse SoS recovery](#sparse-sos-recovery-for-arbitrary-gadgets) | Characterization for arbitrary gadgets, with individual and joint Fourier support bounds |
 | [Quantum sampling](#two-way-lifting-for-quantum-sampling) | Two-way lifting between quantum communication and SoS root degree plus log Fourier sparsity |
 | [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and [simultaneous size and depth](#simultaneous-size-and-depth) for comparison DAGs |
@@ -22,7 +23,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 
 Alice holds two signs $x_0,x_1$. Bob chooses an index $i$ and a sign $b$. The [gadget](Lifting/FourBit/Gadget.lean#L24) returns $G(x,(i,b))=b x_i$. Its four columns read $x_0,x_1,-x_1,-x_0$. This $4\times4$ table is a restriction of the $4\times6$ balanced Index table $B_4$.
 
-These four results from *Recovery Theorems for Four-Bit Lifting* use one copy of $G$ per input bit. The middle column links to the Lean statements.
+The following results use one copy of $G$ per input bit. The middle column links to the Lean statements.
 
 | Degree lower bound $d$ | Lower bound for the lift | Proof guide |
 | --- | --- | --- |
@@ -45,6 +46,28 @@ For the four-bit gadget, the [total tiling rank](Lifting/FourBit/Algebra/Lifting
 | [Balanced](Lifting/Index/SpacedRealDegree.lean#L96) or [unrestricted](Lifting/Index/SpacedRealDegree.lean#L110) Index with 16 addresses | At least $d/26{,}024$ real comparisons |
 | [Unrestricted Index with 256 addresses](Lifting/Index/RealDegree.lean#L75) | At least $d/3{,}072$ real comparisons |
 | [Unrestricted Index with 16 addresses](Lifting/Index/ConstantIndex.lean#L48) | Total algebraic tiling rank at least $2^{\lfloor d/4\rfloor}/6$ over $K$ |
+
+### Cycles and balanced gadgets
+
+[Lifting Nullstellensatz Degree by Algebraic Recovery](https://shmcg.github.io/papers/nullstellensatz-lifting.pdf) extends the four-bit argument to a [directed graph on pairs of columns](Lifting/Cycle/Graph.lean). If the graph of $g$ or its transpose contains a cycle, every search relation of Nullstellensatz degree $d$ over $K$ satisfies
+
+$$
+\Gamma_{\mathrm{cyc}}^d \le \sum_j \mathrm{rank}_K(M_j)
+\qquad\text{and}\qquad D^{\mathrm{cc}}(R\circ g^n) \ge d/27.
+$$
+
+The [rank bound](Lifting/Cycle/Corollaries.lean#L45) holds for every valid algebraic tiling, even with repeated answer labels. Here $\Gamma_{\mathrm{cyc}}=\sqrt{\ell}$ for the unique root $\ell>1$ of $\ell^{15}=\ell^3+1$. The [recovery theorem](Lifting/Cycle/Graph.lean#L82) chooses one product weight for the entire list of matrices. It sums to one on every fiber and gives simultaneous degree bounds with a separate price for each matrix.
+
+**[Balanced gadget characterization](Lifting/Cycle/Characterization.lean#L64).** Suppose every row and column of $g$ has equally many zeros and ones. For any fixed field $K$, the following are equivalent.
+
+1. The matrix with entries $2g(x,y)-1$ has ordinary real rank at least two.
+2. Simultaneous weighted recovery holds with base $\Gamma_{\mathrm{cyc}}$.
+3. Total tiling rank grows at least exponentially in Nullstellensatz degree for all search relations.
+4. Deterministic communication is at least a positive constant times Nullstellensatz degree for all search relations.
+
+The rank condition is also [equivalent to a cycle](Lifting/Cycle/Graph.lean#L104) under balance. When the real rank is one, a [Walsh construction](Lifting/Cycle/Characterization.lean#L35) gives relations of degree at least $2^k$ over every field with protocols of depth at most $4k+2$.
+
+[Proof guide](Lifting/Cycle/README.md) · [Lean statements and axiom checks](CheckCycle.lean)
 
 ### Conical degree to nonnegative rank
 
@@ -239,12 +262,13 @@ With [elan](https://github.com/leanprover/elan) and Python 3 installed, run thes
 python3 scripts/cache.py
 lake build --wfail --iofail
 lake env lean Check.lean
+lake env lean CheckCycle.lean
 lake env lean CheckCollision.lean
 lake env lean CheckPHCC.lean
 lake env lean CheckManuscript.lean
 ```
 
-The cache step is optional. [Check.lean](Check.lean) audits local theorems for dependencies beyond `propext`, `Classical.choice` and `Quot.sound`. External mathematical hypotheses, such as tensor prices, appear as theorem arguments. The [collision](CheckCollision.lean), [PH](CheckPHCC.lean) and [manuscript](CheckManuscript.lean) checks cover their respective statements.
+The cache step is optional. [Check.lean](Check.lean) audits local theorems for dependencies beyond `propext`, `Classical.choice` and `Quot.sound`. External mathematical hypotheses, such as tensor prices, appear as theorem arguments. The [cycle](CheckCycle.lean), [collision](CheckCollision.lean), [PH](CheckPHCC.lean) and [manuscript](CheckManuscript.lean) checks cover their respective statements.
 
 Use [`import Lifting`](Lifting.lean) to explore the root library. For a kernel replay, run `LEAN_NUM_THREADS=1 lake env leanchecker Lifting`. The three standalone packages require separate checks. The first command below builds the recovery and quantum sampling theorems, checks their [axiom dependencies](Recovery/CheckSampling.lean) and runs [kernel replay](Recovery/Replay.lean).
 
