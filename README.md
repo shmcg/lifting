@@ -116,6 +116,18 @@ The Lean proof uses natural logarithms. [Subexponential size is possible exactly
 
 [Proof guide](Recovery/STRENGTHENING.md) · [Lean entry point](Recovery/Lifting/Strengthening.lean) · [Statements and axiom checks](Recovery/strengthening-audit.txt)
 
+### Simultaneous four-bit recovery
+
+For a finite answer alphabet, let $M_a(x,y)=\operatorname{tr}(A_xB_{y,a})$ use a common real PSD factor $A_x$ of order $r$, with $\sum_a M_a(x,y)\le L$. [Shared-factor SoS recovery](Lifting/FourBit/SoS/Simultaneous.lean#L131) gives SoS approximants $h_a$ of root degree below $d$ with
+
+$
+\sum_a |h_a(z)-\Phi_G(M_a)(z)|\le Cr^2e^{-cd}L
+$
+
+for every $z$, independently of the answer count. [Local search recovery](Lifting/FourBit/SoS/Simultaneous.lean#L320) enforces exact validity with root degree below $d+w$ for answer predicates on at most $w$ bits, retaining the error bound and approximate normalization. It does not assert an unrestricted exactly normalized partition.
+
+In contrast, [the conical-list obstruction](Lifting/FourBit/ConicalBarrier.lean#L278) constructs a normalized answer family with shared nonnegative rank two. If $32d\le\sqrt n$, every list of conical juntas of width at most $d$ has average summed absolute error at least $3/128$, even without requiring the approximants to sum to one. The stronger linear-width obstruction and interactive quantum simulation are not asserted by these files.
+
 ### Sparse SoS recovery for arbitrary gadgets
 
 The [standalone recovery package](Recovery/README.md) characterizes which finite Boolean gadgets admit sparse SoS recovery. Both color graphs must be connected and biregular. The two colors may have different probabilities.
