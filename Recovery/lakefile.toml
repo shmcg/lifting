@@ -1,6 +1,8 @@
 name = "arbitraryRecovery"
 version = "1.0.0"
 defaultTargets = ["Lifting"]
+# Replay.lean reads single-part oleans. Permit the existing file format with mathlib.
+allowNonModules = true
 
 [leanOptions]
 autoImplicit = false
@@ -12,4 +14,4 @@ rev = "0c200c9b54fe785fbaeea52be8f47c60245788bc"
 
 [[lean_lib]]
 name = "Lifting"
-roots = ["Lifting.Balanced", "Lifting.Arbitrary", "Lifting.Sparse", "Lifting.Sampling"]
+roots = ["Lifting.Balanced", "Lifting.Arbitrary", "Lifting.Sparse", "Lifting.Sampling", "Lifting.Strengthening"]

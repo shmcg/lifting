@@ -8,6 +8,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 | --- | --- |
 | [Lifting](#lifting) | [Four-bit lifting](#four-bit-lifting) for Nullstellensatz, conical, SoS and threshold degree, plus [real communication](#real-communication) |
 | [Algebraic recovery](#cycles-and-balanced-gadgets) | Nullstellensatz degree to tiling rank over every field, with an exact characterization for balanced gadgets |
+| [Analytic recovery](#analytic-recovery-and-its-applications) | A quantitative rectangle obstruction, fixed-scope CSP lower bounds and the additive-error tradeoff for Max-Cut LPs |
 | [Sparse SoS recovery](#sparse-sos-recovery-for-arbitrary-gadgets) | Characterization for arbitrary gadgets, with individual and joint Fourier support bounds |
 | [Quantum sampling](#two-way-lifting-for-quantum-sampling) | Two-way lifting between quantum communication and SoS root degree plus log Fourier sparsity |
 | [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and [simultaneous size and depth](#simultaneous-size-and-depth) for comparison DAGs |
@@ -15,7 +16,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 | [Rational rank](#rational-rank) | AND decision trees and deterministic protocols for arbitrary AND lifts |
 | [Applications](#applications) | [Circuits and proof depth](#circuits-and-proof-depth), [search problems](#search-problems), [Max 3-XOR](#max-3-xor) |
 
-**Notation.** In $R\circ G^n$, the players must give a valid answer for the word $z$ with $z_i=G(x_i,y_i)$. Every answer is allowed outside the promise. In Index $I_q$, Alice holds an address in $[q]$ and Bob a $q$-bit table. Balanced Index $B_q$ requires exactly $q/2$ ones. The subscript counts addresses. All logarithms are base two. [Build instructions](#check-the-proofs)
+**Notation.** In $R\circ G^n$, the players must give a valid answer for the word $z$ with $z_i=G(x_i,y_i)$. Every answer is allowed outside the promise. In Index $I_q$, Alice holds an address in $[q]$ and Bob a $q$-bit table. Balanced Index $B_q$ requires exactly $q/2$ ones. The subscript counts addresses. Logarithms are base two unless specified otherwise. [Build instructions](#check-the-proofs)
 
 ## Lifting
 
@@ -96,6 +97,24 @@ $$
 For $0\le f\le 1$ and a [fixed positive gap](Lifting/FourBit/SoS/Statement.lean#L110) $\Delta_d(f)-\xi$, this gives $r\ge 2^{\Omega(d)}$ even for **sublinear degree**.
 
 **Balanced Index.** For positive even $q$ with $qd\ge 32n$, the [approximation theorem](Lifting/SoS/Balanced.lean#L68) gives $r(\lVert f\rVert_\infty+\xi)\ge 2^{d/2}(\Delta_d(f)-\xi)$ for the lift by $B_q$. A fixed $q$ suffices for linear $d$. The [exact theorem](Lifting/SoS/Balanced.lean#L46) uses a pseudoexpectation gap. [Proof guide](Lifting/SoS/README.md)
+
+### Analytic recovery and its applications
+
+For a finite surjective Boolean gadget $g$, average each matrix $M$ over the fibers $g^n(x,y)=z$. The [analytic recovery theorem](Recovery/Lifting/Arbitrary/Characterization.lean#L66) characterizes when ordinary, nonnegative and PSD rank control the polynomial degree, conical width and SoS root degree of the resulting function. For matrices bounded by one in absolute value, each guarantee gives cost $O_g(\log(2r/\varepsilon))$ at Fourier $\ell_1$ error $0<\varepsilon<1$, where $r\ge1$ is the corresponding rank. Each holds exactly when both color graphs are connected and biregular.
+
+**[One rectangle, three lower bounds](Recovery/Lifting/Strengthening/Rectangle.lean#L18).** If the graph criterion fails, then for all sufficiently large $n$ a single rectangle has a fiber average that requires polynomial degree $\Omega_g(\sqrt n)$ and conical width $\Omega_g(n)$ at uniform error $1/64$. At Fourier $\ell_1$ error $1/64$, the same rectangle requires ordinary polynomial degree $\Omega_g(n)$.
+
+**[Fixed-scope CSPs](Recovery/Lifting/Strengthening/FixedScope.lean#L16).** Start with one Max-$P$ instance of optimum at most $c<1$ and a degree-$2d$ pseudoexpectation of value one, where $d$ is at least the arity. Flip signs consistently by variable, keeping every scope and multiplicity fixed. Any common LP or SDP certifying the bound $c$ for all these sign choices has size $2^{\Omega(d)}$ for fixed arity and $c$. Lean proves the [rank transfer](Recovery/Lifting/Strengthening/FixedTransfer.lean#L87) and [formulation factorization](Recovery/Lifting/Strengthening/FixedFactor.lean). The [exponential bound in the number of variables](Recovery/Lifting/Strengthening/FixedScope.lean#L39) takes the [Barak–Chan–Kothari gap](Recovery/Lifting/Strengthening/FixedGap.lean#L100) as an explicit hypothesis.
+
+**[Max-Cut with additive error](Recovery/Lifting/Strengthening/CliqueSemantic.lean#L100).** Select one vertex from each of $n$ blocks of four, form a clique on the selected vertices and leave the others isolated. Let $L(n,a)$ be the minimum number of inequalities in a common LP certifying at most $\lfloor n^2/4\rfloor+a$ cut edges for every selection. Uniformly for $n\ge3$ and $a\ge0$,
+
+$$
+\log(L(n,a)+1)=\Theta\!\left(\log n+\frac{n^2}{n+a}\right).
+$$
+
+The Lean proof uses natural logarithms. [Subexponential size is possible exactly when](Recovery/Lifting/Strengthening/CliqueLimits.lean#L39) $a(n)/n\to\infty$.
+
+[Proof guide](Recovery/STRENGTHENING.md) · [Lean entry point](Recovery/Lifting/Strengthening.lean) · [Statements and axiom checks](Recovery/strengthening-audit.txt)
 
 ### Sparse SoS recovery for arbitrary gadgets
 
@@ -270,7 +289,7 @@ lake env lean CheckManuscript.lean
 
 The cache step is optional. [Check.lean](Check.lean) audits local theorems for dependencies beyond `propext`, `Classical.choice` and `Quot.sound`. External mathematical hypotheses, such as tensor prices, appear as theorem arguments. The [cycle](CheckCycle.lean), [collision](CheckCollision.lean), [PH](CheckPHCC.lean) and [manuscript](CheckManuscript.lean) checks cover their respective statements.
 
-Use [`import Lifting`](Lifting.lean) to explore the root library. For a kernel replay, run `LEAN_NUM_THREADS=1 lake env leanchecker Lifting`. The three standalone packages require separate checks. The first command below builds the recovery and quantum sampling theorems, checks their [axiom dependencies](Recovery/CheckSampling.lean) and runs [kernel replay](Recovery/Replay.lean).
+Use [`import Lifting`](Lifting.lean) to explore the root library. For a kernel replay, run `LEAN_NUM_THREADS=1 lake env leanchecker Lifting`. The three standalone packages require separate checks. The first command below builds all five [Recovery library roots](Recovery/README.md#reproduction), including analytic recovery and quantum sampling. It checks the recorded audits, scans the [new declarations](Recovery/CheckStrengthening.lean) for unexpected axioms and runs [kernel replay](Recovery/Replay.lean).
 
 ```sh
 (cd Recovery && lake exe cache get && ./verify.sh)

@@ -12,7 +12,7 @@ open Lean
 
 unsafe def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let mut todo := [`Lifting.Arbitrary, `Lifting.Balanced, `Lifting.Sparse, `Lifting.Sampling]
+  let mut todo := [`Lifting.Arbitrary, `Lifting.Balanced, `Lifting.Sparse, `Lifting.Sampling, `Lifting.Strengthening]
   let mut seen : NameSet := {}
   let mut external := #[]
   let mut constants : Std.HashMap Name ConstantInfo := {}

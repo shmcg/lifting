@@ -1,0 +1,237 @@
+Arbitrary.rectangle_obstruction {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y)
+  (hG : ¬Arbitrary.Combinatorial G) :
+  ∃ U F,
+    0 < U ∧
+      0 < F ∧
+        ∀ᶠ (n : ℕ) in Filter.atTop,
+          ∃ u v,
+            (∀ (x : Fin n → X), u x = 0 ∨ u x = 1) ∧
+              (∀ (y : Fin n → Y), v y = 0 ∨ v y = 1) ∧
+                have f := Arbitrary.profile G fun x y => u x * v y;
+                (∀ (d : ℕ) (q : Balanced.Word n → ℝ),
+                    (∀ (z : Balanced.Word n), |f z - q z| ≤ 1 / 64) →
+                      (Balanced.Swap.DegreeLT (d + 1) q → ↑n ≤ U * ↑d ^ 2) ∧
+                        (Balanced.Positive.Conical d q → ↑n ≤ U * ↑d)) ∧
+                  ∀ (d : ℕ) (q : Balanced.Word n → ℝ),
+                    Balanced.Swap.DegreeLT (d + 1) q →
+                      ∑ S, |Balanced.fourier (fun z => f z - q z) S| ≤ 1 / 64 → ↑n ≤ F * ↑d
+Arbitrary.profile_eq_fiber {X Y : Type} [Fintype X] [Fintype Y] {n : ℕ} (G : Arbitrary.Gadget X Y)
+  (M : (Fin n → X) → (Fin n → Y) → ℝ) (z : Balanced.Word n) :
+  Arbitrary.profile G M z = (Arbitrary.fiber G z).expect fun a => M a.1 a.2
+Arbitrary.Fixed.fixed_transfer (m : ℕ) :
+  ∃ C a,
+    0 < C ∧
+      0 < a ∧
+        ∀ {n k d r : ℕ} {c ε : ℝ} {I : Balanced.Word n → ℝ},
+          Arbitrary.Fixed.Instance k I →
+            (∀ (z : Balanced.Word n), I z ≤ c) →
+              c ≤ 1 →
+                k ≤ d →
+                  0 < ε →
+                    ↑k * Arbitrary.Fixed.flipMass m ≤ ε / 2 →
+                      ((¬Balanced.Positive.Conical d fun z => c + ε - I z) →
+                          Arbitrary.Fixed.NNFactor r (Arbitrary.Fixed.slack c I) →
+                            ε / (2 * C) * Real.exp (a * ↑d) < ↑r) ∧
+                        ((¬Balanced.Swap.SOS (d + 1) fun z => c + ε - I z) →
+                          Arbitrary.Fixed.PSDFactor r (Arbitrary.Fixed.slack c I) →
+                            ε / (2 * C) * Real.exp (a * ↑d) < ↑r)
+Arbitrary.Fixed.fixed_scope_instance (k : ℕ) {c : ℝ} (hc : c < 1) :
+  ∃ B a,
+    0 < B ∧
+      0 < a ∧
+        ∀ {n d r : ℕ} {P : Balanced.Word k → Bool} {D : Arbitrary.Fixed.Scopes n k},
+          k ≤ d →
+            (∀ (z : Balanced.Word n), D.value P z ≤ c) →
+              ∀ (a_3 : Arbitrary.Fixed.PseudoExpectation (D.value P) d),
+                (Arbitrary.Fixed.CommonLP r (D.table P) c → B * Real.exp (a * ↑d) < ↑r + 1) ∧
+                  (Arbitrary.Fixed.CommonSDP r (D.table P) c → B * Real.exp (a * ↑d) < ↑r + 1)
+Arbitrary.Fixed.factorization : Arbitrary.Fixed.FormulationFactorization
+Arbitrary.Fixed.Scopes.unchanged {n k : ℕ} (D : Arbitrary.Fixed.Scopes n k) (b : Balanced.Word n) :
+  (D.relabel b).scope = D.scope
+Arbitrary.Fixed.Scopes.range_relabel {n k : ℕ} (D : Arbitrary.Fixed.Scopes n k) (P : Balanced.Word k → Bool)
+  (b : Balanced.Word n) : Set.range ((D.relabel b).value P) = Set.range (D.value P)
+Arbitrary.Fixed.fixed_scope_lower_bounds (gap : Arbitrary.Fixed.BCK) {k : ℕ} {P : Balanced.Word k → Bool}
+  (hP : Arbitrary.Fixed.SupportsPairwiseUniform P) {s c : ℝ} (hs : Arbitrary.Fixed.density P < s) (hsc : s < c)
+  (hc : c < 1) :
+  ∃ β,
+    0 < β ∧
+      ∃ N,
+        ∀ n ≥ N,
+          ∃ D,
+            (∀ (z : Balanced.Word n), D.value P z ≤ s) ∧
+              ∀ (r : ℕ),
+                Arbitrary.Fixed.CommonLP r (D.table P) c ∨ Arbitrary.Fixed.CommonSDP r (D.table P) c →
+                  Real.exp (β * ↑n) < ↑r
+Arbitrary.Fixed.all_instances_lower_bounds (gap : Arbitrary.Fixed.BCK) {k : ℕ} {P : Balanced.Word k → Bool}
+  (hP : Arbitrary.Fixed.SupportsPairwiseUniform P) {s c : ℝ} (hs : Arbitrary.Fixed.density P < s) (hsc : s < c)
+  (hc : c < 1) :
+  ∃ β,
+    0 < β ∧
+      ∃ N,
+        ∀ n ≥ N,
+          ∀ (r : ℕ),
+            (Arbitrary.Fixed.Relaxation n P c s (Fin r → ℝ) fun v => ∀ (i : Fin r), 0 ≤ v i) ∨
+                Arbitrary.Fixed.Relaxation n P c s (Balanced.Swap.Mat (Fin r)) Matrix.PosSemidef →
+              Real.exp (β * ↑n) < ↑r
+Arbitrary.Fixed.fixed_scope_factor (gap : Arbitrary.Fixed.BCK) {k : ℕ} {P : Balanced.Word k → Bool}
+  (hP : Arbitrary.Fixed.SupportsPairwiseUniform P) {α : ℝ} (ha : 1 ≤ α) (hρ : α * Arbitrary.Fixed.density P < 1) :
+  Arbitrary.Fixed.FactorLower P α
+Arbitrary.Fixed.xor3_lower (gap : Arbitrary.Fixed.BCK) {α : ℝ} (ha : 1 ≤ α) (ha' : α < 2) :
+  Arbitrary.Fixed.FactorLower Arbitrary.Fixed.xor3 α
+Arbitrary.Fixed.sat3_lower (gap : Arbitrary.Fixed.BCK) {α : ℝ} (ha : 1 ≤ α) (ha' : α < 8 / 7) :
+  Arbitrary.Fixed.FactorLower Arbitrary.Fixed.sat3 α
+CliqueLP.integral_optimum {n : ℕ} (x : CliqueLP.Choice n) :
+  IsGreatest (Set.range fun y => ↑(CliqueLP.crossing x y).card) ↑(n ^ 2 / 4)
+CliqueLP.commonLP_tradeoff :
+  ∃ b B,
+    0 < b ∧
+      0 < B ∧
+        ∀ (n : ℕ) (a : ℝ),
+          3 ≤ n →
+            0 ≤ a →
+              IsLeast {m | CliqueLP.CommonLP n a m} (CliqueLP.L n a) ∧
+                b * (Real.log ↑n + ↑n ^ 2 / (↑n + a)) ≤ Real.log (↑(CliqueLP.L n a) + 1) ∧
+                  Real.log (↑(CliqueLP.L n a) + 1) ≤ B * (Real.log ↑n + ↑n ^ 2 / (↑n + a))
+CliqueLP.linear_error {K : ℝ} (hK : 0 ≤ K) :
+  ∃ c,
+    0 < c ∧ ∀ (n : ℕ) (a : ℝ) (m : ℕ), 3 ≤ n → 0 ≤ a → a ≤ K * ↑n → CliqueLP.CommonLP n a m → Real.exp (c * ↑n) ≤ ↑m + 1
+CliqueLP.subexponential_iff (a : ℕ → ℝ) (ha : ∀ (n : ℕ), 0 ≤ a n) :
+  Filter.Tendsto (fun n => Real.log (↑(CliqueLP.L n (a n)) + 1) / ↑n) Filter.atTop (nhds 0) ↔
+    Filter.Tendsto (fun n => a n / ↑n) Filter.atTop Filter.atTop
+def Arbitrary.Combinatorial : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] G => ∀ (b : Bool), Arbitrary.Biregular G b ∧ Arbitrary.FiberConnected G b
+inductive Balanced.Swap.DegreeLT.{u_1, u_2} : {i : Type u_1} → {α : Type u_2} → ℕ → ((i → α) → ℝ) → Prop
+number of parameters: 3
+constructors:
+Balanced.Swap.DegreeLT.zero : ∀ {i : Type u_1} {α : Type u_2} {d : ℕ}, Balanced.Swap.DegreeLT d fun x => 0
+Balanced.Swap.DegreeLT.depends : ∀ {i : Type u_1} {α : Type u_2} {d : ℕ} (s : Finset i),
+  s.card < d → ∀ (f : (i → α) → ℝ), (∀ (x y : i → α), (∀ j ∈ s, x j = y j) → f x = f y) → Balanced.Swap.DegreeLT d f
+Balanced.Swap.DegreeLT.add : ∀ {i : Type u_1} {α : Type u_2} {d : ℕ} {f g : (i → α) → ℝ},
+  Balanced.Swap.DegreeLT d f → Balanced.Swap.DegreeLT d g → Balanced.Swap.DegreeLT d fun x => f x + g x
+Balanced.Swap.DegreeLT.smul : ∀ {i : Type u_1} {α : Type u_2} {d : ℕ} (a : ℝ) {f : (i → α) → ℝ},
+  Balanced.Swap.DegreeLT d f → Balanced.Swap.DegreeLT d fun x => a * f x
+inductive Balanced.Positive.Conical : {n : ℕ} → ℕ → (Balanced.Word n → ℝ) → Prop
+number of parameters: 2
+constructors:
+Balanced.Positive.Conical.localTerm : ∀ {n d : ℕ} (s : Balanced.Positive.Mask n),
+  Finset.card s ≤ d →
+    ∀ (f : Balanced.Word n → ℝ),
+      (∀ (x : Balanced.Word n), 0 ≤ f x) →
+        (∀ (x y : Balanced.Word n), (∀ i ∈ s, x i = y i) → f x = f y) → Balanced.Positive.Conical d f
+Balanced.Positive.Conical.add : ∀ {n d : ℕ} {f g : Balanced.Word n → ℝ},
+  Balanced.Positive.Conical d f → Balanced.Positive.Conical d g → Balanced.Positive.Conical d fun x => f x + g x
+def Arbitrary.Fixed.Formulates : {n : ℕ} →
+  (E : Type) →
+    [inst : AddCommGroup E] → [Module ℝ E] → (E → Prop) → (Balanced.Word n → Balanced.Word n → ℝ) → ℝ → Prop :=
+fun {n} E [AddCommGroup E] [Module ℝ E] K F c =>
+  ∃ p e A eqn pt L,
+    (∀ (x : Balanced.Word n), eqn (pt x) = 0 ∧ K (A (pt x))) ∧
+      (∀ (x b : Balanced.Word n), (L b) (pt x) = F x b) ∧
+        ∀ (y : Fin p → ℝ), eqn y = 0 → K (A y) → ∀ (b : Balanced.Word n), (L b) y ≤ c
+def Arbitrary.Fixed.CommonLP : {n : ℕ} → ℕ → (Balanced.Word n → Balanced.Word n → ℝ) → ℝ → Prop :=
+fun {n} r F c => Arbitrary.Fixed.Formulates (Fin r → ℝ) (fun v => ∀ (i : Fin r), 0 ≤ v i) F c
+def Arbitrary.Fixed.CommonSDP : {n : ℕ} → ℕ → (Balanced.Word n → Balanced.Word n → ℝ) → ℝ → Prop :=
+fun {n} r F c => Arbitrary.Fixed.Formulates (Balanced.Swap.Mat (Fin r)) Matrix.PosSemidef F c
+def Arbitrary.Fixed.FormulationFactorization : Prop :=
+∀ {n r : ℕ} {F : Balanced.Word n → Balanced.Word n → ℝ} {c : ℝ},
+  (Arbitrary.Fixed.CommonLP r F c → Arbitrary.Fixed.LPCert r fun x b => c - F x b) ∧
+    (Arbitrary.Fixed.CommonSDP r F c → Arbitrary.Fixed.SDPCert r fun x b => c - F x b)
+def Arbitrary.Fixed.BCK : Prop :=
+∀ {k : ℕ} (P : Balanced.Word k → Bool),
+  Arbitrary.Fixed.SupportsPairwiseUniform P →
+    ∀ {s : ℝ},
+      Arbitrary.Fixed.density P < s →
+        s < 1 →
+          ∃ γ,
+            0 < γ ∧
+              ∃ N,
+                ∀ n ≥ N,
+                  ∃ D d,
+                    (∀ (z : Balanced.Word n), D.value P z ≤ s) ∧
+                      γ * ↑n ≤ ↑d ∧ Nonempty (Arbitrary.Fixed.PseudoExpectation (D.value P) d)
+def Arbitrary.Fixed.SupportsPairwiseUniform : {k : ℕ} → (Balanced.Word k → Bool) → Prop :=
+fun {k} P =>
+  ∃ μ,
+    (∀ (z : Balanced.Word k), 0 ≤ μ z) ∧
+      ∑ z, μ z = 1 ∧
+        (∀ (z : Balanced.Word k), P z = false → μ z = 0) ∧
+          (∀ (i : Fin k) (a : Bool), (∑ z, if z i = a then μ z else 0) = 1 / 2) ∧
+            ∀ (i j : Fin k), i ≠ j → ∀ (a b : Bool), (∑ z, if z i = a ∧ z j = b then μ z else 0) = 1 / 4
+structure Arbitrary.Fixed.PseudoExpectation {n : ℕ} (I : Balanced.Word n → ℝ) (d : ℕ) : Type
+number of parameters: 3
+fields:
+  Arbitrary.Fixed.PseudoExpectation.eval : (Balanced.Word n → ℝ) → ℝ
+  Arbitrary.Fixed.PseudoExpectation.add : ∀ {f g : Balanced.Word n → ℝ},
+      Balanced.Swap.DegreeLT (2 * d + 1) f →
+        Balanced.Swap.DegreeLT (2 * d + 1) g → (self.eval fun z => f z + g z) = self.eval f + self.eval g
+  Arbitrary.Fixed.PseudoExpectation.smul : ∀ (a : ℝ) {f : Balanced.Word n → ℝ},
+      Balanced.Swap.DegreeLT (2 * d + 1) f → (self.eval fun z => a * f z) = a * self.eval f
+  Arbitrary.Fixed.PseudoExpectation.one : (self.eval fun x => 1) = 1
+  Arbitrary.Fixed.PseudoExpectation.perfect : self.eval I = 1
+  Arbitrary.Fixed.PseudoExpectation.square : ∀ {f : Balanced.Word n → ℝ},
+      Balanced.Swap.DegreeLT (d + 1) f → 0 ≤ self.eval fun z => f z ^ 2
+constructor:
+  Arbitrary.Fixed.PseudoExpectation.mk {n : ℕ} {I : Balanced.Word n → ℝ} {d : ℕ} (eval : (Balanced.Word n → ℝ) → ℝ)
+    (add :
+      ∀ {f g : Balanced.Word n → ℝ},
+        Balanced.Swap.DegreeLT (2 * d + 1) f →
+          Balanced.Swap.DegreeLT (2 * d + 1) g → (eval fun z => f z + g z) = eval f + eval g)
+    (smul :
+      ∀ (a : ℝ) {f : Balanced.Word n → ℝ}, Balanced.Swap.DegreeLT (2 * d + 1) f → (eval fun z => a * f z) = a * eval f)
+    (one : (eval fun x => 1) = 1) (perfect : eval I = 1)
+    (square : ∀ {f : Balanced.Word n → ℝ}, Balanced.Swap.DegreeLT (d + 1) f → 0 ≤ eval fun z => f z ^ 2) :
+    Arbitrary.Fixed.PseudoExpectation I d
+structure Arbitrary.Fixed.Scopes (n k : ℕ) : Type
+number of parameters: 2
+fields:
+  Arbitrary.Fixed.Scopes.l : ℕ
+  Arbitrary.Fixed.Scopes.scope : Fin (self.l + 1) → Fin k → Fin n
+  Arbitrary.Fixed.Scopes.sign : Fin (self.l + 1) → Balanced.Word k
+constructor:
+  Arbitrary.Fixed.Scopes.mk {n k : ℕ} (l : ℕ) (scope : Fin (l + 1) → Fin k → Fin n)
+    (sign : Fin (l + 1) → Balanced.Word k) : Arbitrary.Fixed.Scopes n k
+def Arbitrary.Fixed.Scopes.relabel : {n k : ℕ} →
+  Arbitrary.Fixed.Scopes n k → Balanced.Word n → Arbitrary.Fixed.Scopes n k :=
+fun {n k} D b => { l := D.l, scope := D.scope, sign := fun t i => b (D.scope t i) ^^ D.sign t i }
+def Arbitrary.Fixed.Scopes.table : {n k : ℕ} →
+  Arbitrary.Fixed.Scopes n k → (Balanced.Word k → Bool) → Balanced.Word n → Balanced.Word n → ℝ :=
+fun {n k} D P x b => (D.relabel b).value P x
+def Arbitrary.Fixed.FactorLower : {k : ℕ} → (Balanced.Word k → Bool) → ℝ → Prop :=
+fun {k} P α =>
+  ∃ β,
+    0 < β ∧
+      ∃ N,
+        ∀ n ≥ N,
+          ∃ D t,
+            (∀ (b : Balanced.Word n), IsGreatest (Set.range ((D.relabel b).value P)) t) ∧
+              ∀ (r : ℕ),
+                Arbitrary.Fixed.CommonLP r (D.table P) (α * t) ∨ Arbitrary.Fixed.CommonSDP r (D.table P) (α * t) →
+                  Real.exp (β * ↑n) < ↑r
+def CliqueLP.crossing : {n : ℕ} → CliqueLP.Choice n → CliqueLP.Cut n → Finset (CliqueLP.Vertex n × CliqueLP.Vertex n) :=
+fun {n} x y => {e | CliqueLP.Adj x e.1 e.2 ∧ y e.1.1 e.1.2 = true ∧ y e.2.1 e.2.2 = false}
+def CliqueLP.CommonLP : ℕ → ℝ → ℕ → Prop :=
+fun n a m =>
+  ∃ p e A eqn obj pt,
+    (∀ (y : CliqueLP.Cut n), eqn (pt y) = 0 ∧ ∀ (i : Fin m), 0 ≤ A (pt y) i) ∧
+      (∀ (x : CliqueLP.Choice n) (y : CliqueLP.Cut n), (obj x) (pt y) = ↑(CliqueLP.crossing x y).card) ∧
+        ∀ (t : Fin p → ℝ),
+          eqn t = 0 → (∀ (i : Fin m), 0 ≤ A t i) → ∀ (x : CliqueLP.Choice n), (obj x) t ≤ ↑(n ^ 2 / 4) + a
+def CliqueLP.L : ℕ → ℝ → ℕ :=
+fun n a => if h : 0 ≤ a then Nat.find ⋯ else 0
+'Arbitrary.rectangle_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.profile_eq_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.fixed_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.fixed_scope_instance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.Scopes.unchanged' does not depend on any axioms
+'Arbitrary.Fixed.Scopes.range_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.fixed_scope_lower_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.all_instances_lower_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.fixed_scope_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.xor3_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Fixed.sat3_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliqueLP.integral_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliqueLP.commonLP_tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliqueLP.linear_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliqueLP.subexponential_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom check passed for 533 declarations across 36 modules.
