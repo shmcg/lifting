@@ -29,7 +29,7 @@ namespace Nodes
 
 def w (n i : ℕ) : ℝ := (-1)^i * (n.choose i : ℝ)
 
-private theorem finite_diff {n k : ℕ} (hk : k < n) (z : ℝ) :
+theorem finite_diff {n k : ℕ} (hk : k < n) (z : ℝ) :
     ∑ i ∈ range (n+1), w n i * ((i:ℝ) + z)^k = 0 := by
   induction k generalizing n z with
   | zero =>
