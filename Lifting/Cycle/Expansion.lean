@@ -1,6 +1,6 @@
 module
 public import Lifting.Cycle.Projection
-public import Lifting.FourBit.Algebra.AlgebraRank
+public import Lifting.Cycle.Degree
 
 /-!
 # From a selected projection to rank-one weights
@@ -67,16 +67,17 @@ theorem entry_sum (L : (U → K) →ₗ[K] K) (u : U → K) :
 end Push
 
 namespace Scheme
-variable {S A B T J : Type*} {g : X → Y → Bool} {l : ℝ}
+variable {S A B T J : Type*} {U V I H : Type} {g : X → Y → Bool} {l : ℝ}
   [Fintype S] [Fintype T] [Zero T] [DecidableEq T] [DecidableEq A] [DecidableEq B]
   [Fintype N] [DecidableEq N] [Fintype J]
-variable (D : Scheme g K l S A B T)
+  [Fintype U] [Fintype V] [DecidableEq I] [DecidableEq H]
+variable (D : Scheme g K l S A B T U V I H)
 
-def rowMask (s : N → S) (x : N → Fin 3) := ∏ n, D.lm (s n) (x n)
-def colMask (s : N → S) (y : N → Bool) := ∏ n, D.rm (s n) (y n)
+def rowMask (s : N → S) (x : N → U) := ∏ n, D.lm (s n) (x n)
+def colMask (s : N → S) (y : N → V) := ∏ n, D.rm (s n) (y n)
 def poly (s : N → S) (k : N → T) (z : Cube N) := ∏ n, D.coef (s n) (k n) (z n)
 
-theorem mask (s : N → S) (x : N → Fin 3) (y : N → Bool) (z : Cube N) :
+theorem mask (s : N → S) (x : N → U) (y : N → V) (z : Cube N) :
     (if word g (D.rMap (D.left ∘ s) x) (D.cMap (D.right ∘ s) y) = z
       then D.rowMask s x * D.colMask s y else 0) =
     ∑ k : N → T, D.poly s k z * (D.rows s k x * D.cols s k y) := by
@@ -88,19 +89,19 @@ theorem mask (s : N → S) (x : N → Fin 3) (y : N → Bool) (z : Cube N) :
   simpa only [prod_mul_distrib, word, rMap, cMap, Function.comp_apply, funext_iff,
     rowMask, colMask, poly, rows, cols, tensor, rIx, cIx] using p
 
-variable [Fintype X] [Fintype Y]
-def leftWeight (s : N → S) (L : ((N → Fin 3) → K) →ₗ[K] K) :=
+variable [Fintype X] [Fintype Y] [DecidableEq U] [DecidableEq V]
+def leftWeight (s : N → S) (L : ((N → U) → K) →ₗ[K] K) :=
   push (D.rMap (D.left ∘ s)) (entry L * D.rowMask s)
-def rightWeight (s : N → S) (P : ((N → Bool) → K) →ₗ[K] K) :=
+def rightWeight (s : N → S) (P : ((N → V) → K) →ₗ[K] K) :=
   push (D.cMap (D.right ∘ s)) (entry P * D.colMask s)
 
-def pairing (s : N → S) (L : ((N → Fin 3) → K) →ₗ[K] K)
-    (P : ((N → Bool) → K) →ₗ[K] K)
+def pairing (s : N → S) (L : ((N → U) → K) →ₗ[K] K)
+    (P : ((N → V) → K) →ₗ[K] K)
     (u : (N → X) → K) (v : (N → Y) → K) (k : N → T) :=
   L (D.rows s k * (u ∘ D.rMap (D.left ∘ s))) * P (D.cols s k * (v ∘ D.cMap (D.right ∘ s)))
 
-theorem expand (s : N → S) (L : ((N → Fin 3) → K) →ₗ[K] K)
-    (P : ((N → Bool) → K) →ₗ[K] K)
+theorem expand (s : N → S) (L : ((N → U) → K) →ₗ[K] K)
+    (P : ((N → V) → K) →ₗ[K] K)
     (u : (N → X) → K) (v : (N → Y) → K) (z : Cube N) :
     profile g (D.leftWeight s L) (D.rightWeight s P) (fun x y => u x * v y) z =
       ∑ k, D.pairing s L P u v k * D.poly s k z := by
@@ -140,3 +141,31 @@ theorem expand (s : N → S) (L : ((N → Fin 3) → K) →ₗ[K] K)
     apply sum_congr rfl
     intro y _
     ring
+
+variable [Nonempty S] [Fintype A] [Fintype B] [Fintype I] [Fintype H]
+
+/-- One choice of sample and normalized product weights expands the whole list.
+Keeping the coefficients lets the selector count only output-dependent terms. -/
+theorem expand_products (hl : 1 < l) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j)
+    (u : J → (N → X) → K) (v : J → (N → Y) → K) :
+    ∃ (s : N → S) (a : (N → X) → K) (b : (N → Y) → K) (c : J → (N → T) → K),
+      (∀ z, profile g a b (fun _ _ => 1) z = 1) ∧
+      (∀ j z, profile g a b (fun x y => u j x * v j y) z = ∑ k, c j k * D.poly s k z) ∧
+      ∀ j k, c j k ≠ 0 → (w j)^2 * l ^ (support k).card ≤ (∑ j, w j)^2 := by
+  obtain ⟨s,L,P,diag,off,bound⟩ := D.project hl w hw u v
+  refine ⟨s,D.leftWeight s L,D.rightWeight s P,fun j => D.pairing s L P (u j) (v j),
+    ?_,fun j => D.expand s L P (u j) (v j),bound⟩
+  intro z
+  have h := D.expand s L P (fun _ => 1) (fun _ => 1) z
+  have hp (k : N → T) : D.pairing s L P (fun _ => 1) (fun _ => 1) k =
+      L (D.rows s k) * P (D.cols s k) := by
+    change L (D.rows s k * 1) * P (D.cols s k * 1) = _
+    rw [mul_one, mul_one]
+  rw [sum_eq_single (0 : N → T)] at h
+  · simpa [hp, diag, poly, D.target] using h
+  · intro k _ hk
+    rw [hp, off k hk, zero_mul]
+  · simp
+
+end Scheme
+end AlgebraicCycle

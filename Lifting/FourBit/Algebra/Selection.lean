@@ -5,6 +5,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Linarith
 public import Lifting.FourBit.Algebra.Elimination
 
 @[expose] public section
@@ -64,21 +65,21 @@ theorem law_tensor (p : A → I → ℝ) (q : S → ℝ) (a : S → A) (i : S �
   rw [all_or_zero (fun n => (a (s n),i (s n)) = (b n,j n)) (fun n => q (s n))]
   simp [funext_iff, forall_and]
 
-/-- Fix the label first. All offers on this side share the same eliminating
-functionals, even if the other side's label has an arbitrary conditional law. -/
+/-- Fix the label before forming the offers, so each factor may depend on
+its own label. The other side's label can have any conditional law. -/
 theorem one_side (p : A → I → ℝ) (q : S → ℝ) (a : S → A) (i : S → I)
     (law : ∀ b j, (∑ s, if (a s,i s) = (b,j) then q s else 0) = p b j)
     (hq : ∀ s, 0 < q s)
     (f d : A → I → X → K)
     (dual : ∀ b j k, (∑ x, d b j x * f b k x) = if j = k then 1 else 0)
-    (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (u : J → X → K) :
+    (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (u : A → J → X → K) :
     ∃ (c : S → ℝ) (L : S → (X → K) →ₗ[K] K),
       (∀ s, 0 ≤ c s) ∧
       (∑ s, q s * c s) ≤ (∑ s, q s) * (∑ j, w j) ∧
       (∀ s, 0 < p (a s) (i s)) ∧
       (∀ s, L s (f (a s) (i s)) = 1) ∧
       (∀ s k, L s (f (a s) k) ≠ 0 → p (a s) k ≤ p (a s) (i s)) ∧
-      (∀ s k j, L s (f (a s) k * u j) ≠ 0 →
+      (∀ s k j, L s (f (a s) k * u (a s) j) ≠ 0 →
         w j * p (a s) k ≤ p (a s) (i s) * c s) := by
   classical
   have hp (b j) : 0 ≤ p b j := by
@@ -99,7 +100,7 @@ theorem one_side (p : A → I → ℝ) (q : S → ℝ) (a : S → A) (i : S → 
     (fun j => (dual b j j).trans (ite_eq_left rfl))
     (fun j k ne => (dual b j k).trans (ite_eq_right ne))
     (fun r : I × J => w r.2 * p b r.1) (fun r => mul_nonneg (hw _) (hp _ _))
-    univ (fun r : I × J => f b r.1 * u r.2)
+    univ (fun r : I × J => f b r.1 * u b r.2)
   choose C L non cost diag tri kill using offers
   let t : A → I → ℝ := fun b j => C b j / p b j
   have ht (s) : p (a s) (i s) * t (a s) (i s) = C (a s) (i s) :=
@@ -124,5 +125,21 @@ theorem one_side (p : A → I → ℝ) (q : S → ℝ) (a : S → A) (i : S → 
   · intro s k j h
     rw [ht]
     exact kill _ _ (k,j) (mem_univ _) h
+
+theorem pick [Nonempty S] (q a b : S → ℝ) (C : ℝ)
+    (hq : ∀ s, 0 < q s) (ha : ∀ s, 0 ≤ a s) (hb : ∀ s, 0 ≤ b s)
+    (ca : (∑ s, q s * a s) ≤ (∑ s, q s) * C)
+    (cb : (∑ s, q s * b s) ≤ (∑ s, q s) * C) :
+    ∃ s, a s * b s ≤ C ^ 2 := by
+  have hh : ∃ s, a s + b s ≤ C + C := by
+    by_contra! h
+    have hlt := sum_lt_sum_of_nonempty univ_nonempty
+      (fun s _ => mul_lt_mul_of_pos_left (h s) (hq s))
+    simp only [mul_add, sum_add_distrib, ← sum_mul] at hlt
+    linarith
+  obtain ⟨s, hs⟩ := hh
+  refine ⟨s, ?_⟩
+  nlinarith [sq_nonneg (a s - b s), mul_nonneg (sub_nonneg.mpr hs)
+    (show 0 ≤ C+C+(a s+b s) by linarith [ha s,hb s])]
 
 end FourBit.Algebra

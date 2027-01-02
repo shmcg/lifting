@@ -1,4 +1,4 @@
-import Lifting
+import Lifting.All
 import Lean.Util.CollectAxioms
 
 /-!
@@ -64,10 +64,13 @@ end
 
 -- Lift Nullstellensatz degree to algebraic tiling rank on four bits
 #print axioms FourBit.Algebra.root
+#print axioms FourBit.Algebra.algebraicRecovery
 #print axioms FourBit.Algebra.weightedRank
 #print axioms FourBit.Algebra.tilingLift
 #print axioms FourBit.Algebra.gadgetAgreement
 #print axioms FourBit.Algebra.rank_sum_ge_of_no_partition
+#print axioms FourBit.Algebra.four_bit_communication
+#print axioms AlgebraicCycle.gamma_lt_selector_base
 
 -- Cycles of column pairs and the characterization of balanced gadgets
 #print axioms AlgebraicCycle.cycle_recovery
@@ -113,9 +116,15 @@ end
 -- Four-bit positive recovery and its pointwise rank transfer
 #print axioms FourBit.Positive.prof_eq_fiber
 #print axioms FourBit.Positive.paper_gain_le
-#print axioms FourBit.Positive.floor_bound
+#print axioms FourBit.Positive.selectorGain_eq
+#print axioms FourBit.Positive.gain_lt_selectorGain
+#print axioms Balanced.Positive.floor_bound
+#print axioms FourBit.Positive.balanced_step
 #print axioms FourBit.Positive.step
+#print axioms FourBit.Positive.positiveRecovery_strong
 #print axioms FourBit.Positive.positiveRecovery
+#print axioms FourBit.Positive.matrix_recovery_strong
+#print axioms FourBit.Positive.conical_lifting_strong
 #print axioms FourBit.Positive.conical_lifting
 
 -- Conical lifting and its consequences
@@ -220,6 +229,11 @@ end
 
 -- Lift sum-of-squares degree to approximate PSD rank on four bits
 #print axioms SOSLift.Walsh.sos_iff
+#print axioms SOSLift.smoothing_G4
+#print axioms SOSLift.selector_recovery
+#print axioms SOSLift.fiber_fourier
+#print axioms SOSLift.recovery_G4_fourier
+#print axioms SOSLift.recovery_and_lifting_G4_linear
 #print axioms SOSLift.recovery_and_lifting_G4
 #print axioms SOSLift.fixed_gap_G4
 

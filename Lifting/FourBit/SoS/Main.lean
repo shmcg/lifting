@@ -1,79 +1,80 @@
 module
 
 public import Lifting.FourBit.SoS.Fiber
-public import Lifting.FourBit.SoS.End
-public import Lifting.FourBit.SoS.CorrectedBase
-public import Lifting.FourBit.SoS.Corrected
-public import Lifting.FourBit.SoS.Start
+public import Lifting.FourBit.SoS.Smoothing
 
-/-! # Approximate sum-of-squares degree lifts to real PSD rank through G₄ -/
+/-! # Four-bit PSD lifting from balanced recovery
+
+Fourier inversion converts the residual bound to uniform error without any
+loss in dimension or rank.
+-/
 
 @[expose] public section
 
 noncomputable section
 namespace SOSLift
-open Matrix Switch Corrected
-open scoped MatrixOrder Matrix.Norms.L2Operator
+open Matrix Finset Gadget
 
-def budget : ℝ := 20 * 2048 * Real.exp 10
-lemma budget_lb : 2048 ≤ budget := by
-  unfold budget
-  linarith [Real.add_one_le_exp 10]
+variable {n r d : ℕ} {C c : ℝ}
 
-set_option maxHeartbeats 800000 in
-theorem last_cut (m n : ℕ) (r : Type) [Fintype r] [DecidableEq r] :
-    End.LastCut n r (time m m) (time m (m+1)) (Scales.P m budget (m+1))
-      (floorError m) (Scales.δ (m+1)) := by
-  intro A hA ha
-  let P := Kmat 0 (1/4) (input A)
-  have hp : 0 ≤ input A := fun x => (hA _).nonneg
-  have hp' : 0 ≤ P := by
-    have h := Kmat_mono (le_refl (0:ℝ)) (by norm_num : (0:ℝ) ≤ 1/4) (by norm_num) hp
-    rw [show Kmat 0 (1/4) (0 : W n → Mat r) = 0 from Kmat_constant _ _ _] at h
-    exact h
-  have hu : P ≤ 1 := End.target_bound _ (by norm_num) A ha
-  obtain ⟨J,j,F,hF,hrel,hfirst⟩ := Branch.start m budget le_rfl P hp' hu
+theorem of_balanced_sos {f : Word (Fin n) → ℝ} (h : Balanced.Swap.SOS d f) : SOS d f := by
+  induction h with
+  | zero => exact .zero
+  | square hf => exact .square hf
+  | add _ _ ha hb => exact .add ha hb
+  | scale ha _ ih => exact .scale ha ih
 
-  let S := Kmat (1/4) (1/2) P
-  have hS : 0 ≤ S := by
-    have h := Kmat_mono (by norm_num : (0:ℝ) ≤ 1/4)
-      (by norm_num : (1:ℝ)/4 ≤ 1/2) (by norm_num) hp'
-    rw [show Kmat (1/4) (1/2) (0 : W n → Mat r) = 0 from Kmat_constant _ _ _] at h
-    exact h
-  obtain ⟨L,l,V,hV,hhi,hlo⟩ := Corrected.finish m budget_lb S hS F hF hrel hfirst
-  have ht (i : ℕ) : U S m i =
-      Kmat 0 (time m i) (input A) + floorError m • (1 : W n → Mat r) := by
-    unfold U S P
-    rw [tower_Kmat _ _ _ (by norm_num), tower_Kmat _ _ _ (by norm_num)]
-    rfl
-  rw [ht] at hV hhi hlo
-  exact ⟨L,l,V,hV,hhi,hlo⟩
+theorem selector_recovery : ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ Balanced.SOSRecovery selector C c :=
+  (Balanced.exists_sos_iff_rank selector).mpr selector_rank
 
-theorem dyadic_smooth (m n d r : ℕ) : Smooth (Fin n) (Fin r) d (err m d budget r) := by
-  have t := End.cut_smooth (d:=d) (time_pos m m) (time_strict m m)
-    (show time m (m+1) ≤ 1 by linarith [time_hi m])
-    (η_pos m).le (Scales.delta_bounds (m+1)).1.le (last_cut m n (Fin r))
-  rw [tiltRate_eq (last_length m), Fintype.card_fin] at t
-  exact t
+/-- Fourier ℓ₁ recovery with linear rank dependence, including rank zero. -/
+theorem fiber_fourier (recov : Balanced.SOSRecovery selector C c)
+    (A : Addr (Fin n) → Mat (Fin r)) (B : Col (Fin n) → Mat (Fin r)) {M : ℝ}
+    (hM : 0 ≤ M) (hA : ∀ x, (A x).PosSemidef) (hB : ∀ b, (B b).PosSemidef)
+    (hm : ∀ x b, (A x * B b).trace ≤ M) :
+    ∃ q, SOS d q ∧
+      (∑ s, |Balanced.fourier (fun z => fiber (fun x b => (A x * B b).trace) z - q z) s|)
+        ≤ C * r * Real.exp (-c*d) * M := by
+  obtain ⟨q,hq,he⟩ := recov (d := d) A B hA hB hm hM
+  rw [profile_eq_fiber] at he
+  exact ⟨q, of_balanced_sos hq, he.trans_eq (by ring)⟩
 
-/-- Averaged matrix recovery estimate. All dimensions share the same constants. -/
-theorem smoothing_G4 :
-    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n r d : ℕ,
-      Smooth (Fin n) (Fin r) d (C*r*Real.exp (-c*d)) := by
-  obtain ⟨c,C,hc,hC,h⟩ := choose_scale (B:=budget) (by linarith [budget_lb])
-  refine ⟨c,C,hc,hC,?_⟩
-  intro n r d
-  cases r with
-  | zero =>
-    intro A hA ha
-    refine ⟨0, fun _ _ => 0, fun _ j => Fin.elim0 j, ?_⟩
-    have hz (X : Mat (Fin 0)) : ‖X‖ = 0 := by rw [Subsingleton.elim X 0, norm_zero]
-    simp [hz]
-  | succ r =>
-    obtain ⟨m,hm⟩ := h d
-    exact smooth_mono (dyadic_smooth m n d (r+1)) (hm _ (by simp))
+theorem uniform_of_fourier (F : Word (Fin n) → ℝ) (z : Word (Fin n)) :
+    |F z| ≤ ∑ s, |Balanced.fourier F s| := by
+  rw [← Balanced.Swap.inversion F z]
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun s _ => ?_)
+  have hsign (b : Bool) : |Balanced.sgn b| = 1 := by cases b <;> simp [Balanced.sgn]
+  simp only [abs_mul, Balanced.chi, abs_prod, hsign, prod_const_one, mul_one, le_refl]
 
-/-- Uniform SOS approximation of the fiber average of an arbitrary matrix given by PSD factors. -/
+theorem fiber_uniform (recov : Balanced.SOSRecovery selector C c)
+    (A : Addr (Fin n) → Mat (Fin r)) (B : Col (Fin n) → Mat (Fin r)) {M : ℝ}
+    (hM : 0 ≤ M) (hA : ∀ x, (A x).PosSemidef) (hB : ∀ b, (B b).PosSemidef)
+    (hm : ∀ x b, (A x * B b).trace ≤ M) :
+    ∃ q, SOS d q ∧ ∀ z, |q z - fiber (fun x b => (A x * B b).trace) z| ≤
+      C * r * Real.exp (-c*d) * M := by
+  obtain ⟨q,hq,he⟩ := fiber_fourier (d := d) recov A B hM hA hB hm
+  refine ⟨q,hq,fun z => ?_⟩
+  rw [abs_sub_comm]
+  exact (uniform_of_fourier _ z).trans he
+
+theorem rank_from_recovery (recov : Balanced.SOSRecovery selector C c)
+    {ξ δ M : ℝ} {f : Word (Fin n) → ℝ}
+    (hξ : 0 ≤ ξ) (hM : 0 ≤ M) (hf : ∀ z, f z ≤ M)
+    (hs : Separated d f δ) (hfac : ApproxPSD r f ξ) :
+    (δ - ξ) * Real.exp (c*d) ≤ C * r * (M + ξ) := by
+  obtain ⟨A,B,hA,hB,ha⟩ := hfac
+  have hb (x b) : (A x * B b).trace ≤ M + ξ := by
+    linarith [(abs_le.mp (ha x b)).2, hf (word x b)]
+  obtain ⟨q,hq,he⟩ := fiber_uniform (d := d) recov A B (add_nonneg hM hξ) hA hB hb
+  have gap := hs q hq _ fun z =>
+    (abs_sub_le _ _ _).trans (add_le_add (he z) (fiber_close ha z))
+  rw [neg_mul, Real.exp_neg, mul_right_comm _ _ (M + ξ), ← div_eq_mul_inv] at gap
+  exact (le_div_iff₀ (Real.exp_pos _)).mp (sub_le_iff_le_add.mpr gap)
+
+lemma rank_le_sq (r : ℕ) : (r : ℝ) ≤ (r : ℝ)^2 := by
+  exact_mod_cast Nat.le_self_pow (by decide : 2 ≠ 0) r
+
+/-- Original quadratic bound, retained for compatibility. -/
 theorem fiber_G4 :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ (n r d : ℕ)
       (A : Addr (Fin n) → Mat (Fin r)) (B : Col (Fin n) → Mat (Fin r)) (M : ℝ),
@@ -81,17 +82,25 @@ theorem fiber_G4 :
       (∀ x b, (A x * B b).trace ≤ M) →
       ∃ h, SOS d h ∧ ∀ z, |h z - fiber (fun x b => (A x * B b).trace) z| ≤
         C * (r:ℝ)^2 * Real.exp (-c*d) * M := by
-  obtain ⟨c,C,hc,hC,h⟩ := smoothing_G4
-  exact ⟨c,C,hc,hC,fun n r d A B M hM hA hB hm => fiber_bound A B hM hA hB hm (h n r d)⟩
+  obtain ⟨C,c,hC,hc,h⟩ := selector_recovery
+  refine ⟨c,C,hc,hC,?_⟩
+  intro n r d A B M hM hA hB hm
+  obtain ⟨q,hq,he⟩ := fiber_uniform (d := d) h A B hM hA hB hm
+  refine ⟨q,hq,fun z => (he z).trans ?_⟩
+  gcongr
+  exact rank_le_sq r
 
-/-- Approximate SOS root degree lifts to entrywise approximate real PSD rank for G₄. -/
+/-- Original quadratic lifting inequality, retained for compatibility. -/
 theorem lifting_G4 :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
       ∀ (n r d : ℕ) (f : Word (Fin n) → ℝ) (δ ξ M : ℝ),
         0 ≤ ξ → 0 ≤ M → (∀ z, f z ≤ M) → Separated d f δ → ApproxPSD r f ξ →
         (δ-ξ) * Real.exp (c*d) ≤ C * (r:ℝ)^2 * (M+ξ) := by
-  obtain ⟨c,C,hc,hC,h⟩ := smoothing_G4
-  exact ⟨c,C,hc,hC,fun n r d f δ ξ M hξ hM hf hs hfac =>
-    rank_from_smoothing hξ hM hf hs hfac (h n r d)⟩
+  obtain ⟨C,c,hC,hc,h⟩ := selector_recovery
+  refine ⟨c,C,hc,hC,?_⟩
+  intro n r d f δ ξ M hξ hM hf hs hfac
+  exact (rank_from_recovery h hξ hM hf hs hfac).trans
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (rank_le_sq r) hC.le)
+      (add_nonneg hM hξ))
 
 end SOSLift

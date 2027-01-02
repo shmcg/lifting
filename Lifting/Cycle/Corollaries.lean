@@ -61,4 +61,14 @@ theorem cycle_protocol_bound (hg : HasCycle g ∨ HasCycle (Function.swap g))
     exact hp x y
   · exact_mod_cast hr
 
+/-- The four-bit choice of marginal masses gives a strictly larger base. -/
+theorem gamma_lt_selector_base {l : ℝ} (hl : 1 < l) (he : l^6 = l+1) : gamma < √l := by
+  apply Real.sqrt_lt_sqrt (zero_lt_one.trans ell_gt).le
+  have h3 : 1 < ell^3 := one_lt_pow₀ ell_gt (by decide)
+  by_contra! h
+  have h6 := pow_le_pow_left₀ (zero_lt_one.trans hl).le h 6
+  have h9 : ell^3 ≤ ell^9 := pow_le_pow_right₀ ell_gt.le (by decide)
+  nlinarith [ell_eq, mul_le_mul_of_nonneg_right (show 2 ≤ ell^6 by linarith)
+    (show 0 ≤ ell^9 by linarith)]
+
 end AlgebraicCycle

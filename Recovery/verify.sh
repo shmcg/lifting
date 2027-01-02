@@ -1,22 +1,22 @@
 #!/bin/sh
 # Run after fetching the pinned dependencies. See README.md.
 set -eu
-cd "$(dirname "$0")"
-lake build
+cd "$(dirname "$0")/.."
+lake build Lifting.Balanced Lifting.Arbitrary Lifting.Sparse Lifting.Sampling Lifting.Strengthening
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT
-lake env lean CheckArbitrary.lean > "$out"
+lake env lean Recovery/CheckArbitrary.lean > "$out"
 cat "$out"
-diff -u axiom-audit.txt "$out"
-lake env lean CheckBalanced.lean > "$out"
-diff -u balanced-audit.txt "$out"
-lake env lean CheckSparse.lean > "$out"
+diff -u Recovery/axiom-audit.txt "$out"
+lake env lean Recovery/CheckBalanced.lean > "$out"
+diff -u Recovery/balanced-audit.txt "$out"
+lake env lean Recovery/CheckSparse.lean > "$out"
 cat "$out"
-diff -u sparse-audit.txt "$out"
-lake env lean CheckSampling.lean > "$out"
+diff -u Recovery/sparse-audit.txt "$out"
+lake env lean Recovery/CheckSampling.lean > "$out"
 cat "$out"
-diff -u sampling-audit.txt "$out"
-lake env lean -DwarningAsError=true CheckStrengthening.lean > "$out"
+diff -u Recovery/sampling-audit.txt "$out"
+lake env lean -DwarningAsError=true Recovery/CheckStrengthening.lean > "$out"
 cat "$out"
-diff -u strengthening-audit.txt "$out"
-lake env lean --run Replay.lean
+diff -u Recovery/strengthening-audit.txt "$out"
+lake env lean --run Recovery/Replay.lean

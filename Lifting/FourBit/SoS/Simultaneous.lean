@@ -1,7 +1,8 @@
 module
 
 public import Lifting.FourBit.SoS.Main
-import all Lifting.FourBit.SoS.Normalize
+public import Lifting.FourBit.SoS.Trace
+import all Lifting.Balanced.SOSNormalize
 
 /-! Simultaneous four-bit SoS recovery for one shared Alice factor.
 The private import supplies the existing whitening and common-kernel lemmas. -/
@@ -12,6 +13,51 @@ open scoped BigOperators MatrixOrder Matrix.Norms.L2Operator
 open Matrix Finset
 namespace SOSLift
 open Gadget
+section
+variable {ι R J : Type} {d : ℕ} [Fintype R] [Fintype J]
+
+theorem gram_sos (H : Word ι → Matrix J R ℝ)
+    (hH : ∀ j k, DegreeLT d (fun z => H z j k)) (B : Mat R) (hB : B.PosSemidef) :
+    SOS d (fun z => ((H z)ᴴ * H z * B).trace) := by
+  classical
+  obtain ⟨D, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.nonneg_iff_posSemidef.mpr hB)
+  simp only [star_eq_conjTranspose]
+  let V := fun z => H z * Dᴴ
+  have hg (z) : ((H z)ᴴ * H z * (Dᴴ * D)).trace =
+      ∑ i, ∑ j, (V z j i)^2 := by
+    rw [Matrix.trace_mul_cycle']
+    have eq : D * ((H z)ᴴ * H z * Dᴴ) = (V z)ᴴ * V z := by
+      simp [V, Matrix.mul_assoc]
+    rw [eq]
+    simp [Matrix.trace, Matrix.mul_apply, sq]
+  simp_rw [hg]
+  apply SOS.sum
+  intro i
+  apply SOS.sum
+  intro j
+  apply SOS.square
+  simp only [V, Matrix.mul_apply]
+  exact sum_closed _ .zero (fun _ _ => DegreeLT.add) univ
+    (fun k z => H z j k * Dᴴ k i) (fun k => by
+      simp_rw [mul_comm _ (Dᴴ k i)]
+      exact .smul _ (hH j k))
+
+variable [Fintype ι] [DecidableEq ι] [DecidableEq R]
+
+omit [Fintype R] [DecidableEq R] in
+theorem profile_twist (A : Addr ι → Mat R) (b : Col ι) (z w : Word ι) :
+    profile A (twist w b) (shift w z) = profile A b z := by
+  simp only [profile, sampleWord_twist]
+
+omit [DecidableEq R] in
+theorem profile_trace (A : Addr ι → Mat R) (B : Mat R) (b : Col ι) (z : Word ι) :
+    (profile A b z * B).trace = 𝔼 e, (A (sampleWord b z e) * B).trace := by
+  simp only [profile, Finset.expect, Matrix.smul_mul, Matrix.sum_mul,
+    Matrix.trace_smul, Matrix.trace_sum]
+
+
+end
+
 variable {R I : Type} [Fintype R] [DecidableEq R] [Fintype I]
 
 /-- Whiten once against the sum, applying the same congruence to each effect. -/
@@ -28,8 +74,8 @@ theorem normalize_PSD_answers {X Y : Type} [Fintype X] [Nonempty X]
       fun _ => by simp [Matrix.trace], fun _ _ _ => rfl⟩
   let S := ∑ x, A x
   have hn : ∀ x ∈ univ, 0 ≤ A x := fun x _ => (hA x).nonneg
-  obtain ⟨K,hK,hKK,hSK,hpos⟩ := completion S (Matrix.nonneg_iff_posSemidef.mp (sum_nonneg hn))
-  have hAK (x : X) := null_mul (hA x) (single_le_sum hn (mem_univ x)) hSK
+  obtain ⟨K,hK,hKK,hSK,hpos⟩ := Balanced.Swap.completion S (Matrix.nonneg_iff_posSemidef.mp (sum_nonneg hn))
+  have hAK (x : X) := Balanced.Swap.null_mul (hA x) (single_le_sum hn (mem_univ x)) hSK
   have hKA (x : X) : K * A x = 0 := by
     simpa only [conjTranspose_mul, hK.isHermitian.eq, (hA x).isHermitian.eq,
       conjTranspose_zero] using congrArg Matrix.conjTranspose (hAK x)
@@ -58,7 +104,7 @@ theorem normalize_PSD_answers {X Y : Type} [Fintype X] [Nonempty X]
     rw [Matrix.mul_sum, Matrix.trace_sum]
     simp_rw [heq]
     exact hm x b
-  obtain ⟨P,hp,ha,hf⟩ := whiten W (fun b => ∑ i, G b i) hY hsum hpd
+  obtain ⟨P,hp,ha,hf⟩ := Balanced.Swap.whiten W (fun b => ∑ i, G b i) hY hsum hpd
   let r : ℝ := Fintype.card R
   have hr : 0 < r := by unfold r; positivity
   refine ⟨fun x => r⁻¹ • (P⁻¹ᴴ * W x * P⁻¹), fun b i => r • (P * G b i * Pᴴ),
@@ -66,9 +112,10 @@ theorem normalize_PSD_answers {X Y : Type} [Fintype X] [Nonempty X]
     fun b i => (((hB b i).mul_mul_conjTranspose_same (1-K)).mul_mul_conjTranspose_same P).smul hr.le,
     ?_, ?_, ?_⟩
   · intro x
-    have h := (Matrix.le_iff.mp (ha x)).smul (inv_nonneg.mpr hr.le)
-    rw [smul_sub, smul_smul, inv_mul_cancel₀ hr.ne', one_smul] at h
-    exact Matrix.le_iff.mpr h
+    refine Balanced.Swap.psd_le_one
+      (((hY x).conjTranspose_mul_mul_same _).smul (inv_nonneg.mpr hr.le)).nonneg ?_
+    rw [trace_smul, smul_eq_mul, inv_mul_le_iff₀ hr, mul_one]
+    exact ha x
   · intro b
     simp only [trace_smul, smul_eq_mul, ← Finset.mul_sum, ← Matrix.trace_sum,
       ← Matrix.sum_mul]
@@ -81,6 +128,12 @@ theorem normalize_PSD_answers {X Y : Type} [Fintype X] [Nonempty X]
       conjTranspose_one, Matrix.one_mul]
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {d : ℕ}
+
+omit [Fintype R] [DecidableEq R] [Fintype I] in
+lemma fiber_product (M : Addr ι → Col ι → ℝ) (z : Word ι) :
+    fiber M z = 𝔼 p : Col ι × Word ι, 𝔼 e, M (sampleWord p.1 z e) p.1 := by
+  rw [fiber, ← Finset.univ_product_univ, Finset.expect_product]
+  simp
 
 /-- The frame depends only on Alice. Sum costs before averaging over the mask. -/
 theorem fiber_answers_from_smoothing (A : Addr ι → Mat R) (B : Col ι → I → Mat R)
@@ -114,7 +167,7 @@ theorem fiber_answers_from_smoothing (A : Addr ι → Mat R) (B : Col ι → I �
       intro i _
       unfold u
       simp_rw [profile_trace]
-      rw [fiber, ← Finset.expect_sub_distrib]
+      rw [fiber_product, ← Finset.expect_sub_distrib]
       exact Finset.abs_expect_le _ _
     _ = 𝔼 p, ∑ i, |u i p| := (Finset.expect_sum_comm _ _ _).symm
     _ ≤ 𝔼 p, E (randomize z p) * L := by
@@ -226,7 +279,7 @@ lemma SOS.mask {f g : Word ι → ℝ} (hf : SOS d f)
   induction hf with
   | zero => simpa using (SOS.zero (ι := ι) (d := d+w))
   | square hf =>
-    have h := SOS.square (hf.mul_local s hs hg)
+    have h := SOS.square (DegreeLT.mul_local hf s hs hg)
     simpa only [mul_pow, hg₂] using h
   | add _ _ hi hj => simp only [add_mul]; exact .add hi hj
   | scale ha _ hi => simp only [mul_assoc]; exact .scale ha hi
@@ -264,7 +317,7 @@ lemma DegreeLT.mul_budget {f g : Word ι → ℝ} (hf : DegreeLT d f) (hg : Degr
     DegreeLT (d+w) (fun z => f z * g z) := by
   induction hg with
   | zero => simpa using (DegreeLT.zero (i := ι) (α := Bool) (d := d+w))
-  | depends s hs _ hg => exact hf.mul_local s hs.le hg
+  | depends s hs _ hg => exact DegreeLT.mul_local hf s hs.le hg
   | add _ _ hi hj => simp only [mul_add]; exact .add hi hj
   | smul a _ hi =>
     simp only [mul_left_comm _ a]
@@ -278,7 +331,7 @@ lemma SOS.mul_budget {f g : Word ι → ℝ} (hf : SOS d f) (hg : SOS w g) :
   | square hf =>
     induction hg with
     | zero => simpa using (SOS.zero (ι := ι) (d := d+w))
-    | square hg => simpa only [mul_pow] using SOS.square (hf.mul_budget hg)
+    | square hg => simpa only [mul_pow] using SOS.square (DegreeLT.mul_budget hf hg)
     | add _ _ hi hj => simp only [mul_add]; exact .add hi hj
     | scale ha _ hi =>
       have he (x y a : ℝ) : x * (a * y) = a * (x * y) := mul_left_comm x a y

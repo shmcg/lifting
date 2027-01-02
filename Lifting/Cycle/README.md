@@ -1,6 +1,6 @@
 # Algebraic recovery from cycles of column pairs
 
-The [paper](https://shmcg.github.io/papers/nullstellensatz-lifting.pdf) gives the selector and cycle arguments. Import `Lifting.Cycle` and open `AlgebraicCycle`. The tensor argument reuses the [four-bit elimination and selection lemmas](../FourBit/Algebra/README.md).
+The [paper](https://shmcg.github.io/papers/nullstellensatz-lifting.pdf) gives the selector and cycle arguments. Import `Lifting.Cycle` and open `AlgebraicCycle`. The cycle proof and the [four-bit selector proof](../FourBit/Algebra/README.md) use the same projection, expansion and rank theorems. Each supplies its own local identity and marginal weights.
 
 ## Main statements
 
@@ -53,18 +53,21 @@ deterministic binary protocol with an answer at each leaf.
 * [Basic.lean](Basic.lean), [Graph.lean](Graph.lean), [Balanced.lean](Balanced.lean) and [Antichain.lean](Antichain.lean) construct
   the cycle witnesses. The balanced proof finds predecessors of alternating
   pairs directly. The antichain and biregular criteria are proved separately.
-* [Scheme.lean](Scheme.lean), [SixMass.lean](SixMass.lean) and [Six.lean](Six.lean) verify the six local identities,
-  duality, marginal laws and mass inequalities. Scaling all amounts by ℓ¹¹
-  eliminates the denominators.
-* [Projection.lean](Projection.lean) places the label-dependent factors in disjoint blocks and
-  applies the existing four-bit elimination and selection results. It then
-  tensorizes the gain, chooses the two functionals and kills the non-target
-  terms for the all-ones matrix.
-* [Expansion.lean](Expansion.lean), [Degree.lean](Degree.lean) and [Recovery.lean](Recovery.lean) push the weights to the
-  original alphabets, bound the degree and combine the factors of each
-  rectangular matrix.
-* [Lifting.lean](Lifting.lean), [Protocol.lean](Protocol.lean) and [Corollaries.lean](Corollaries.lean) connect the polynomial
-  partition, matrix tilings and protocols.
+* [Scheme.lean](Scheme.lean) separates the local input spaces from the indices of the dual families.
+  The [cycle instance](Six.lean#L91) uses three rows, two columns and five terms, with six samples
+  per edge. [SixMass.lean](SixMass.lean) verifies the marginal weights and gain. The
+  [selector instance](../FourBit/Algebra/AlgebraRecovery.lean#L18) uses four rows, four columns
+  and four terms. Its weights give a [strictly larger base](Corollaries.lean#L65).
+* [Projection.lean](Projection.lean#L61) multiplies the local gains across coordinates.
+  [Selection](../FourBit/Algebra/Selection.lean#L70) accepts factors that depend on the row or
+  column label, so each side can use its own input map directly.
+* [Expansion.lean](Expansion.lean#L149) transfers the selected weights to the gadget and expands
+  all rank-one products. [Rank.lean](Rank.lean#L101) combines their coefficients for rectangular
+  matrices and bounds the resulting degrees. [Recovery.lean](Recovery.lean) applies these
+  results to cycles in either orientation.
+* [Degree.lean](Degree.lean#L61) groups repeated labels and relates shifted and ordinary monomials.
+  [Lifting.lean](Lifting.lean), [Protocol.lean](Protocol.lean) and [Corollaries.lean](Corollaries.lean)
+  connect polynomial partitions, matrix tilings and protocols.
 * [Walsh.lean](Walsh.lean), [Ball.lean](Ball.lean), [Cheap.lean](Cheap.lean) and [Characterization.lean](Characterization.lean) prove
   the converse using signed Walsh messages and Hamming-ball interpolation.
 * [Examples.lean](Examples.lean) checks the 3 × 4 path and a 6 × 7 cycle gadget that excludes

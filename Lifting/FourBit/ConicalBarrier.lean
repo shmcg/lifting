@@ -1,7 +1,6 @@
 module
 public import Lifting.FourBit.Fiber
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import all Lifting.FourBit.Fiber
 
 /-! A shared rank-one subdistribution whose simultaneous approximation needs
 width Ω(√n). Completing by one answer gives shared nonnegative rank two. -/
@@ -11,6 +10,16 @@ namespace FourBit.Positive.Barrier
 open Finset Real
 open scoped BigOperators
 variable {n d : ℕ}
+
+private theorem average_cons {α : Type} [Fintype α] (f : (Fin (n+1) → α) → ℝ) :
+    (𝔼 x, f x) = 𝔼 x : Fin n → α, 𝔼 a, f (cons a x) := by
+  rw [expect_comm, ← expect_product', univ_product_univ]
+  exact (Fintype.expect_equiv (Fin.consEquiv fun _ => α) _ _ (fun _ => rfl)).symm
+
+private theorem hit_succ (s : Cube (n+1)) (j : Bool) (z : Word n) :
+    hit s (cons j z) = lit (s 0) j * hit (Fin.tail s) z := by
+  simp [hit, Balanced.Positive.cube, Fin.prod_univ_succ, cons, Fin.tail]
+
 
 def row (x : Fin 4) : ℝ := if x = 0 then 2 else if x = 3 then -2 else 0
 def dir (y : Fin 4) : ℝ := if y.val < 2 then 1 else -1
@@ -129,17 +138,19 @@ lemma cube_bound (s : Cube n) (y : Side n) (t : ℝ) :
           (width1 a : ℝ) * (sin t * b) * (hit f z * cos (t * exposedSum g z))) := by
       have he (j : Bool) : hit s (cons j z) * sin (t * exposedSum y (cons j z)) =
           hit f z * (lit a j * sin (t * stepSign (y 0) j + t * exposedSum g z)) := by
-        rw [exposed_cons, hit, mul_add]
-        simp only [cons,Fin.cons_zero,Fin.tail_cons,f,g,a]
+        rw [exposed_cons, hit_succ, mul_add]
+        simp only [f,g,a]
         ring
       simp_rw [he, ← Finset.mul_expect, one_step]
       unfold b
       ring
     have hmass (z : Word n) : (𝔼 j, hit s (cons j z)) = (𝔼 j, lit a j) * hit f z := by
-      simp [hit, cons, a, f, Finset.expect_mul]
+      simp [hit_succ, a, f, Finset.expect_mul]
     rw [average_cons,average_cons (f := fun z => hit s z)]
     simp_rw [h, hmass, ← Finset.mul_expect, expect_add_distrib, ← Finset.mul_expect]
-    rw [abs_mul, abs_of_nonneg hm, width, Nat.cast_add]
+    have hw : width s = width1 a + width f := by
+      simp [width, Fin.sum_univ_succ, Fin.tail, f, a]
+    rw [abs_mul, abs_of_nonneg hm, hw, Nat.cast_add]
     rw [mul_left_comm ((_ + _ : ℝ) * |sin t|)]
     apply mul_le_mul_of_nonneg_left _ hm
     apply (abs_add_le _ _).trans
