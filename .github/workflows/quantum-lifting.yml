@@ -1,12 +1,15 @@
 name: Quantum lifting
 on:
   push:
+    branches: [main]
     paths:
       - 'QuantumLifting/**'
+      - 'scripts/quantum_ci.py'
       - '.github/workflows/quantum-lifting.yml'
   pull_request:
     paths:
       - 'QuantumLifting/**'
+      - 'scripts/quantum_ci.py'
       - '.github/workflows/quantum-lifting.yml'
   workflow_dispatch:
 
@@ -17,10 +20,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    # The previous run lost its hosted runner. Limit parallel Lean tasks
-    # (each process may load a substantial Mathlib environment).
     env:
-      LEAN_NUM_THREADS: '2'
+      LEAN_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
@@ -28,20 +29,25 @@ jobs:
           lake-package-directory: QuantumLifting
           auto-config: 'false'
           use-mathlib-cache: 'false'
-      - name: Fetch Mathlib dependencies
-        working-directory: QuantumLifting
-        run: lake exe cache get
-      - name: Build the library
-        working-directory: QuantumLifting
+      # The complete Mathlib cache is unnecessary for this package.
+      - name: Fetch the exact Mathlib import closure
+        run: python3 scripts/quantum_ci.py cache
+      # Avoid parallel Lake workers and compile every archive module.
+      - name: Compile all proof modules
         run: |
           free -h
           df -h .
-          lake build --fail-fast
-      - name: Audit theorem statements and axioms
+          python3 scripts/quantum_ci.py build
+      - name: Compare theorem statements and axioms
         working-directory: QuantumLifting
-        run: lake env lean -j 1 Check.lean
+        run: |
+          lake env lean -j 1 Check.lean > actual-axioms.txt
+          cat actual-axioms.txt
+          diff -u axioms.txt actual-axioms.txt
       - name: Replay the package in Lean's kernel
         working-directory: QuantumLifting
         run: |
           free -h
-          lake env lean -j 1 --run Replay.lean
+          lake env lean -j 1 --run Replay.lean > actual-replay.txt
+          cat actual-replay.txt
+          diff -u replay.txt actual-replay.txt

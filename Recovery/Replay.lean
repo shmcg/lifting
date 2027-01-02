@@ -2,17 +2,30 @@ import Lean.CoreM
 import Lean.Replay
 
 /-!
-Replay the proof package in a single kernel environment. This is the
+Replay the recovery proofs in a single kernel environment. This is the
 same kernel replay operation used by leanchecker, with the external
-dependencies loaded just once. All package modules are ordinary Lean
-files and store their declarations in a single .olean part.
+dependencies loaded just once. For files using Lean's module system,
+replay the full private data, including proofs and auxiliary declarations.
 -/
 
 open Lean
 
+/-- Lean writes either one complete object or three ordered, interdependent
+parts. Use the header to decide which format to load. Missing parts must fail
+the audit, since the exported view alone can omit proofs. -/
+private unsafe def readFullData (name : Name) : IO ModuleData := do
+  let file ← findOLean name
+  let (data, base) ← readModuleData file
+  unless data.isModule do return data
+  let server := OLeanLevel.server.adjustFileName file
+  let priv := OLeanLevel.private.adjustFileName file
+  let (_, region) ← CompactedRegion.read (α := ModuleData) server #[base]
+  let (full, _) ← CompactedRegion.read (α := ModuleData) priv #[base, region]
+  return full
+
 unsafe def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let mut todo := [`Lifting.Arbitrary, `Lifting.Balanced, `Lifting.Sparse]
+  let mut todo := [`Lifting.Arbitrary, `Lifting.Balanced, `Lifting.Sparse, `Lifting.Sampling, `Lifting.Strengthening]
   let mut seen : NameSet := {}
   let mut external := #[]
   let mut constants : Std.HashMap Name ConstantInfo := {}
@@ -21,11 +34,7 @@ unsafe def main : IO Unit := do
     todo := rest
     if seen.contains name then continue
     seen := seen.insert name
-    let file ← findOLean name
-    if (← (OLeanLevel.private.adjustFileName file).pathExists) then
-      throw <| IO.userError s!"Expected a single object file for {name}"
-    let parts ← readModuleDataParts #[file]
-    let some (data, _) := parts[0]? | throw <| IO.userError s!"Failed to load {name}"
+    let data ← readFullData name
     for imp in data.imports do
       if (`Lifting).isPrefixOf imp.module then
         todo := imp.module :: todo

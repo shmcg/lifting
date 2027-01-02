@@ -1,0 +1,196 @@
+Arbitrary.Sampling.two_way {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
+  (G : Arbitrary.Gadget X Y) (hg : Arbitrary.Combinatorial G) :
+  ∃ C,
+    0 < C ∧
+      ∀ {n : ℕ} (p : Balanced.Word n → ℝ) (ε η : ℝ),
+        Arbitrary.Sampling.Law p →
+          0 ≤ ε →
+            ε < 1 →
+              0 < η →
+                η < 1 - ε →
+                  Arbitrary.Sampling.U G p (ε + η) ≤
+                      C * (↑(Arbitrary.Sampling.Q (Arbitrary.Sampling.lift G p) ε) + Arbitrary.Sampling.lg (2 / η)) ∧
+                    Arbitrary.Sampling.Q (Arbitrary.Sampling.lift G p) ε ≤
+                        ⌈max 1 (Arbitrary.Sampling.lg ↑(Arbitrary.Sampling.signTable G).rank) *
+                            Arbitrary.Sampling.U G p ε⌉₊ ∧
+                      ↑(Arbitrary.Sampling.Q (Arbitrary.Sampling.lift G p) (ε + η)) ≤
+                        C * (Arbitrary.Sampling.S G p ε + Arbitrary.Sampling.lg (2 / η))
+Arbitrary.Sampling.selector_two_way :
+  ∃ C,
+    0 < C ∧
+      ∀ {n : ℕ} (p : Balanced.Word n → ℝ) (ε η : ℝ),
+        Arbitrary.Sampling.Law p →
+          0 ≤ ε →
+            ε < 1 →
+              0 < η →
+                η < 1 - ε →
+                  Arbitrary.Sampling.U Arbitrary.Sparse.selector p (ε + η) ≤
+                      C *
+                        (↑(Arbitrary.Sampling.Q (Arbitrary.Sampling.lift Arbitrary.Sparse.selector p) ε) +
+                          Arbitrary.Sampling.lg (2 / η)) ∧
+                    Arbitrary.Sampling.Q (Arbitrary.Sampling.lift Arbitrary.Sparse.selector p) ε ≤
+                        ⌈Arbitrary.Sampling.U Arbitrary.Sparse.selector p ε⌉₊ ∧
+                      ↑(Arbitrary.Sampling.Q (Arbitrary.Sampling.lift Arbitrary.Sparse.selector p) (ε + η)) ≤
+                        C * (Arbitrary.Sampling.S Arbitrary.Sparse.selector p ε + Arbitrary.Sampling.lg (2 / η))
+Arbitrary.Sampling.five_two_way :
+  Arbitrary.five.freq false = 2 / 5 ∧
+    ∃ C,
+      0 < C ∧
+        ∀ {n : ℕ} (p : Balanced.Word n → ℝ) (ε η : ℝ),
+          Arbitrary.Sampling.Law p →
+            0 ≤ ε →
+              ε < 1 →
+                0 < η →
+                  η < 1 - ε →
+                    Arbitrary.Sampling.U Arbitrary.five p (ε + η) ≤
+                        C *
+                          (↑(Arbitrary.Sampling.Q (Arbitrary.Sampling.lift Arbitrary.five p) ε) +
+                            Arbitrary.Sampling.lg (2 / η)) ∧
+                      Arbitrary.Sampling.Q (Arbitrary.Sampling.lift Arbitrary.five p) ε ≤
+                          ⌈max 1 (Arbitrary.Sampling.lg ↑(Arbitrary.Sampling.signTable Arbitrary.five).rank) *
+                              Arbitrary.Sampling.U Arbitrary.five p ε⌉₊ ∧
+                        ↑(Arbitrary.Sampling.Q (Arbitrary.Sampling.lift Arbitrary.five p) (ε + η)) ≤
+                          C * (Arbitrary.Sampling.S Arbitrary.five p ε + Arbitrary.Sampling.lg (2 / η))
+Arbitrary.Sampling.recover_uniform {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
+  (G : Arbitrary.Gadget X Y) (hg : Arbitrary.Combinatorial G) :
+  ∃ K,
+    0 < K ∧
+      ∀ {n : ℕ} {P : (Fin n → X) → (Fin n → Y) → ℝ} {ε η : ℝ},
+        Arbitrary.Sampling.Law₂ P →
+          Arbitrary.Sampling.UniformMarginals P →
+            0 ≤ ε →
+              0 < η →
+                η ≤ 1 →
+                  Arbitrary.Sampling.U G (Arbitrary.Sampling.push G P) (ε + η) ≤
+                    K * (↑(Arbitrary.Sampling.Q P ε) + Arbitrary.Sampling.lg (2 / η))
+Arbitrary.Sampling.recover_protocol {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
+  (G : Arbitrary.Gadget X Y) (hg : Arbitrary.Combinatorial G) :
+  ∃ K,
+    0 < K ∧
+      ∀ {n q : ℕ} {P R : (Fin n → X) → (Fin n → Y) → ℝ} {ε η : ℝ},
+        Arbitrary.Sampling.Law₂ P →
+          Arbitrary.Sampling.UniformMarginals P →
+            Arbitrary.Sampling.CanSample q R →
+              Arbitrary.Sampling.tv₂ P R ≤ ε →
+                0 < η →
+                  η ≤ 1 →
+                    ∃ d m,
+                      Arbitrary.Sampling.Witness G Arbitrary.Sampling.Scope.joint (Arbitrary.Sampling.push G P) (ε + η)
+                          d m ∧
+                        Arbitrary.Sampling.score d m ≤ K * (↑q + Arbitrary.Sampling.lg (2 / η))
+Arbitrary.Sampling.joint_to_protocol {X Y : Type} [Fintype X] [Fintype Y] {n : ℕ} (G : Arbitrary.Gadget X Y)
+  {p : Balanced.Word n → ℝ} {ε : ℝ} [DecidableEq X] [DecidableEq Y] (hp : Arbitrary.Sampling.Law p) (hε : 0 ≤ ε) :
+  Arbitrary.Sampling.Q (Arbitrary.Sampling.lift G p) ε ≤
+    ⌈Arbitrary.Sampling.coefficient G * Arbitrary.Sampling.U G p ε⌉₊
+Arbitrary.Sampling.individual_to_joint {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y) :
+  ∃ A,
+    0 < A ∧
+      ∀ {n : ℕ} {p : Balanced.Word n → ℝ} {ε η : ℝ},
+        Arbitrary.Sampling.Law p →
+          0 ≤ ε →
+            0 < η →
+              η ≤ 1 →
+                Arbitrary.Sampling.U G p (ε + η) ≤ A * (Arbitrary.Sampling.S G p ε + Arbitrary.Sampling.lg (2 / η))
+Arbitrary.Sampling.S_le_U {X Y : Type} [Fintype X] [Fintype Y] {n : ℕ} {p : Balanced.Word n → ℝ} {ε : ℝ}
+  (G : Arbitrary.Gadget X Y) (hp : Arbitrary.Sampling.Law p) (hε : 0 ≤ ε) :
+  Arbitrary.Sampling.S G p ε ≤ Arbitrary.Sampling.U G p ε
+inductive Arbitrary.Sampling.Prepared : {I J : Type} → [Fintype I] → [Fintype J] → ℕ → Matrix I J ℂ → Prop
+number of parameters: 0
+constructors:
+Arbitrary.Sampling.Prepared.product : ∀ {I J : Type} [inst : Fintype I] [inst_1 : Fintype J] (u : I → ℂ) (v : J → ℂ),
+  ∑ i, Complex.normSq (u i) = 1 →
+    ∑ j, Complex.normSq (v j) = 1 → Arbitrary.Sampling.Prepared 0 (Matrix.of fun i j => u i * v j)
+Arbitrary.Sampling.Prepared.left : ∀ {I J K : Type} [inst : Fintype I] [inst_1 : Fintype J] [inst_2 : Fintype K] {q : ℕ}
+  {D : Matrix I J ℂ},
+  Arbitrary.Sampling.Prepared q D →
+    ∀ (W : Matrix K I ℂ), Arbitrary.Sampling.LocalIso W → Arbitrary.Sampling.Prepared q (W * D)
+Arbitrary.Sampling.Prepared.right : ∀ {I J K : Type} [inst : Fintype I] [inst_1 : Fintype J] [inst_2 : Fintype K]
+  {q : ℕ} {D : Matrix I J ℂ},
+  Arbitrary.Sampling.Prepared q D →
+    ∀ (W : Matrix K J ℂ), Arbitrary.Sampling.LocalIso W → Arbitrary.Sampling.Prepared q (D * W.transpose)
+Arbitrary.Sampling.Prepared.send : ∀ {I J M : Type} [inst : Fintype I] [inst_1 : Fintype J] [inst_2 : Fintype M]
+  {q c : ℕ} {D : Matrix (I × M) J ℂ},
+  Arbitrary.Sampling.Prepared q D →
+    Fintype.card M ≤ 2 ^ c → Arbitrary.Sampling.Prepared (q + c) (Matrix.of fun i p => D (i, p.1) p.2)
+Arbitrary.Sampling.Prepared.receive : ∀ {I J M : Type} [inst : Fintype I] [inst_1 : Fintype J] [inst_2 : Fintype M]
+  {q c : ℕ} {D : Matrix I (M × J) ℂ},
+  Arbitrary.Sampling.Prepared q D →
+    Fintype.card M ≤ 2 ^ c → Arbitrary.Sampling.Prepared (q + c) (Matrix.of fun p j => D p.1 (p.2, j))
+def Arbitrary.Sampling.LocalIso : {I K : Type} → [Fintype I] → [Fintype K] → Matrix K I ℂ → Prop :=
+fun {I K} [Fintype I] [Fintype K] W => ∀ (v : I → ℂ), ∑ k, Complex.normSq (∑ i, W k i * v i) = ∑ i, Complex.normSq (v i)
+def Arbitrary.Sampling.CanSample : {X Y : Type} → [DecidableEq X] → [DecidableEq Y] → ℕ → (X → Y → ℝ) → Prop :=
+fun {X Y} [DecidableEq X] [DecidableEq Y] q P =>
+  ∃ I J x x_1 D x_2 y, Arbitrary.Sampling.Prepared q D ∧ P = Arbitrary.Sampling.complexMeasure D x_2 y
+def Arbitrary.Sampling.QuantumWitness : {I J : Type} →
+  [Fintype I] → [Fintype J] → [DecidableEq I] → [DecidableEq J] → (I → J → ℝ) → ℝ → ℕ → Prop :=
+fun {I J} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] P ε q =>
+  ∃ R, Arbitrary.Sampling.CanSample q R ∧ Arbitrary.Sampling.tv₂ P R ≤ ε
+def Arbitrary.Sampling.Q : {I J : Type} →
+  [Fintype I] → [Fintype J] → [DecidableEq I] → [DecidableEq J] → (I → J → ℝ) → ℝ → ℕ :=
+fun {I J} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J] P ε =>
+  sInf {q | Arbitrary.Sampling.QuantumWitness P ε q}
+def Arbitrary.Sampling.Witness : {X Y : Type} →
+  [Fintype X] →
+    [Fintype Y] →
+      {n : ℕ} → Arbitrary.Gadget X Y → Arbitrary.Sampling.Scope → (Balanced.Word n → ℝ) → ℝ → ℕ → ℕ → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] {n} G s p ε d m =>
+  1 ≤ m ∧
+    ∃ h,
+      Arbitrary.Sampling.fits s d m h ∧
+        ∑ z, Arbitrary.Sampling.base G z * h z = 1 ∧
+          (Arbitrary.Sampling.tv p fun z => Arbitrary.Sampling.base G z * h z) ≤ ε
+def Arbitrary.Sampling.fits : {n : ℕ} → Arbitrary.Sampling.Scope → ℕ → ℕ → (Balanced.Word n → ℝ) → Prop :=
+fun {n} s d m h =>
+  match s with
+  | Arbitrary.Sampling.Scope.joint => Arbitrary.Sparse.JointSOS (d + 1) m h
+  | Arbitrary.Sampling.Scope.individual => Arbitrary.Sparse.SparseSOS (d + 1) m h
+def Arbitrary.Sampling.prices : {X Y : Type} →
+  [Fintype X] →
+    [Fintype Y] → {n : ℕ} → Arbitrary.Gadget X Y → Arbitrary.Sampling.Scope → (Balanced.Word n → ℝ) → ℝ → Set ℕ :=
+fun {X Y} [Fintype X] [Fintype Y] {n} G s p ε => {a | ∃ d m, Arbitrary.Sampling.Witness G s p ε d m ∧ a = 2 ^ d * m}
+def Arbitrary.Sampling.cost : {X Y : Type} →
+  [Fintype X] →
+    [Fintype Y] → {n : ℕ} → Arbitrary.Gadget X Y → Arbitrary.Sampling.Scope → (Balanced.Word n → ℝ) → ℝ → ℝ :=
+fun {X Y} [Fintype X] [Fintype Y] {n} G s p ε => Arbitrary.Sampling.lg ↑(sInf (Arbitrary.Sampling.prices G s p ε))
+def Arbitrary.Sampling.lg : ℝ → ℝ :=
+fun x => Real.log x / Real.log 2
+def Arbitrary.Sampling.lift : {X Y : Type} →
+  [Fintype X] → [Fintype Y] → {n : ℕ} → Arbitrary.Gadget X Y → (Balanced.Word n → ℝ) → (Fin n → X) → (Fin n → Y) → ℝ :=
+fun {X Y} [Fintype X] [Fintype Y] {n} G p x y =>
+  Arbitrary.Gadget.unif (Fin n → X) * Arbitrary.Gadget.unif (Fin n → Y) *
+    ((p fun i => G.g (x i) (y i)) / Arbitrary.Sampling.base G fun i => G.g (x i) (y i))
+def Arbitrary.Sampling.tv₂ : {X Y : Type} → [Fintype X] → [Fintype Y] → (X → Y → ℝ) → (X → Y → ℝ) → ℝ :=
+fun {X Y} [Fintype X] [Fintype Y] P Q => 1 - ∑ x, ∑ y, min (P x y) (Q x y)
+'Arbitrary.Sampling.Prepared.normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.Prepared.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.Prepared.rank_realify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.CanSample.amplitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.orthogonal_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.canSample_of_amplitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.amplitude_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.CanSample.factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.tv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.tv₂_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.push_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.tv₂_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.lift_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.trim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.recovery_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.Q_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.cost_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.S_le_U' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.rank_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.simulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.Bias.root_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.sparse_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.individual_to_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.joint_to_protocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.individual_to_protocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.recover_protocol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.recover_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.protocol_to_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.two_way' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.selector_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.selector_two_way' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Arbitrary.Sampling.five_two_way' depends on axioms: [propext, Classical.choice, Quot.sound]

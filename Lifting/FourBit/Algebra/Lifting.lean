@@ -1,83 +1,26 @@
 module
 
-public import Lifting.Index.Multilinear
 public import Lifting.FourBit.Algebra.AlgebraRank
-public import Mathlib.Analysis.Real.Sqrt
 
-/-! Connect the shifted monomial basis to the coefficient convention used by
-the Index lifting results. -/
+/-! # Tiling rank and communication for the four-bit selector -/
 
 @[expose] public section
 noncomputable section
 namespace FourBit.Algebra
-
-open Finset Cslib.Communication.Lifting
+open Finset AlgebraicCycle Cslib.Communication.Lifting
 
 variable {N A J K : Type*} [Field K] [Fintype N] [Fintype A] [Fintype J]
 
-/-- Expanding each shifted monomial introduces only subsets of its support. -/
-theorem below.coefficients {d : ℕ} {P : Cube N → K} (hp : below d P) :
-    ∃ e : Finset N → K, (∀ S, d ≤ S.card → e S = 0) ∧
-      ∀ z, evalMultilinear e z = P z := by
-  classical
-  induction hp using Submodule.span_induction with
-  | mem f hf =>
-    obtain ⟨S, hs, rfl⟩ := hf
-    refine ⟨fun T => if T ∈ S.powerset then ∏ _ ∈ S \ T, (-1 : K) else 0, ?_, ?_⟩
-    · intro T ht
-      exact ite_eq_right fun h => ht.not_gt ((card_le_card (mem_powerset.mp h)).trans_lt hs)
-    · intro z
-      simp only [evalMultilinear, ite_mul, zero_mul, ← sum_filter, bit, sub_eq_add_neg]
-      rw [Finset.prod_add, show univ.filter (fun T => T ∈ S.powerset) = S.powerset by ext; simp]
-      simp [mul_comm]
-  | zero => exact ⟨0, by simp, by simp [evalMultilinear]⟩
-  | add x y hx hy ex ey =>
-    obtain ⟨u, hu, eu⟩ := ex
-    obtain ⟨v, hv, ev⟩ := ey
-    refine ⟨u + v, fun S hs => by simp [hu S hs, hv S hs], fun z => ?_⟩
-    rw [Pi.add_apply, ← eu, ← ev]
-    simp only [evalMultilinear, Pi.add_apply, add_mul, sum_add_distrib]
-  | smul r x hx ex =>
-    obtain ⟨u, hu, eu⟩ := ex
-    refine ⟨r • u, fun S hs => by simp [hu S hs], fun z => ?_⟩
-    rw [Pi.smul_apply, ← eu]
-    simp only [evalMultilinear, Pi.smul_apply, smul_eq_mul, mul_sum, mul_assoc]
-
-/-- A degree gap persists when answer labels are repeated or omitted. -/
-theorem hard_relabel {R : Cube N → A → Prop} {d : ℕ}
-    (h : ¬ ∃ e : A → Finset N → K, (∀ i S, d ≤ S.card → e i S = 0) ∧
-      (∀ z i, ¬ R z i → evalMultilinear (e i) z = 0) ∧
-      ∀ z, (∑ i, evalMultilinear (e i) z) = 1)
-    (label : J → A) : hard K (fun z j => R z (label j)) d := by
-  classical
-  intro P norm valid
-  by_contra! hP
-  choose e he ee using fun j => below.coefficients (hP j)
-  let E (a : A) (S : Finset N) := ∑ j, if label j = a then e j S else 0
-  have ev (a : A) (z : Cube N) :
-      evalMultilinear (E a) z = ∑ j, if label j = a then P j z else 0 := by
-    unfold E evalMultilinear
-    simp_rw [sum_mul]
-    rw [sum_comm]
-    apply sum_congr rfl
-    intro j _
-    by_cases hj : label j = a
-    · simp only [hj, ↓reduceIte]
-      exact ee _ _
-    · simp [hj]
-  apply h
-  refine ⟨E, fun a S hs => by simp [E, fun j => he j S hs], ?_, ?_⟩
-  · intro z a hz
-    rw [ev]
-    apply sum_eq_zero
-    intro j _
-    split
-    · next hja => exact valid j z (by simpa only [hja] using hz)
-    · rfl
-  · intro z
-    simp_rw [ev]
-    rw [sum_comm]
-    simpa using norm z
+/-- Reindex the local maps so that recovery applies to the physical table directly. -/
+def selectorScheme (K : Type*) [Field K] {l : ℝ} (hl : 1 < l) (he : l^6 = l+1) :
+    Scheme SOSLift.Gadget.bit K l Sample Bool Pair R Pair Pair R Bool :=
+  { scheme K hl he with
+    row := fun _ => rowCode.symm
+    col := fun _ => colCode.symm
+    identity := by
+      intro s x y z
+      rw [← gadgetAgreement, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      exact fourLines s x y z }
 
 /-- Four-bit analogue of the Index tiling lower bound. The hypothesis is the
 same absence of a low-degree multilinear partition of unity. Tiling matrices
@@ -92,22 +35,31 @@ theorem rank_sum_ge_of_no_partition {l : ℝ} (hl : 1 < l) (he : l ^ 6 = l + 1)
     (hs : ∑ j, T j = Matrix.of fun _ _ => (1 : K)) :
     (√l) ^ d ≤ ∑ j, ((T j).rank : ℝ) := by
   classical
-  let u (x : Word N) := fun n => rowCode.symm (x n)
-  let v (y : Word N) := fun n => colCode.symm (y n)
-  let M (j : J) := (T j).submatrix u v
-  have norm (x y) : ∑ j, M j x y = 1 := by
-    simpa only [Matrix.sum_apply, M, Matrix.submatrix_apply, Matrix.of_apply] using
-      congrArg (fun B => B (u x) (v y)) hs
-  have valid (j x y) (hj : ¬ R (pi x y) (label j)) : M j x y = 0 := by
-    by_contra hne
-    apply hj
-    simpa only [u, v, ← gadgetAgreement, Equiv.apply_symm_apply] using! hv j _ _ hne
-  have hh := tilingLift hl he (hard_relabel h label) M norm valid
-  have hp : 0 ≤ l := zero_le_one.trans hl.le
-  have hh' : ((√l) ^ d) ^ 2 ≤ (∑ j, ((M j).rank : ℝ)) ^ 2 := by
-    rw [← pow_mul, Nat.mul_comm, pow_mul, Real.sq_sqrt hp]
-    exact hh
-  refine (le_of_sq_le_sq hh' (by positivity)).trans ?_
-  exact sum_le_sum fun j _ => Nat.cast_le.mpr (Matrix.rank_submatrix_le (T j) u v)
+  refine rank_sum (g := SOSLift.Gadget.bit) (hard_iff.mpr h) label T ?_ hv
+    ((selectorScheme K hl he).weightedRank hl _ (fun _ => zero_le_one) T)
+  intro x y
+  simpa only [Matrix.sum_apply, Matrix.of_apply] using congrArg (fun B => B x y) hs
+
+theorem base_pow {l : ℝ} (hl : 1 < l) (he : l^6 = l+1) : 2 < (√l)^11 := by
+  have h0 : 0 < l := zero_lt_one.trans hl
+  have hx : 4 < l^11 := by
+    apply lt_of_mul_lt_mul_right _ h0.le
+    rw [← pow_succ, show 11+1 = 6*2 by decide, pow_mul, he]
+    nlinarith [sq_pos_of_pos (sub_pos.mpr hl)]
+  have hs : ((√l)^11)^2 = l^11 := by
+    rw [← pow_mul, Nat.mul_comm, pow_mul, Real.sq_sqrt h0.le]
+  nlinarith [pow_nonneg (Real.sqrt_nonneg l) 11]
+
+/-- The selector gives one bit of deterministic communication per eleven
+degrees for every field. -/
+theorem four_bit_communication (K : Type*) [Field K] :
+    CommBound SOSLift.Gadget.bit K (1/11) := by
+  obtain ⟨l,hl,he⟩ := root
+  have h : Weighted SOSLift.Gadget.bit K (√l) :=
+    fun w hw M => (selectorScheme K hl he).weightedRank hl w (fun j => (hw j).le) M
+  have hb : 1 < √l := by nlinarith [Real.sq_sqrt (zero_lt_one.trans hl).le, Real.sqrt_nonneg l]
+  rw [show (1/11 : ℝ) = 1/((11:ℕ):ℝ) by norm_num]
+  exact @TilingBound.communication (Fin 4) (Fin 4) K _ _ _ SOSLift.Gadget.bit (√l)
+    (Weighted.tiling (g := SOSLift.Gadget.bit) (K := K) (b := √l) h) hb 11 (base_pow hl he)
 
 end FourBit.Algebra

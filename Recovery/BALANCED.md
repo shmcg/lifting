@@ -1,6 +1,6 @@
 # Analytic recovery for finite balanced sign gadgets
 
-Start with [Characterization.lean](Lifting/Balanced/Characterization.lean).
+Start with [Characterization.lean](../Lifting/Balanced/Characterization.lean).
 The declaration `Balanced.characterization` proves eight conditions equivalent.
 For the direct comparison of the two central conclusions, see
 `Balanced.positive_iff_sos`.
@@ -12,7 +12,7 @@ Both alphabets are finite and nonempty. The sign $+1$ is represented by
 `false`. All expectations are uniform unless a law is specified.
 For any real matrix $M$ on $X^n\times Y^n$, the function
 `Balanced.profile G M` is exactly the mean of $M$ on each fiber of
-$G^n$. See [Fiber.lean](Lifting/Balanced/Fiber.lean).
+$G^n$. See [Fiber.lean](../Lifting/Balanced/Fiber.lean).
 
 The following are equivalent.
 
@@ -35,7 +35,7 @@ exact weighted SOS expansion exists with a base independent of PSD rank.
 - **Signed.** For any $0<\rho<1$ bounding the operator norm, the weight
   $\rho^{-|S|}$ is valid. The weighted absolute Fourier sum is at most
   $\sqrt{\mathrm{rank}(M)}(\mathbb E M^2)^{1/2}$.
-  [SignedMatrix.lean](Lifting/Balanced/SignedMatrix.lean) also gives a
+  [SignedMatrix.lean](../Lifting/Balanced/SignedMatrix.lean) also gives a
   factorization bound in terms of the maximum Euclidean row norms.
 - **Positive.** For every nonnegative factorization
   $M=\sum_i u_i v_i^\top$, write $P=\sum_i\|u_i\|_p\|v_i\|_p$.
@@ -44,13 +44,13 @@ exact weighted SOS expansion exists with a base independent of PSD rank.
   $\sum_i r^{\mathrm{width}(C_i)}c_i C_i(z)\le P$ for every $z$.
   At each width $d$ a conical junta has Fourier error at most $B r^{-d} P$.
   See `Balanced.exists_positive_fourier_iff_rank` in
-  [PositiveFourier.lean](Lifting/Balanced/PositiveFourier.lean).
+  [PositiveFourier.lean](../Lifting/Balanced/PositiveFourier.lean).
 - **SOS.** For any real PSD factorization $M(x,y)=\mathrm{tr}(A_x B_y)$
   of order $r$ with entries bounded by $L\ge0$, there is a sum of
   squares of root degree strictly below $d$ with Fourier error at most
   $C e^{-cd} r L$. The constants may be chosen using only a strict
   spectral bound. See `Balanced.uniform_sos` in
-  [SOSMain.lean](Lifting/Balanced/SOSMain.lean).
+  [SOSMain.lean](../Lifting/Balanced/SOSMain.lean).
 
 The definitions quantify over all exhibited factorizations. Taking the
 infimum in a bound on a factorization cost is unnecessary for using the
@@ -65,56 +65,43 @@ Given a row, draw a positive and a negative column independently and
 uniformly. Their ordered pair has a swap-invariant marginal law. Its
 conditional expectation operator contracts centered variance by at most
 $1-(1-\rho^2)^2/2$. This is
-[`Gadget.paired_contraction`](Lifting/Balanced/Gap.lean).
-[SOSChannel.lean](Lifting/Balanced/SOSChannel.lean) supplies a stochastic
+[`Gadget.paired_contraction`](../Lifting/Balanced/Gap.lean).
+[SOSChannel.lean](../Lifting/Balanced/SOSChannel.lean) supplies a stochastic
 reverse kernel even on pairs of zero probability.
 For the positive split the proof averages this experiment with its transpose.
 
 For the last SOS cut, start with $V^\top V=S+\eta I$ and set
 $T=V(S+\eta I)^{-1}S$. Then $V^\top T=S$ and
 $(S-T^\top T)+(T-V)^\top(T-V)=\eta I$. Both summands are PSD.
-[The floor removal lemma](Lifting/Balanced/SOSGram.lean) and
-[the last cut](Lifting/Balanced/SOSCut.lean) use this to control the trace
+[The floor removal lemma](../Lifting/Balanced/SOSGram.lean) and
+[the last cut](../Lifting/Balanced/SOSCut.lean) use this to control the trace
 before the final truncation. The interpolation argument is in
-[Interp.lean](Lifting/Balanced/Interp.lean).
+[Interp.lean](../Lifting/Balanced/Interp.lean).
 The general smoothing theorem is `SmoothLift.smoothing_uniform` in
-[SOSEnd.lean](Lifting/Balanced/SOSEnd.lean).
+[SOSEnd.lean](../Lifting/Balanced/SOSEnd.lean).
 
-For a concrete test see [Six.lean](Lifting/Balanced/Six.lean) and
+For a concrete test see [Six.lean](../Lifting/Balanced/Six.lean) and
 `Balanced.six_recovery`. The positive differences are $0,1,3$ modulo
 six. Every two columns share a positive row. No complementary-column
 hypothesis enters the characterization. The opposite case is covered by
-[`Balanced.parity_rectangle`](Lifting/Balanced/SignedParity.lean), which
+[`Balanced.parity_rectangle`](../Lifting/Balanced/SignedParity.lean), which
 realizes $(1+\chi_{[n]})/4$ for every positive length.
 
 ## Build and check
 
-The standalone Lake project uses Lean 4.37.0-rc2 and mathlib revision
-`0c200c9b54fe785fbaeea52be8f47c60245788bc`. With Elan installed, run
-these commands from the unpacked directory.
+Import `Lifting.Balanced` from the main package. To check the statements
+from the repository root, run
 
 ```sh
-lake exe cache get
-lake build
-lake env lean CheckBalanced.lean
-lake env lean --run Replay.lean
+lake build Lifting.Balanced
+lake env lean Recovery/CheckBalanced.lean
 ```
 
-The last command runs [Replay.lean](Replay.lean). It reads the package
-object files, imports the external dependencies once, then sends the package
-declarations to Lean's kernel using the same replay operation as
-`leanchecker`. Like the standard tool it trusts the imported Mathlib
-environment. The replay utility is separate from the proofs.
 The [audit](balanced-audit.txt) records the theorem types and axiom output
 from [CheckBalanced.lean](CheckBalanced.lean). All 22 checks use only
 `propext`, `Classical.choice`, and `Quot.sound`.
 
-To use this alongside the existing lifting project at the same pins,
-copy only the `Lifting/Balanced` directory, `Lifting/Balanced.lean`, and
-`CheckBalanced.lean`. Import `Lifting.Balanced`. The package has its own
-namespaces and does not require changes to the four-bit proofs.
-
-On a POSIX system, after fetching dependencies, `./verify.sh` runs the
-build, compares the current audit to the recorded output, and replays
-the compiled declarations. The local verification used matching cached
-dependencies with the source modules compiled in dependency order.
+Run `./Recovery/verify.sh` to compare all five audits and replay the
+recovery declarations in Lean's kernel. [Replay.lean](Replay.lean) imports
+the external dependencies once and uses the same replay operation as
+`leanchecker`.
