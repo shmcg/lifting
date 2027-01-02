@@ -3,7 +3,7 @@ import Lifting.PHCC
 /-!
 # Symmetric AND lifts
 
-Check the statements in the README using only the public import. The
+Check the statements in THEOREMS.md using only the public import. The
 circuit substitution needs no geometric assumptions. The converse uses
 tensor prices in characteristics two and three.
 -/

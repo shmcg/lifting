@@ -36,7 +36,7 @@ The two approximation bounds apply to functions taking values in $[0,1]$, even a
 | Simultaneous recovery | [Shared-factor SoS, local search and conical-list obstruction](THEOREMS.md#simultaneous-four-bit-recovery) |
 | Search problems | [End of Line and End of Potential Line](Lifting/Lines/README.md) · [Fixed-label PPP hierarchy](Lifting/Collision/README.md) |
 | LPs and SDPs | [Fixed-scope CSPs and the Max-Cut tradeoff](Recovery/STRENGTHENING.md) · [Max 3-XOR](THEOREMS.md#max-3-xor) |
-| Communication hierarchies | [Symmetric AND lifts](THEOREMS.md#symmetric-and-lifts) · [Fixed-budget separations](Lifting/Hierarchy/README.md) · [Arthur–Merlin protocols](Lifting/AM/README.md) |
+| Communication hierarchies | [Symmetric AND lifts](Lifting/PHCC/README.md) · [Fixed-budget separations](Lifting/Hierarchy/README.md) · [Arthur–Merlin protocols](Lifting/AM/README.md) |
 | Rational rank | [AND decision trees and deterministic protocols](RationalRank/README.md) |
 
 **Scope of the proofs.** The symmetric AND classification assumes tensor prices in characteristics two and three. The fixed-budget separations assume Walsh rigidity. The exponential fixed-scope CSP bounds in the number of variables take the Barak–Chan–Kothari gap as input. The [theorem index](THEOREMS.md) records the hypotheses and links to the Lean statements.
