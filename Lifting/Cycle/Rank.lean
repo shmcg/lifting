@@ -1,6 +1,6 @@
 module
 public import Lifting.Cycle.Expansion
-public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Lifting.Rank
 public import Mathlib.Analysis.Real.Sqrt
 
 /-! # Simultaneous weighted recovery from a local scheme
@@ -18,17 +18,8 @@ variable {K : Type*} [Field K]
 
 theorem decompose {U V : Type*} [Fintype U] [Fintype V] (M : Matrix U V K) :
     ∃ (u : Fin M.rank → U → K) (v : Fin M.rank → V → K),
-      ∀ x y, M x y = ∑ i, u i x * v i y := by
-  classical
-  rw [← M.finrank_span_range_col]
-  let W := Submodule.span K (Set.range M.col)
-  let B := Module.finBasis K W
-  let c (y : V) : W := ⟨M.col y, Submodule.subset_span (Set.mem_range_self y)⟩
-  refine ⟨fun i => (B i).val, fun i y => B.repr (c y) i, ?_⟩
-  intro x y
-  have h := congrArg (fun z : W => (z.val : U → K) x) (B.sum_repr (c y))
-  simpa only [Submodule.coe_sum, Finset.sum_apply, Submodule.coe_smul_of_tower,
-    Pi.smul_apply, smul_eq_mul, mul_comm] using! h.symm
+      ∀ x y, M x y = ∑ i, u i x * v i y :=
+  Lifting.rank_decomposition M
 
 variable {X Y N J : Type*} [Fintype X] [Fintype Y] [Fintype N] [DecidableEq N]
   [Fintype J] {g : X → Y → Bool} {l : ℝ}

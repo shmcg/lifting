@@ -2,7 +2,7 @@ module
 
 public import Lifting.Balanced.Signed
 public import Mathlib.Tactic.LinearCombination
-public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Lifting.Rank
 
 @[expose] public section
 
@@ -55,17 +55,8 @@ private theorem rank_le_one [Nonempty X] [Nonempty Y] (G : Gadget X Y)
   let i := Classical.arbitrary X
   let j := Classical.arbitrary Y
   have hm : ∃ (u : Fin M.rank → X → ℝ) (v : Fin M.rank → Y → ℝ),
-      ∀ x y, G.g x y = ∑ k, u k x * v k y := by
-    rw [← M.finrank_span_range_col]
-    let V := Submodule.span ℝ (Set.range M.col)
-    let B := Module.finBasis ℝ V
-    let c (y : Y) : V := ⟨M.col y, Submodule.subset_span (Set.mem_range_self y)⟩
-    refine ⟨fun k => (B k).val, fun k y => B.repr (c y) k, ?_⟩
-    intro x y
-    have h := congrArg (fun z : V => (z.val : X → ℝ) x) (B.sum_repr (c y))
-    simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower] at h
-    rw [Finset.sum_apply] at h
-    simpa only [Pi.smul_apply, smul_eq_mul, mul_comm] using! h.symm
+      ∀ x y, G.g x y = ∑ k, u k x * v k y :=
+    Lifting.rank_decomposition M
   refine base_factor G i j ?_
   have hm' : M.rank = 0 ∨ M.rank = 1 := Nat.le_one_iff_eq_zero_or_eq_one.mp hr
   rcases hm' with hr'|hr' <;> rw [hr'] at hm <;> obtain ⟨u,v,huv⟩ := hm <;>

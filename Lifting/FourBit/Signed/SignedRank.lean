@@ -1,7 +1,7 @@
 module
 
 public import Lifting.FourBit.Signed.Signed
-public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Lifting.Rank
 
 /-! Matrix-rank forms of signed recovery and the parity application. -/
 
@@ -17,21 +17,14 @@ variable {n : ℕ}
 
 open Finset in
 theorem rank_decompose {X Y : Type} [Fintype X] [Fintype Y] (M : Matrix X Y ℝ) :
-    ∃ (u : Fin M.rank → X → ℝ) (v : Fin M.rank → Y → ℝ), ∀ x y, M x y = ∑ i, u i x * v i y := by
-  classical
-  rw [← M.finrank_span_range_col]
-  let V := Submodule.span ℝ (Set.range M.col)
-  let B := Module.finBasis ℝ V
-  let c (y : Y) : V := ⟨M.col y, Submodule.subset_span (Set.mem_range_self y)⟩
-  refine ⟨fun i => (B i).val, fun i y => B.repr (c y) i, ?_⟩
-  intro x y
-  have h := congrArg (fun z : V => (z.val : X → ℝ) x) (B.sum_repr (c y))
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower] at h
-  rw [Finset.sum_apply] at h
-  simpa only [Pi.smul_apply, smul_eq_mul, mul_comm] using! h.symm
+    ∃ (u : Fin M.rank → X → ℝ) (v : Fin M.rank → Y → ℝ), ∀ x y, M x y = ∑ i, u i x * v i y :=
+  Lifting.rank_decomposition M
 
-private lemma represent (M : Matrix (Word n) (Word n) ℝ) (hne : M ≠ 0) :
-    Nonempty (Fin M.rank) ∧ ∃ U : Frame (Word n) (Fin M.rank), ∀ x y, M x y = score U x y := by
+/-- Pull a rank factorization back along the two input maps. Padding with
+unused coordinates lets rectangular selectors use the same square frame. -/
+theorem represent {X Y Z : Type} [Fintype X] [Fintype Y]
+    (M : Matrix X Y ℝ) (hne : M ≠ 0) (row : Z → X) (col : Z → Y) :
+    Nonempty (Fin M.rank) ∧ ∃ U : Frame Z (Fin M.rank), ∀ x y, M (row x) (col y) = score U x y := by
   obtain ⟨A,B,h⟩ := rank_decompose M
   constructor
   · by_contra he
@@ -39,7 +32,7 @@ private lemma represent (M : Matrix (Word n) (Word n) ℝ) (hne : M ≠ 0) :
     apply hne
     ext x y
     simp only [h, Finset.univ_eq_empty, Finset.sum_empty, Matrix.zero_apply]
-  · exact ⟨(fun x i => A i x, fun y i => B i y), h⟩
+  · exact ⟨(fun x i => A i (row x), fun y i => B i (col y)), fun x y => h _ _⟩
 
 /-- Every nonzero real score matrix gives a sign-preserving realization in
 its rank dimension, with an inverse-rank second moment and all Fourier bounds. -/
@@ -49,8 +42,8 @@ theorem matrixRecovery (M : Matrix (Word n) (Word n) ℝ) (hne : M ≠ 0) :
       (∀ x y, |score V x y| ≤ 1) ∧
       (1 ≤ (M.rank : ℝ) * 𝔼 z, recover (fun x y => (score V x y)^2) z) ∧
       ∀ k : ℕ, mass (recover (fun x y => (score V x y)^k)) ≤ 1 := by
-  obtain ⟨hn,U,hu⟩ := represent M hne
-  have := hn
+  obtain ⟨hn,U,hu⟩ := represent M hne id id
+  simp only [id_eq] at hu
   simpa only [hu, Fintype.card_fin] using signedRecovery U
 
 /-- Matrix-rank form of the parity lower bound, including the empty mask. -/
@@ -60,8 +53,8 @@ theorem parityRank (s : Mask n) (M : Matrix (Word n) (Word n) ℝ)
   have hne : M ≠ 0 := by
     intro hzero
     simpa [hzero] using h default default
-  obtain ⟨hn,U,hu⟩ := represent M hne
-  have := hn
+  obtain ⟨hn,U,hu⟩ := represent M hne id id
+  simp only [id_eq] at hu
   simp_rw [hu] at h
   simpa using parity s U h
 
@@ -78,8 +71,8 @@ theorem matrixPair (f : Mask n → ℝ) (hf : ∀ z, f z ≠ 0 → f z = 1 ∨ f
     intro hzero
     have h' := h (sampleWord default z default) default (by rwa [word_sampleWord])
     simp [hzero] at h'
-  obtain ⟨hn,U,hu⟩ := represent M hm
-  have := hn
+  obtain ⟨hn,U,hu⟩ := represent M hm id id
+  simp only [id_eq] at hu
   simp_rw [hu] at h
   simpa only [Fintype.card_fin] using twoMoments f hf U h
 

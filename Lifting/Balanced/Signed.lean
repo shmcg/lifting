@@ -60,7 +60,8 @@ lemma fourier_profile (G : Gadget X Y)
   rw [← prod_filter]
   simp
 
-private def mask (n : ℕ) : Word n ≃ Finset (Fin n) where
+/-- Index subsets of coordinates by their Boolean indicator words. -/
+def mask (n : ℕ) : Word n ≃ Finset (Fin n) where
   toFun s := univ.filter fun i => s i
   invFun t i := decide (i ∈ t)
   left_inv s := by funext i; simp
@@ -256,6 +257,50 @@ theorem recovery [Nonempty X] {G : Gadget X Y} {l : ℝ}
   simp only [coeff, h, sum_mul, expect_sum_comm]
   exact abs_sum_le_sum_abs _ _
 
+variable [Nonempty X] {G : Gadget X Y} {l : ℝ}
+
+/-- The Hilbert factorization form of the estimate. -/
+theorem factor_bound (hl : 0 ≤ l) (hs : Spectral G l) {ι : Type} [Fintype ι]
+    (M : (Fin n → X) → (Fin n → Y) → ℝ)
+    (u : ι → (Fin n → X) → ℝ) (v : ι → (Fin n → Y) → ℝ)
+    (h : ∀ x y, M x y = ∑ i, u i x * v i y) :
+    weightedMass l (profile G M) ≤
+      √(𝔼 x, ∑ i, u i x ^ 2) * √(𝔼 y, ∑ i, v i y ^ 2) := by
+  rw [expect_sum_comm, expect_sum_comm]
+  exact (recovery hl hs M u v h).trans (Real.sum_sqrt_mul_sqrt_le univ
+    (fun i => expect_nonneg (fun _ _ => sq_nonneg _))
+    (fun i => expect_nonneg (fun _ _ => sq_nonneg _)))
+
+/-- Taking the infimum over all such bounds yields the γ₂ estimate. -/
+theorem gamma_bound [Nonempty Y] (hl : 0 ≤ l) (hs : Spectral G l) {ι : Type} [Fintype ι]
+    (M : (Fin n → X) → (Fin n → Y) → ℝ)
+    (u : ι → (Fin n → X) → ℝ) (v : ι → (Fin n → Y) → ℝ)
+    (h : ∀ x y, M x y = ∑ i, u i x * v i y)
+    {A B : ℝ} (hu : ∀ x, ∑ i, u i x ^ 2 ≤ A) (hv : ∀ y, ∑ i, v i y ^ 2 ≤ B) :
+    weightedMass l (profile G M) ≤ √A * √B := by
+  apply (factor_bound hl hs M u v h).trans
+  exact mul_le_mul (Real.sqrt_le_sqrt (expect_le univ_nonempty fun x _ => hu x))
+    (Real.sqrt_le_sqrt (expect_le univ_nonempty fun y _ => hv y))
+    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+
+/-- Every entrywise power of a unit-ball factorization has weighted Fourier
+mass at most one, with the same gain as the original gadget. -/
+theorem moments [Nonempty Y] (hl : 0 ≤ l) (hs : Spectral G l) {ι : Type} [Fintype ι]
+    (M : (Fin n → X) → (Fin n → Y) → ℝ)
+    (u : ι → (Fin n → X) → ℝ) (v : ι → (Fin n → Y) → ℝ)
+    (h : ∀ x y, M x y = ∑ i, u i x * v i y)
+    (hu : ∀ x, ∑ i, (u i x)^2 ≤ 1) (hv : ∀ y, ∑ i, (v i y)^2 ≤ 1) (k : ℕ) :
+    weightedMass l (profile G (fun x y => M x y ^ k)) ≤ 1 := by
+  let lift {Z : Type} (U : ι → Z → ℝ) (t : Fin k → ι) (x : Z) := ∏ j, U (t j) x
+  have hpow (x y) : M x y ^ k = ∑ t, lift u t x * lift v t y := by
+    simp only [lift, ← prod_mul_distrib, ← Fintype.prod_sum (fun _ : Fin k => fun i => u i x * v i y),
+      prod_const, card_univ, Fintype.card_fin, h]
+  have hunit {Z : Type} (U : ι → Z → ℝ) (hU : ∀ x, ∑ i, (U i x)^2 ≤ 1) (x : Z) :
+      ∑ t, (lift U t x)^2 ≤ 1 := by
+    simp only [lift, ← prod_pow, ← Fintype.prod_sum (fun _ : Fin k => fun i => (U i x)^2),
+      prod_const, card_univ, Fintype.card_fin]
+    exact pow_le_one₀ (sum_nonneg fun _ _ => sq_nonneg _) (hU x)
+  simpa using gamma_bound hl hs _ _ _ hpow (hunit u hu) (hunit v hv)
+
 end Signed
 end Balanced
-

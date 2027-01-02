@@ -1,6 +1,7 @@
 module
 
 public import Lifting.FourBit.Signed.SignedRank
+public import Lifting.Balanced.SOSBasic
 
 /-!
 # Two measures for sign-rank lower bounds
@@ -22,39 +23,12 @@ open scoped BigOperators
 
 variable {n : ℕ}
 
-/-- Uniform Fourier coefficient of a function on the logical cube. -/
-def fourier (f : Mask n → ℝ) (s : Mask n) := 𝔼 z, f z * character s z
-
-/-- Fourier mass with gain `γ` in each active coordinate. At `√2` this is `mass`. -/
-def weightedMass (γ : ℝ) (P : Mask n → ℝ) : ℝ :=
-  ∑ s, γ ^ weight s * |fourier P s|
-
-private lemma delta (z y : Mask n) :
-    ∑ s, character s z * character s y =
-      if z = y then (Fintype.card (Mask n) : ℝ) else 0 := by
-  let f := fun (i : Fin n) (b : Bool) =>
-    (if b then (if z i then (1 : ℝ) else -1) else 1) *
-    (if b then (if y i then (1 : ℝ) else -1) else 1)
-  have hf (i : Fin n) : ∑ b, f i b = if z i = y i then 2 else 0 := by
-    rw [Fintype.sum_bool]
-    unfold f
-    cases z i <;> cases y i <;> norm_num
-  simp only [character, ← prod_mul_distrib]
-  change (∑ s : Mask n, ∏ i, f i (s i)) = _
-  rw [← Fintype.prod_sum f]
-  simp_rw [hf]
-  split
-  · next h => subst y; simp [Mask]
-  · next h =>
-    obtain ⟨i,hi⟩ := Function.ne_iff.mp h
-    apply prod_eq_zero (mem_univ i)
-    exact ite_eq_right hi
-
 theorem inversion (f : Mask n → ℝ) (z : Mask n) :
     ∑ s, fourier f s * character s z = f z := by
-  simp only [fourier, expect_mul, ← expect_sum_comm, mul_assoc, ← mul_sum, delta]
-  rw [Fintype.expect_eq_sum_div_card]
-  simp [mul_ite]
+  conv_rhs => rw [← Balanced.Swap.inversion f z, ← (Balanced.Signed.mask n).sum_comp]
+  refine sum_congr rfl fun s _ => ?_
+  rw [fourier_eq, character_eq, mul_mul_mul_comm, ← mul_pow]
+  simp
 
 private theorem pair_expansion (a P : Mask n → ℝ) :
     ∑ z, a z * P z = ∑ s, fourier P s * ∑ z, a z * character s z := by

@@ -37,17 +37,10 @@ theorem thresholdRank {n d : ℕ} {T : Finset ℕ} (f : ℕ → ℝ)
     hf _ ((Nat.add_le_add_left (weight_le z) a).trans ha)
   have hne : ∃ z, F z ≠ 0 := by
     obtain ⟨w,hw⟩ := card_pos.mp (show 0 < S.card by omega)
-    obtain ⟨R,_,hR⟩ := exists_subset_card_eq
-      (show w ≤ (univ : Finset (Fin (n/9))).card by simpa using htS w hw)
-    refine ⟨fun i => decide (i ∈ R), ?_⟩
-    have hw' : weight (fun i => decide (i ∈ R)) = w := by
-      simpa only [weight, decide_eq_true_eq, filter_mem_eq_inter, univ_inter] using hR
+    obtain ⟨z,hz⟩ := word_of_weight (htS w hw)
     obtain ⟨σ,hσ,he⟩ := hg
-    have hn : σ ≠ 0 := by rintro rfl; norm_num at hσ
-    unfold F
-    dsimp only at he
-    rw [hw', he w hw]
-    exact mul_ne_zero hn (pow_ne_zero _ (by norm_num))
+    refine ⟨z, abs_ne_zero.mp ?_⟩
+    simp [F, hz, he w hw, abs_mul, abs_pow, hσ]
   have hsub (x y) : F (selWord x y) ≠ 0 →
       0 < F (selWord x y) * M.submatrix u v x y := by
     simpa only [F, Matrix.submatrix_apply, huv] using h (u x) (v y)

@@ -1,2 +1,2 @@
-Replaying 3644 declarations from 189 modules.
+Replaying 3647 declarations from 191 modules.
 Lean kernel replay passed.

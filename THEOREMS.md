@@ -174,7 +174,7 @@ $$
 \operatorname{signrank}(f\circ G^n)\ge 2^{\lfloor d/9\rfloor}.
 $$
 
-For $d>0$, the [rank is also at least two](Lifting/FourBit/Signed/ThresholdDegree.lean#L159). The [simulation](Lifting/FourBit/Signed/Threshold.lean#L27) groups nine coordinates to simulate a nine-address selector while fixing the Hamming weight contributed by the other outputs. The [layer interpolation argument](Lifting/FourBit/Signed/Interpolate.lean#L132) then applies to this selector. For a [larger $252\times192$ gadget](https://shmcg.github.io/papers/recovery-theorems.pdf#page=2), the sign-rank bound is $(\sqrt{84}-1)^d$.
+For $d>0$, the [rank is also at least two](Lifting/FourBit/Signed/ThresholdDegree.lean#L159). The [simulation](Lifting/FourBit/Signed/Threshold.lean#L27) groups nine coordinates to simulate a nine-address selector while fixing the Hamming weight contributed by the other outputs. The [balanced recovery theorem](Lifting/Balanced/Signed.lean#L288) gives control of both moments with [Fourier gain $3$](Lifting/FourBit/Signed/Nine.lean#L54), which is enough for [layer interpolation](Lifting/FourBit/Signed/Interpolate.lean#L132). For a [larger $252\times192$ gadget](https://shmcg.github.io/papers/recovery-theorems.pdf#page=2), the sign-rank bound is $(\sqrt{84}-1)^d$.
 
 ### Real communication
 
@@ -232,7 +232,7 @@ The DAG reads only a fixed set of at most $(2s\,2^b)^{8499}$ coordinates. Each s
 
 Let $f_n(z)=F_n(\lvert z\rvert)$ and $M_f(x,y)=f_n(x\wedge y)$. Here $\mathrm{PH}^{\mathrm{cc}}$ uses constant-depth, quasipolynomial-size circuits over rectangle tests, and $\mathrm{AC}^0$ uses constant-depth, polynomial-size Boolean circuits with unbounded fan-in. Both models are nonuniform.
 
-**Assuming [tensor prices](Lifting/PHCC.lean#L1483-L1490) in characteristics two and three**, the [classification](Lifting/PHCC.lean#L6554) and [second-level theorem](Lifting/PHCC.lean#L7272) give
+**Assuming [tensor prices](Lifting/PHCC.lean#L1475-L1482) in characteristics two and three**, the [classification](Lifting/PHCC.lean#L6546) and [second-level theorem](Lifting/PHCC.lean#L7264) give
 
 $$
 M_f\in\mathrm{PH}^{\mathrm{cc}}
@@ -240,9 +240,9 @@ M_f\in\mathrm{PH}^{\mathrm{cc}}
 \quad\Longleftrightarrow\quad M_f\in\Sigma_2^{\mathrm{cc}}\cap\Pi_2^{\mathrm{cc}}.
 $$
 
-Equivalently, for some polylogarithmic $u$ and all sufficiently large $n$, the [weight profile](Lifting/PHCC.lean#L3051) is constant on $[u(n),n-u(n)]$. Disjointness has this property. Parity and majority of the intersection do not.
+Equivalently, for some polylogarithmic $u$ and all sufficiently large $n$, the [weight profile](Lifting/PHCC.lean#L3043) is constant on $[u(n),n-u(n)]$. Disjointness has this property. Parity and majority of the intersection do not.
 
-For a prime $p$, the [quantitative theorem](Lifting/PHCC.lean#L11299) assumes `PHCC.Geometry p` and bounds probabilistic degree by $C_p\log_2(1+\mathrm{prank}_p(M_f))$, with error $1/3$ on both sides. [Paper](https://shmcg.github.io/papers/simpler-phcc.pdf) · [Lean checks](CheckPHCC.lean)
+For a prime $p$, the [quantitative theorem](Lifting/PHCC.lean#L11291) assumes `PHCC.Geometry p` and bounds probabilistic degree by $C_p\log_2(1+\mathrm{prank}_p(M_f))$, with error $1/3$ on both sides. [Paper](https://shmcg.github.io/papers/simpler-phcc.pdf) · [Lean checks](CheckPHCC.lean)
 
 ### Fixed-budget separations
 

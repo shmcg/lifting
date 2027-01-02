@@ -62,7 +62,7 @@ deterministic binary protocol with an answer at each leaf.
   [Selection](../FourBit/Algebra/Selection.lean#L70) accepts factors that depend on the row or
   column label, so each side can use its own input map directly.
 * [Expansion.lean](Expansion.lean#L149) transfers the selected weights to the gadget and expands
-  all rank-one products. [Rank.lean](Rank.lean#L101) combines their coefficients for rectangular
+  all rank-one products. [Rank.lean](Rank.lean#L92) combines their coefficients for rectangular
   matrices and bounds the resulting degrees. [Recovery.lean](Recovery.lean) applies these
   results to cycles in either orientation.
 * [Degree.lean](Degree.lean#L61) groups repeated labels and relates shifted and ordinary monomials.

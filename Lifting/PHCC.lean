@@ -7,7 +7,7 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Lifting.Rank
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -912,16 +912,8 @@ omit [Fintype Y] in
 /-- Expand each column in a basis of the column space. -/
 theorem rk_decompose (A : Matrix X Y K) :
     ∃ (u : Fin A.rank → X → K) (v : Fin A.rank → Y → K),
-      ∀ x y, A x y = ∑ i, u i x * v i y := by
-  let V := Submodule.span K (Set.range A.col)
-  let b := Module.finBasisOfFinrankEq K V A.finrank_span_range_col
-  let a : Y → V := fun y => ⟨A.col y, Submodule.subset_span (Set.mem_range_self y)⟩
-  refine ⟨fun i => (b i).val, fun i y => b.repr (a y) i, ?_⟩
-  intro x y
-  let ev := (LinearMap.proj x : (X → K) →ₗ[K] K).comp V.subtype
-  have he := congrArg (fun z : V => ev z) (b.sum_repr (a y))
-  simp only [map_sum, map_smul, smul_eq_mul, mul_comm] at he
-  exact he.symm
+      ∀ x y, A x y = ∑ i, u i x * v i y :=
+  Lifting.rank_decomposition A
 
 omit [Fintype X] in
 theorem rk_bound (A : Matrix X Y K) (u : ι → X → K) (v : ι → Y → K)

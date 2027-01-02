@@ -14,7 +14,7 @@ The [selector base](Algebra.lean#L40) $\sqrt{\ell}\approx 1.065234$ is [strictly
 ## Proof
 
 1. The [selector instance](AlgebraRecovery.lean#L18) of the [shared scheme](../../Cycle/Scheme.lean) uses a [four-term identity](Algebra.lean#L124). Every term other than term zero [gains a factor of at least $\ell$](Algebra.lean#L135) in the product of the marginal weights. Only terms 2 and 3 contain $z-1$, so the number of coordinates with nonzero term index bounds the monomial width.
-2. [Projection](../../Cycle/Projection.lean#L61) and [expansion](../../Cycle/Expansion.lean#L149) give one product weight normalized on every fiber. The [matrix expansion](../../Cycle/Rank.lean#L101) retains the coefficients. For nonnegative prices $w_j$, each nonzero [shifted monomial](AlgebraRank.lean#L25) of width $k$ in the recovered profile of $M_j$ satisfies $w_j^2\ell^k\le(\sum_i w_i\operatorname{rank}_K M_i)^2$.
+2. [Projection](../../Cycle/Projection.lean#L61) and [expansion](../../Cycle/Expansion.lean#L149) give one product weight normalized on every fiber. The [matrix expansion](../../Cycle/Rank.lean#L92) retains the coefficients. For nonnegative prices $w_j$, each nonzero [shifted monomial](AlgebraRank.lean#L25) of width $k$ in the recovered profile of $M_j$ satisfies $w_j^2\ell^k\le(\sum_i w_i\operatorname{rank}_K M_i)^2$.
 3. [Reindexing the selector](Lifting.lean#L15) puts the identity on the same table as the analytic recovery proofs. With unit prices, the [common rank argument](../../Cycle/Lifting.lean#L38) groups tiles by answer and uses the [equivalence of the two degree conventions](../../Cycle/Degree.lean#L133).
 
 Run `lake build --wfail --iofail Lifting.FourBit.Algebra.Lifting` from the repository root. The main declarations are in `FourBit.Algebra`.

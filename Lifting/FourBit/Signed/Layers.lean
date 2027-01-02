@@ -3,7 +3,7 @@ module
 public import Lifting.FourBit.Signed.TwoTests
 public import Lifting.FourBit.Signed.Distances
 public import Lifting.FourBit.Signed.Difference
-public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Finite differences of layer averages
@@ -27,18 +27,11 @@ def layer (P : Mask n → ℝ) (w : ℕ) : ℝ := layerSum P w / (n.choose w : �
 
 lemma countLayer (n w : ℕ) :
     layerSum (fun _ : Mask n => 1) w = (n.choose w : ℝ) := by
-  induction n generalizing w with
-  | zero =>
-    cases w <;> simp [layerSum, weight, Nat.choose]
-  | succ n ih =>
-    unfold layerSum at *
-    rw [← (Fin.consEquiv (n := n) (fun _ => Bool)).sum_comp, Fintype.sum_prod_type,
-      Fintype.sum_bool]
-    change (∑ z : Mask n, if weight (Fin.cons true z) = w then (1 : ℝ) else 0) +
-      (∑ z : Mask n, if weight (Fin.cons false z) = w then (1 : ℝ) else 0) = _
-    cases w <;> simp only [weight_cons_true, weight_cons_false, Nat.succ_ne_zero, ite_false,
-      Nat.succ.injEq, sum_const_zero, zero_add, ih, Nat.choose_zero_right,
-      Nat.choose_succ_succ, Nat.cast_add]
+  unfold layerSum
+  rw [← (Balanced.Signed.mask n).symm.sum_comp]
+  simp_rw [weight_mask]
+  rw [← sum_filter, ← powerset_univ, ← powersetCard_eq_filter]
+  simp [card_powersetCard]
 
 lemma meanLayer (P : Mask n → ℝ) : (𝔼 z : Mask n, layer P (weight z)) = 𝔼 z, P z := by
   have hs (F : Mask n → ℝ) :

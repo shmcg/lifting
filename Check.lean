@@ -104,6 +104,10 @@ end
 #print axioms Lifting.Lines.Grid.Variant.wide_real
 
 -- Lift threshold degree to sign rank on four bits for partial symmetric functions
+#print axioms Lifting.rank_decomposition
+#print axioms Balanced.Signed.moments
+#print axioms FourBit.Signed.selector_spectral
+#print axioms FourBit.Signed.framePair
 #print axioms FourBit.Signed.matrixRecovery
 #print axioms FourBit.Signed.twoTestRank
 #print axioms FourBit.Signed.parityRank

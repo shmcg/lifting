@@ -21,6 +21,15 @@ open scoped BigOperators
 
 variable {n : ℕ}
 
+theorem weight_mask (s : Finset (Fin n)) :
+    weight ((Balanced.Signed.mask n).symm s) = s.card :=
+  congrArg Finset.card ((Balanced.Signed.mask n).apply_symm_apply s)
+
+theorem word_of_weight {t : ℕ} (ht : t ≤ n) : ∃ z : Mask n, weight z = t := by
+  obtain ⟨s, _, hs⟩ := exists_subset_card_eq
+    (show t ≤ (univ : Finset (Fin n)).card by simpa using ht)
+  exact ⟨(Balanced.Signed.mask n).symm s, (weight_mask s).trans hs⟩
+
 theorem weight_le (z : Mask n) : weight z ≤ n := by
   simpa [weight] using (card_filter_le (s := (univ : Finset (Fin n))) (p := fun i => z i = true))
 

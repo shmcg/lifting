@@ -16,7 +16,7 @@ The selected weights can have arbitrary gaps. Lean represents the layer profile 
 
 1. **Find a short interval.** Set $m=\lfloor n/9\rfloor$. Partition the possible weights into at most nine consecutive intervals, each containing at most $m+1$ weights. One contains at least $1+\lfloor d/9\rfloor$ selected layers. [Extend that interval](Knots.lean) to $[a,a+m]$ inside $[0,n]$.
 2. **Restrict the matrix.** [Each block of nine coordinates](Simulation.lean) implements one [nine-address selector](Selector.lean). Alice stores a constant sign and one data bit in each coordinate. Bob selects one data bit and sets the remaining outputs. The inactive and padding coordinates contribute exactly $a$ to the weight, so a virtual input of weight $w$ lands on layer $a+w$. Restricting rows and columns cannot increase rank.
-3. **Recover two moments.** [Normalization](Signed.lean) preserves all required strict signs. The [nine-address selector](Nine.lean) has nine orthogonal data projections. This gives Fourier gain three, enough to pay for interpolation. From a rank-$r$ realization of the shifted profile $F(w)=f(a+w)$, the theorem recovers functions $P,Q$ on the $m$-cube satisfying
+3. **Recover two moments.** [Normalization](Signed.lean#L421) preserves all required strict signs. A row of the transposed selector reads one singleton Fourier coefficient, up to sign. Averaging its square over the nine addresses divides the sum of those squares by nine. Multiplying the transform by three cancels this factor. [Parseval](Nine.lean#L54) bounds the sum together with the squared mean, so the [common two-moment theorem](Signed.lean#L480) applies with gain $3$. From a rank-$r$ realization of the shifted profile $F(w)=f(a+w)$, the theorem recovers functions $P,Q$ on the $m$-cube satisfying
 
 $$
 \sum_S 3^{\lvert S\rvert}\lvert\widehat P(S)\rvert\le 1,\qquad
@@ -34,9 +34,13 @@ For $k+1$ alternating weights, [interpolation](Interpolate.lean) yields $2^k\mat
 - [Divided differences](Difference.lean) reduce an arbitrary knot set to consecutive knots. The [character estimate](CharacterBound.lean) then combines the finite difference bound with the Fourier weights.
 - [Lagrange interpolation](Lagrange.lean) expresses the error by one further divided difference. For the Hamming weight $W$ of a uniformly random word and any set $T$ of $j$ distinct weights, [the distance estimate](Distances.lean) gives $\mathbb E\prod_{t\in T}\lvert W-t\rvert\le m^{\underline j}/2^j$, using the falling factorial. This bounds both the interpolation weights and the mean remainder.
 
-## Other consequences of signed recovery
+## Signed recovery for both selectors
 
-For the four-bit selector itself, [matrixRecovery](SignedRank.lean) controls every entrywise power of a single normalized realization with Fourier gain $\sqrt{2}$. [Parity on $k$ coordinates](SignedRank.lean) has sign rank at least $2^{k/2}$. For general promises, [twoTestRank](TwoTests.lean) gives a lower bound from the Fourier biases of a nonnegative measure on the promise and a signed measure of total mass one dominated by it.
+Both proofs apply [balanced recovery for entrywise powers](../../Balanced/Signed.lean#L288) to [one normalized realization](Signed.lean#L440). The [variance bound](Signed.lean#L85) gives gain $\sqrt{2}$ for the four-bit selector. The [nine-address proof](Nine.lean#L98) pads each alphabet with an unused copy of the other. This makes the matrix square without increasing the factorization dimension.
+
+Signed recovery assigns sign $+1$ to true, while the balanced gadget API assigns $-1$. For a mask with support $S$, [switching conventions](Signed.lean#L64) multiplies both the character and its Fourier coefficient by $(-1)^{|S|}$. This preserves [weighted Fourier mass](Signed.lean#L77) and [Fourier inversion](TwoTests.lean#L26).
+
+For the four-bit selector, [matrix recovery](SignedRank.lean#L39) implies that [parity on $k$ coordinates](SignedRank.lean#L50) has sign rank at least $2^{k/2}$. For general promises, [twoTestRank](TwoTests.lean) gives a lower bound from the Fourier biases of a nonnegative measure on the promise and a signed measure of total mass one dominated by it.
 
 ## Verification
 

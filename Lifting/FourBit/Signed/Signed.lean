@@ -1,6 +1,7 @@
 module
 
-public import Lifting.FourBit.Gadget
+public import Lifting.FourBit.Selector
+public import Lifting.Balanced.Fiber
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Fintype.BigOperators
@@ -13,8 +14,9 @@ public import Mathlib.Tactic.FieldSimp
 # Signed recovery for the masked two-address gadget
 
 Alice's rows are ++, +−, −+, −−. Bob's columns are +x₀, +x₁, −x₁, −x₀.
-Fourier coefficients use uniform expectations, and a character on k coordinates
-is charged (√2)^k.
+Both selectors use the balanced spectral estimate. Conversion between the
+two character conventions preserves absolute Fourier coefficients. The
+four-bit gain is √2 and the nine-address gain is 3.
 
 * `recovery` bounds the recovered Fourier mass for any real factorization.
 * `moments` bounds every entrywise power of a unit-ball factorization.
@@ -35,166 +37,77 @@ open scoped BigOperators
 
 abbrev Word (n : ℕ) := Fin n → Fin 4
 abbrev Mask (n : ℕ) := Fin n → Bool
+section
 variable {n : ℕ}
 
 /-- Uniform conditional expectation, via the bijective sampler on each fiber. -/
-def recover (M : Word n → Word n → ℝ) (z : Mask n) : ℝ :=
-  𝔼 y : Word n, 𝔼 e : Mask n, M (sampleWord y z e) y
+def recover (M : Word n → Word n → ℝ) : Mask n → ℝ :=
+  SOSLift.fiber M
 
 def character (s z : Mask n) : ℝ :=
   ∏ i, if s i then (if z i then (1 : ℝ) else -1) else 1
 
 def weight (s : Mask n) : ℕ := (univ.filter fun i => s i).card
 
+/-- Uniform Fourier coefficient of a function on the logical cube. -/
+def fourier (f : Mask n → ℝ) (s : Mask n) := 𝔼 z, f z * character s z
+
+/-- Fourier mass with gain `γ` in each active coordinate. At `√2` this is `mass`. -/
+def weightedMass (γ : ℝ) (P : Mask n → ℝ) : ℝ :=
+  ∑ s, γ ^ weight s * |fourier P s|
+
 /-- Weighted Fourier ℓ₁ norm on the logical cube. -/
-def mass (P : Mask n → ℝ) : ℝ :=
-  ∑ s : Mask n, (√2) ^ weight s * |𝔼 z, P z * character s z|
+def mass (P : Mask n → ℝ) : ℝ := weightedMass (√2) P
+
+/-- The signed convention assigns +1 to true. The balanced convention assigns
+−1, introducing one minus sign for each selected coordinate. -/
+theorem character_eq (s z : Mask n) :
+    character s z = (-1 : ℝ) ^ weight s * Balanced.chi (Balanced.Signed.mask n s) z := by
+  unfold character weight Balanced.chi
+  rw [← prod_const]
+  change _ = _ * ∏ i ∈ univ.filter (fun i => s i), Balanced.sgn (z i)
+  rw [← prod_mul_distrib, prod_filter]
+  refine prod_congr rfl fun i _ => ?_
+  cases s i <;> cases z i <;> simp [Balanced.sgn]
+
+theorem fourier_eq (f : Mask n → ℝ) (s : Mask n) :
+    fourier f s = (-1 : ℝ) ^ weight s * Balanced.fourier f (Balanced.Signed.mask n s) := by
+  simp only [fourier, character_eq, Balanced.fourier, mul_left_comm (f _), mul_expect]
+
+theorem weightedMass_eq (l : ℝ) (f : Mask n → ℝ) :
+    weightedMass l f = Balanced.weightedMass l f := by
+  rw [Balanced.weightedMass, ← (Balanced.Signed.mask n).sum_comp]
+  refine sum_congr rfl fun s _ => ?_
+  rw [fourier_eq, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
+  rfl
+
+/-- The four-bit selector attains gain √2 by its one-coordinate variance bound. -/
+theorem selector_spectral : Balanced.Spectral SOSLift.selector (√2) := by
+  intro v
+  have he (a b : Fin 4) : SOSLift.selector.g a b = -sign b a := by
+    fin_cases a <;> fin_cases b <;> norm_num [SOSLift.selector, Balanced.sgn, bit, sign]
+  simp only [Fintype.expect_eq_sum_div_card, Fintype.card_fin, Nat.cast_ofNat,
+    he, neg_mul, sum_neg_distrib, neg_div, mul_pow, neg_sq, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2),
+    ← mul_sum]
+  have h := variance_bound v
+  unfold transfer at h
+  linarith
 
 /-- Squared norm for the uniform law. -/
 def energy (u : Word n → ℝ) : ℝ := 𝔼 x, (u x)^2
 
-private def atom (t : Bool) (a b : Fin 4) : ℝ :=
-  if t then √2 * sign a b else 1
-
-private def coeff (s : Mask n) (M : Word n → Word n → ℝ) : ℝ :=
-  𝔼 x, 𝔼 y, M x y * ∏ i, atom (s i) (x i) (y i)
-
-private lemma coeff_eq (s : Mask n) (M : Word n → Word n → ℝ) :
-    coeff s M = (√2) ^ weight s * (𝔼 z, recover M z * character s z) := by
-  have h (x y : Word n) :
-      (∏ i, atom (s i) (x i) (y i)) =
-        (√2) ^ weight s * character s (word x y) := by
-    unfold weight character
-    rw [← prod_const, prod_filter, ← prod_mul_distrib]
-    refine prod_congr rfl fun i _ => ?_
-    cases hi : s i <;> cases hb : bit (x i) (y i) <;> simp [atom, sign, word, hb]
-  unfold coeff recover
-  rw [expect_comm]
-  simp_rw [expect_mul, mul_expect]
-  conv_rhs => rw [expect_comm]
-  refine expect_congr rfl fun y _ => ?_
-  rw [← expect_product', univ_product_univ]
-  let E := Equiv.ofBijective _ (sampleWord_bijective y)
-  symm
-  refine Fintype.expect_equiv E _ _ ?_
-  intro p
-  simp only [E, Equiv.ofBijective_apply, h, word_sampleWord]
-  ring
-
-private lemma mass_eq (M : Word n → Word n → ℝ) :
-    mass (recover M) = ∑ s, |coeff s M| := by
-  refine sum_congr rfl fun s _ => ?_
-  rw [coeff_eq, abs_mul, abs_of_nonneg (show 0 ≤ (√2 : ℝ) ^ weight s by positivity)]
-
-/-! The three matched projections are the means and the two signed selectors. -/
-
-private abbrev Test := (Fin 4 → ℝ) → ℝ
-
-private def c : Test := fun u => (u 0 + u 1 + u 2 + u 3) / 4
-private def h₀ : Test := fun u => (u 0 + u 1 - u 2 - u 3) / 4
-private def h₁ : Test := fun u => (u 0 - u 1 + u 2 - u 3) / 4
-private def d₀ : Test := fun v => √2 * (v 0 - v 3) / 4
-private def d₁ : Test := fun v => √2 * (v 1 - v 2) / 4
-
-private def localCoeff (t : Bool) (u v : Fin 4 → ℝ) : ℝ :=
-  𝔼 a, 𝔼 b, u a * v b * atom t a b
-
-private lemma free (u v : Fin 4 → ℝ) :
-    localCoeff false u v = c u * c v := by
-  simp [localCoeff, Fintype.expect_eq_sum_div_card, Fin.sum_univ_four, atom, c]
-  ring
-
-private lemma active (u v : Fin 4 → ℝ) :
-    localCoeff true u v = h₀ u * d₀ v + h₁ u * d₁ v := by
-  simp +decide [localCoeff, Fintype.expect_eq_sum_div_card, Fin.sum_univ_four, atom,
-    sign, bit, h₀, d₀, h₁, d₁]
-  ring
-
-private lemma left_energy (u : Fin 4 → ℝ) :
-    (c u)^2 + (h₀ u)^2 + (h₁ u)^2 ≤ 𝔼 a, (u a)^2 := by
-  simp only [c, h₀, h₁, Fintype.expect_eq_sum_div_card, Fin.sum_univ_four, Fintype.card_fin]
-  norm_num
-  linarith only [sq_nonneg (u 0 - u 1 - u 2 + u 3)]
-
-private lemma right_energy (v : Fin 4 → ℝ) :
-    (c v)^2 + (d₀ v)^2 + (d₁ v)^2 ≤ 𝔼 b, (v b)^2 := by
-  simp only [c, d₀, d₁, Fintype.expect_eq_sum_div_card, Fin.sum_univ_four, Fintype.card_fin,
-    div_pow, mul_pow, Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
-  norm_num
-  linarith only [sq_nonneg (v 0 - v 1 - v 2 + v 3)]
-
-private def headAt (u : Word (n+1) → ℝ) (x : Word n) (a : Fin 4) : ℝ :=
-  u (Fin.cons a x)
-
-private def project (f : Test) (u : Word (n+1) → ℝ) (x : Word n) : ℝ :=
-  f (headAt u x)
-
-private lemma mean_cons (f : Word (n+1) → ℝ) :
-    (𝔼 x, f x) = 𝔼 x : Word n, 𝔼 a, f (Fin.cons a x) := by
-  rw [expect_comm, ← expect_product', univ_product_univ]
-  exact (Fintype.expect_equiv (Fin.consEquiv fun _ => Fin 4) _ _ (fun _ => rfl)).symm
-
-private lemma energy_step (f g : Test) (u : Word (n+1) → ℝ)
-    (h : ∀ a, (c a)^2 + (f a)^2 + (g a)^2 ≤ 𝔼 i, (a i)^2) :
-    energy (project c u) + energy (project f u) + energy (project g u) ≤ energy u := by
-  unfold energy
-  rw [← expect_add_distrib, ← expect_add_distrib, mean_cons (n := n)]
-  exact expect_le_expect fun x _ => h (headAt u x)
-
 def outer (u v : Word n → ℝ) (x y : Word n) := u x * v y
 
-private lemma step (u v : Word (n+1) → ℝ) (t : Bool) (s : Mask n) :
-    coeff (Fin.cons t s) (outer u v) =
-      coeff s (fun x y => localCoeff t (headAt u x) (headAt v y)) := by
-  unfold coeff
-  rw [mean_cons (n := n)]
-  refine expect_congr rfl fun x _ => ?_
-  simp_rw [mean_cons (n := n)]
-  rw [expect_comm]
-  refine expect_congr rfl fun y _ => ?_
-  simp only [localCoeff, expect_mul, outer, headAt, Fin.prod_univ_succ, Fin.cons_zero,
-    Fin.cons_succ, mul_assoc]
-
-private lemma branch (u v : Word (n+1) → ℝ) :
-    mass (recover (outer u v)) ≤
-      mass (recover (outer (project c u) (project c v))) +
-      mass (recover (outer (project h₀ u) (project d₀ v))) +
-      mass (recover (outer (project h₁ u) (project d₁ v))) := by
-  simp only [mass_eq]
-  rw [← (Fin.consEquiv (n := n) (fun _ => Bool)).sum_comp
-    (fun s => |coeff s (outer u v)|), Fintype.sum_prod_type, Fintype.sum_bool]
-  rw [add_comm, ← sum_add_distrib, ← sum_add_distrib, ← sum_add_distrib]
-  refine sum_le_sum fun s _ => ?_
-  change |coeff (Fin.cons false s) (outer u v)| + |coeff (Fin.cons true s) (outer u v)| ≤ _
-  rw [step, step]
-  conv_rhs => rw [add_assoc]
-  simp only [free, active, coeff, add_mul, expect_add_distrib, outer, project]
-  exact add_le_add le_rfl (abs_add_le _ _)
-
-private lemma energy_nonneg (u : Word n → ℝ) : 0 ≤ energy u :=
-  expect_nonneg fun _ _ => sq_nonneg _
-
-private lemma cs₃ {a b c d e f : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
-    (hd : 0 ≤ d) (he : 0 ≤ e) (hf : 0 ≤ f) :
-    √a * √d + √b * √e + √c * √f ≤ √(a + b + c) * √(d + e + f) := by
-  have h₁ : ∀ i : Fin 3, 0 ≤ ![a,b,c] i := by intro i; fin_cases i <;> assumption
-  have h₂ : ∀ i : Fin 3, 0 ≤ ![d,e,f] i := by intro i; fin_cases i <;> assumption
-  simpa [Fin.sum_univ_three] using Real.sum_sqrt_mul_sqrt_le univ h₁ h₂
+private theorem mass_recover (M : Word n → Word n → ℝ) :
+    mass (recover M) = Balanced.weightedMass (√2) (Balanced.profile SOSLift.selector M) := by
+  rw [mass, weightedMass_eq, SOSLift.profile_eq_fiber]
+  rfl
 
 /-- The signed recovery bound for one real product at every length. -/
 theorem rankOne (u v : Word n → ℝ) :
     mass (recover (outer u v)) ≤ √(energy u) * √(energy v) := by
-  induction n with
-  | zero =>
-    simp [mass_eq, coeff, outer, energy, Real.sqrt_sq_eq_abs, abs_mul]
-  | succ n ih =>
-    apply (branch u v).trans
-    apply (add_le_add (add_le_add (ih _ _) (ih _ _)) (ih _ _)).trans
-    apply (cs₃ (energy_nonneg _) (energy_nonneg _) (energy_nonneg _)
-      (energy_nonneg _) (energy_nonneg _) (energy_nonneg _)).trans
-    exact mul_le_mul (Real.sqrt_le_sqrt (energy_step h₀ h₁ u left_energy))
-      (Real.sqrt_le_sqrt (energy_step d₀ d₁ v right_energy))
-      (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  rw [mass_recover]
+  exact Balanced.Signed.rankOne (by positivity) selector_spectral u v
 
 variable {ι : Type} [Fintype ι]
 
@@ -202,58 +115,26 @@ variable {ι : Type} [Fintype ι]
 theorem recovery (M : Word n → Word n → ℝ) (A B : ι → Word n → ℝ)
     (h : ∀ x y, M x y = ∑ i, A i x * B i y) :
     mass (recover M) ≤ ∑ i, √(energy (A i)) * √(energy (B i)) := by
-  refine le_trans ?_ (sum_le_sum (s := univ) (fun i _ => rankOne (A i) (B i)))
-  simp only [mass_eq]
-  conv_rhs => rw [sum_comm]
-  refine sum_le_sum fun s _ => ?_
-  simp only [coeff, h, sum_mul, expect_sum_comm, outer]
-  exact abs_sum_le_sum_abs _ _
-
-private lemma unit_energy (A : ι → Word n → ℝ) (h : ∀ x, ∑ i, (A i x)^2 ≤ 1) :
-    ∑ i, energy (A i) ≤ 1 := by
-  unfold energy
-  rw [← expect_sum_comm]
-  exact (expect_le_expect (g := fun _ => (1 : ℝ)) fun x _ => h x).trans_eq
-    (Fintype.expect_const _)
+  rw [mass_recover]
+  exact Balanced.Signed.recovery (by positivity) selector_spectral M A B h
 
 /-- All entrywise powers of a single unit-ball factorization have cost at most one. -/
 theorem moments (M : Word n → Word n → ℝ) (A B : ι → Word n → ℝ)
     (h : ∀ x y, M x y = ∑ i, A i x * B i y)
     (ha : ∀ x, ∑ i, (A i x)^2 ≤ 1) (hb : ∀ y, ∑ i, (B i y)^2 ≤ 1) (k : ℕ) :
     mass (recover (fun x y => M x y ^ k)) ≤ 1 := by
-  let lift (U : ι → Word n → ℝ) (t : Fin k → ι) (x : Word n) := ∏ j, U (t j) x
-  have hpow (x y : Word n) :
-      M x y ^ k = ∑ t, lift A t x * lift B t y := by
-    simp only [lift, ← prod_mul_distrib, ← Fintype.prod_sum (fun _ : Fin k => fun i => A i x * B i y),
-      prod_const, card_univ, Fintype.card_fin, h]
-  have hunit (U : ι → Word n → ℝ) (hu : ∀ x, ∑ i, (U i x)^2 ≤ 1) (x : Word n) :
-      ∑ t, (lift U t x)^2 ≤ 1 := by
-    simp only [lift, ← prod_pow, ← Fintype.prod_sum (fun _ : Fin k => fun i => (U i x)^2),
-      prod_const, card_univ, Fintype.card_fin]
-    exact pow_le_one₀ (sum_nonneg fun _ _ => sq_nonneg _) (hu x)
-  apply (recovery _ _ _ hpow).trans
-  apply (Real.sum_sqrt_mul_sqrt_le univ
-    (fun t => energy_nonneg (lift A t)) (fun t => energy_nonneg (lift B t))).trans
-  simpa using mul_le_mul (Real.sqrt_le_sqrt (unit_energy (lift A) (hunit A ha)))
-    (Real.sqrt_le_sqrt (unit_energy (lift B) (hunit B hb)))
-    (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-
-end FourBit.Signed
+  rw [mass_recover]
+  exact Balanced.Signed.moments (by positivity) selector_spectral M A B h ha hb k
 
 end
 
 /-!
-# Balancing a strict sign realization
+## Balancing a strict sign realization
 A compact maximization gives an entrywise second moment of at least the reciprocal
 of the factorization dimension. Only rank-one changes of coordinates are needed.
 -/
 
-noncomputable section
-namespace FourBit.Signed
-
-open Finset
-open scoped BigOperators
-
+section
 variable {α ι : Type} [Fintype α] [Fintype ι]
 
 abbrev Frame (α ι : Type) := (α → ι → ℝ) × (α → ι → ℝ)
@@ -526,16 +407,14 @@ private lemma positive_trans {a b c : ℝ} (hab : 0 < a*b) (hbc : 0 < b*c) : 0 <
 
 variable {n : ℕ}
 
+private theorem profile_mean {X : Type} [Fintype X] (G : Balanced.Gadget X X)
+    (M : (Fin n → X) → (Fin n → X) → ℝ) :
+    (𝔼 z, Balanced.profile G M z) = 𝔼 x, 𝔼 y, M x y := by
+  simpa [Balanced.fourier, Balanced.chi] using Balanced.Signed.fourier_profile G M ∅
+
 theorem mean_recover (M : Word n → Word n → ℝ) :
     (𝔼 z, recover M z) = 𝔼 x, 𝔼 y, M x y := by
-  unfold recover
-  rw [expect_comm]
-  conv_rhs => rw [expect_comm]
-  refine expect_congr rfl fun y _ => ?_
-  rw [← expect_product', univ_product_univ]
-  exact Fintype.expect_equiv (Equiv.ofBijective _ (SOSLift.Gadget.sampleWord_bijective y)) _ _
-    (fun _ => rfl)
-
+  simpa only [SOSLift.profile_eq_fiber, recover] using profile_mean SOSLift.selector M
 
 /-- Normalize a sign realization on any finite square alphabet. Padding a
 rectangular alphabet with repeated copies preserves the dimension of its frame. -/
@@ -557,6 +436,24 @@ theorem balancedFrame (U : Frame α ι) :
     field_simp
     linarith
 
+/-- A single sign-preserving frame recovers all moments at the spectral gain. -/
+theorem frameRecovery {X : Type} [Fintype X] [Nonempty X] {G : Balanced.Gadget X X}
+    {l : ℝ} (hl : 0 ≤ l) (hG : Balanced.Spectral G l) (U : Frame (Fin n → X) ι) :
+    ∃ V : Frame (Fin n → X) ι, unitFrame V ∧
+      (∀ x y, score U x y ≠ 0 → 0 < score U x y * score V x y) ∧
+      (∀ x y, |score V x y| ≤ 1) ∧
+      (1 ≤ (Fintype.card ι : ℝ) * 𝔼 z, Balanced.profile G (fun x y => (score V x y)^2) z) ∧
+      ∀ k : ℕ, weightedMass l (Balanced.profile G (fun x y => (score V x y)^k)) ≤ 1 := by
+  obtain ⟨V, hv, hs, hb, ht⟩ := balancedFrame U
+  refine ⟨V, hv, hs, hb, by rwa [profile_mean], fun k => ?_⟩
+  rw [weightedMass_eq]
+  refine Balanced.Signed.moments hl hG _ (fun i x => V.1 x i) (fun i y => V.2 y i)
+    (fun _ _ => rfl) ?_ ?_ k
+  · intro x
+    simpa only [sq, dotProduct] using (hv.1 x).le
+  · intro y
+    simpa only [sq, dotProduct] using (hv.2 y).le
+
 /-- Recover all moments with one strict sign realization of the original dimension.
 Only entries on which the supplied score is nonzero impose a sign constraint. -/
 theorem signedRecovery (U : Frame (Word n) ι) :
@@ -565,22 +462,9 @@ theorem signedRecovery (U : Frame (Word n) ι) :
       (∀ x y, |score V x y| ≤ 1) ∧
       (1 ≤ (Fintype.card ι : ℝ) * 𝔼 z, recover (fun x y => (score V x y)^2) z) ∧
       ∀ k : ℕ, mass (recover (fun x y => (score V x y)^k)) ≤ 1 := by
-  obtain ⟨V, hv, hs, hb, ht⟩ := balancedFrame U
-  refine ⟨V, hv, hs, hb, ?_, ?_⟩
-  · rwa [mean_recover]
-  · intro k
-    refine moments _ (fun i x => V.1 x i) (fun i y => V.2 y i)
-      (fun _ _ => rfl) ?_ ?_ k
-    · intro x
-      simpa only [sq, dotProduct] using (hv.1 x).le
-    · intro y
-      simpa only [sq, dotProduct] using (hv.2 y).le
+  simpa only [SOSLift.profile_eq_fiber, recover, mass] using frameRecovery (by positivity) selector_spectral U
 
-end FourBit.Signed
-
-namespace FourBit.Signed
-open Finset SOSLift.Gadget
-open scoped BigOperators
+end
 
 variable {ι : Type} [Fintype ι] [Nonempty ι] {n : ℕ}
 
@@ -592,6 +476,37 @@ lemma compare_sign {f a b : ℝ} (hf : f = 1 ∨ f = -1) (ha : 0 < f*a)
     nlinarith [(abs_le.mp hc).2]
   · nlinarith [(abs_le.mp hc).1]
 
+/-- Recover the first two moments on the prescribed fibers of a balanced gadget. -/
+theorem framePair {X : Type} [Fintype X] [Nonempty X] {G : Balanced.Gadget X X}
+    {l : ℝ} (hl : 0 ≤ l) (hG : Balanced.Spectral G l)
+    (g : X → X → Bool) (hg : ∀ a b, G.g a b = Balanced.sgn (g a b))
+    (f : Mask n → ℝ) (hf : ∀ z, f z ≠ 0 → f z = 1 ∨ f z = -1)
+    (U : Frame (Fin n → X) ι)
+    (h : ∀ x y, f (fun i => g (x i) (y i)) ≠ 0 →
+      0 < f (fun i => g (x i) (y i)) * score U x y) :
+    ∃ P Q : Mask n → ℝ, weightedMass l P ≤ 1 ∧ weightedMass l Q ≤ 1 ∧
+      (1 ≤ (Fintype.card ι : ℝ) * 𝔼 z, Q z) ∧
+      (∀ z, 0 ≤ Q z) ∧ ∀ z, f z ≠ 0 → Q z ≤ f z * P z := by
+  obtain ⟨V, _, hs, hb, hm, he⟩ := frameRecovery hl hG U
+  refine ⟨Balanced.profile G (score V), Balanced.profile G (fun x y => (score V x y)^2),
+    by simpa using he 1, he 2, hm, ?_, ?_⟩
+  · intro z
+    rw [Balanced.profile_eq_fiber]
+    exact expect_nonneg fun _ _ => sq_nonneg _
+  intro z hz
+  rw [Balanced.profile_eq_fiber, Balanced.profile_eq_fiber, mul_expect]
+  refine expect_le_expect fun p hp => ?_
+  have heq : (fun i => g (p.1 i) (p.2 i)) = z := by
+    funext i
+    have inj : Function.Injective Balanced.sgn := by
+      intro a b
+      cases a <;> cases b <;> norm_num [Balanced.sgn]
+    exact inj ((hg _ _).symm.trans ((mem_filter.mp hp).2 i))
+  have ha : 0 < f z * score U p.1 p.2 := by
+    rw [← heq] at hz ⊢
+    exact h _ _ hz
+  exact compare_sign (hf z hz) ha (hs _ _ (right_ne_zero_of_mul ha.ne')) (hb _ _)
+
 /-- Zero is the unpromised symbol. Recover a pair of tests from any strict
 realization in a nonempty finite dimension. -/
 theorem twoMoments (f : Mask n → ℝ) (hf : ∀ z, f z ≠ 0 → f z = 1 ∨ f z = -1)
@@ -599,29 +514,8 @@ theorem twoMoments (f : Mask n → ℝ) (hf : ∀ z, f z ≠ 0 → f z = 1 ∨ f
     (h : ∀ x y, f (word x y) ≠ 0 → 0 < f (word x y) * score U x y) :
     ∃ P Q : Mask n → ℝ, mass P ≤ 1 ∧ mass Q ≤ 1 ∧
       (1 ≤ (Fintype.card ι : ℝ) * 𝔼 z, Q z) ∧
-      (∀ z, 0 ≤ Q z) ∧ ∀ z, f z ≠ 0 → Q z ≤ f z * P z := by
-  obtain ⟨V, _, hs, hb, hm, he⟩ := signedRecovery U
-  refine ⟨recover (score V), recover (fun x y => (score V x y)^2),
-    by simpa using he 1, he 2, hm, ?_, ?_⟩
-  · exact fun _ => expect_nonneg fun _ _ => expect_nonneg fun _ _ => sq_nonneg _
-  intro z hz
-  unfold recover
-  simp only [mul_expect]
-  refine expect_le_expect fun y _ => expect_le_expect fun e _ => ?_
-  have ha : 0 < f z * score U (sampleWord y z e) y := by
-    simpa only [word_sampleWord] using h (sampleWord y z e) y (by rwa [word_sampleWord])
-  exact compare_sign (hf z hz) ha (hs _ _ (right_ne_zero_of_mul ha.ne')) (hb _ _)
-
-end FourBit.Signed
-
-end
-noncomputable section
-
-namespace FourBit.Signed
-open Finset SOSLift.Gadget
-open scoped BigOperators
-
-variable {ι : Type} [Fintype ι] [Nonempty ι] {n : ℕ}
+      (∀ z, 0 ≤ Q z) ∧ ∀ z, f z ≠ 0 → Q z ≤ f z * P z :=
+  framePair (by positivity) selector_spectral bit (fun _ _ => rfl) f hf U h
 
 lemma character_sign (s z : Mask n) : character s z = 1 ∨ character s z = -1 := by
   have h : |character s z| = 1 := by

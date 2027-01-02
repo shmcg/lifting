@@ -35,8 +35,11 @@ exact weighted SOS expansion exists with a base independent of PSD rank.
 - **Signed.** For any $0<\rho<1$ bounding the operator norm, the weight
   $\rho^{-|S|}$ is valid. The weighted absolute Fourier sum is at most
   $\sqrt{\mathrm{rank}(M)}(\mathbb E M^2)^{1/2}$.
-  [SignedMatrix.lean](../Lifting/Balanced/SignedMatrix.lean) also gives a
-  factorization bound in terms of the maximum Euclidean row norms.
+  The [rank bound](../Lifting/Balanced/SignedMatrix.lean) uses the same
+  [orthonormal basis](../Lifting/Orthogonal.lean) as the sampling proof.
+  The [factorization bound](../Lifting/Balanced/Signed.lean#L275) uses the
+  maximum Euclidean row norms. If both norms are at most one, the weighted
+  Fourier mass is at most one for [every entrywise power](../Lifting/Balanced/Signed.lean#L288).
 - **Positive.** For every nonnegative factorization
   $M=\sum_i u_i v_i^\top$, write $P=\sum_i\|u_i\|_p\|v_i\|_p$.
   Some $1<p<2$ and $r>1$ work for both conclusions. There is a finite

@@ -2,6 +2,7 @@ module
 
 public import Lifting.FourBit.Signed.SignedRank
 public import Lifting.FourBit.Signed.Knots
+public import Lifting.FourBit.Signed.Distances
 public import Mathlib.Data.Finset.Max
 
 /-!
@@ -54,13 +55,6 @@ theorem two_le_rank_of_opposite {n : ℕ} (f : Mask n → ℝ) {z w : Mask n}
   have hr : A.rank = 2 := by simpa using Matrix.rank_of_det_ne_zero hdet
   exact hr ▸ M.rank_submatrix_le x y
 
-private theorem word_of_weight {n t : ℕ} (ht : t ≤ n) :
-    ∃ z : Mask n, weight z = t := by
-  obtain ⟨S,_,hS⟩ := exists_subset_card_eq
-    (show t ≤ (univ : Finset (Fin n)).card by simpa using ht)
-  exact ⟨fun i => decide (i ∈ S), by
-    simpa only [weight, decide_eq_true_eq, filter_mem_eq_inter, univ_inter] using hS⟩
-
 /-- In the symmetric case the last two alternating knots have opposite signs. -/
 theorem two_le_rank_of_alternates {n : ℕ} {T : Finset ℕ} (f : ℕ → ℝ)
     (hc : 2 ≤ T.card) (ht : ∀ t ∈ T, t ≤ n) (halt : alternates f T)
@@ -91,7 +85,7 @@ theorem two_le_rank_of_alternates {n : ℕ} {T : Finset ℕ} (f : ℕ → ℝ)
   obtain ⟨w,hw⟩ := word_of_weight (ht b (mem_erase.mp hb).2)
   refine two_le_rank_of_opposite (fun u : Mask n => f (weight u)) (z := z) (w := w) ?_ M h
   obtain ⟨σ, hs, he⟩ := halt
-  have hn : σ ≠ 0 := by rintro rfl; norm_num at hs
+  have hn : σ ≠ 0 := abs_ne_zero.mp (by simp [hs])
   simp only [hz, hw, he a ha, he b (mem_erase.mp hb).2, ha', hb', card_empty,
     card_singleton, pow_zero, pow_one, mul_one, mul_neg]
   exact neg_neg_of_pos (mul_self_pos.mpr hn)

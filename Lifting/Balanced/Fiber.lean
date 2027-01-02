@@ -1,4 +1,8 @@
-import Lifting.Balanced.Signed
+module
+
+public import Lifting.Balanced.Signed
+
+@[expose] public section
 
 /-! The density formula in Basic is the uniform conditional expectation
 over each nonempty fiber. -/
