@@ -27,6 +27,8 @@ The two approximation bounds apply to functions taking values in $[0,1]$, even a
 
 **Quantum sampling.** [Sparse sums of squares](Recovery/SPARSE.md) connect recovery to the cost of sampling a pair of inputs from a prescribed mixture of fibers. The [two-way theorem](Recovery/SAMPLING.md) relates qubits exchanged to root degree and logarithmic Fourier support.
 
+**Quantum query-to-communication lifting.** The separate [interactive quantum package](QuantumLifting/README.md) concerns protocols with inputs, rather than distribution generation. For the four-bit gadget, an entanglement-assisted alternating protocol with $r$ messages and $q$ communicated qubits gives a quantum query sampler of its fiber law using $O(r(q+\log(1/\varepsilon)+1))$ phase queries. For partial Boolean functions this yields $O(rq)$, hence $O(q^2)$, bounded-error query complexity. The package does not assert the round-independent linear bound.
+
 ## Proof guides
 
 | Topic | Results and proofs |
@@ -65,11 +67,12 @@ done
 LEAN_NUM_THREADS=1 lake env leanchecker Lifting
 ```
 
-The polynomial calculus and rational rank packages pin their own toolchains.
+The polynomial calculus, rational rank and interactive quantum packages pin their own toolchains.
 
 ```sh
 (cd PCDAG && bash check.sh)
 (cd RationalRank && bash verify.sh)
+(cd QuantumLifting && bash verify.sh)
 ```
 
 [Apache License 2.0](LICENSE) · [Source revisions and attribution](NOTICE)
