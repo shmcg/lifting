@@ -1,5 +1,5 @@
 module
-public import Lifting.Cycle.Recovery
+public import Lifting.Cycle.Rank
 public import Lifting.Cycle.Protocol
 
 /-! # From recovery to tiling rank and deterministic communication -/
@@ -11,17 +11,6 @@ open Finset FourBit.Algebra Cslib.Communication Cslib.Communication.Lifting
 
 variable {X Y K N A J : Type*} [Field K] [Fintype X] [Fintype Y] [Fintype N]
   [DecidableEq N] [Fintype A] [Fintype J] {g : X → Y → Bool} {b : ℝ}
-
-theorem hard_iff {R : Cube N → A → Prop} {d : ℕ} :
-    hard K R d ↔ ¬ ∃ e : A → Finset N → K, (∀ i S, d ≤ S.card → e i S = 0) ∧
-      (∀ z i, ¬ R z i → evalMultilinear (e i) z = 0) ∧
-      ∀ z, (∑ i, evalMultilinear (e i) z) = 1 := by
-  constructor
-  · rintro h ⟨e,hc,hv,hn⟩
-    obtain ⟨i,hi⟩ := h (fun i => evalMultilinear (e i)) hn (fun i z => hv z i)
-    exact hi (below_eval _ (hc i))
-  · intro h
-    exact hard_relabel h (id : A → A)
 
 omit [Fintype A] in
 /-- Support and normalization survive recovery without any restriction on the
@@ -40,16 +29,10 @@ theorem partition {R : Cube N → A → Prop} (label : J → A)
     simp_rw [norm]
     exact hn z
   · intro j z hz
-    unfold profile
-    apply sum_eq_zero
-    intro x _
-    apply sum_eq_zero
-    intro y _
+    refine sum_eq_zero fun x _ => sum_eq_zero fun y _ => ?_
     by_cases he : word g x y = z
-    · have h : M j x y = 0 := by
-        by_contra hne
-        exact hz (he ▸ valid j x y hne)
-      simp [h]
+    · have hm : M j x y = 0 := by_contra fun hn => hz (he ▸ valid j x y hn)
+      simp [hm]
     · simp [he]
 
 theorem rank_sum {R : Cube N → A → Prop} {d : ℕ} (hd : hard K R d) (label : J → A)

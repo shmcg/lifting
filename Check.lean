@@ -64,10 +64,13 @@ end
 
 -- Lift Nullstellensatz degree to algebraic tiling rank on four bits
 #print axioms FourBit.Algebra.root
+#print axioms FourBit.Algebra.algebraicRecovery
 #print axioms FourBit.Algebra.weightedRank
 #print axioms FourBit.Algebra.tilingLift
 #print axioms FourBit.Algebra.gadgetAgreement
 #print axioms FourBit.Algebra.rank_sum_ge_of_no_partition
+#print axioms FourBit.Algebra.four_bit_communication
+#print axioms AlgebraicCycle.gamma_lt_selector_base
 
 -- Cycles of column pairs and the characterization of balanced gadgets
 #print axioms AlgebraicCycle.cycle_recovery

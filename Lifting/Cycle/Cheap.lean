@@ -1,6 +1,7 @@
 module
 
 public import Lifting.Cycle.Ball
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import CslibFrontier.Computability.Communication.Protocol
 
 /-!

@@ -1,5 +1,5 @@
 module
-public import Lifting.Cycle.Degree
+public import Lifting.Cycle.Rank
 public import Lifting.Cycle.Examples
 public import Lifting.Cycle.Balanced
 
@@ -12,62 +12,8 @@ open Finset FourBit.Algebra
 
 variable {K : Type*} [Field K]
 
-/-- Rectangular version of FourBit.Algebra.rank_decompose. -/
-theorem decompose {U V : Type*} [Fintype U] [Fintype V] (M : Matrix U V K) :
-    ∃ (u : Fin M.rank → U → K) (v : Fin M.rank → V → K),
-      ∀ x y, M x y = ∑ i, u i x * v i y := by
-  classical
-  rw [← M.finrank_span_range_col]
-  let W := Submodule.span K (Set.range M.col)
-  let B := Module.finBasis K W
-  let c (y : V) : W := ⟨M.col y, Submodule.subset_span (Set.mem_range_self y)⟩
-  refine ⟨fun i => (B i).val, fun i y => B.repr (c y) i, ?_⟩
-  intro x y
-  have h := congrArg (fun z : W => (z.val : U → K) x) (B.sum_repr (c y))
-  simpa only [Submodule.coe_sum, Finset.sum_apply, Submodule.coe_smul_of_tower,
-    Pi.smul_apply, smul_eq_mul, mul_comm] using! h.symm
-
 variable {X Y N J : Type*} [Fintype X] [Fintype Y] [Fintype N] [DecidableEq N]
-  [Fintype J] {g : X → Y → Bool} {l : ℝ}
-
-/-- The same weights work for all matrices and all degree thresholds.
-A nonzero polynomial of degree e fails to be below d exactly for d ≤ e.
-The zero polynomial meets every threshold. -/
-def Recovered (g : X → Y → Bool) (b : ℝ) (w : J → ℝ)
-    (M : J → Matrix (N → X) (N → Y) K) : Prop :=
-  ∃ (a : (N → X) → K) (c : (N → Y) → K),
-    (∀ z, profile g a c (fun _ _ => 1) z = 1) ∧
-    ∀ j d, ¬ below d (profile g a c (M j)) →
-      w j * b ^ d ≤ ∑ i, w i * ((M i).rank : ℝ)
-
-theorem Scheme.weightedRank {S A B T : Type*} [Fintype S] [Nonempty S]
-    [Fintype A] [Fintype B] [Fintype T] [Zero T] [DecidableEq T] [DecidableEq A]
-    [DecidableEq B] (D : Scheme g K l S A B T) (hl : 1 < l) (w : J → ℝ)
-    (hw : ∀ j, 0 ≤ w j) (M : J → Matrix (N → X) (N → Y) K) :
-    Recovered g (√l) w M := by
-  classical
-  choose u v uv using fun j => decompose (M j)
-  let H := Σ j : J, Fin (M j).rank
-  obtain ⟨a,c,hn,hb⟩ := D.recover_products hl (fun t : H => w t.1)
-    (fun t => hw t.1) (fun t => u t.1 t.2) (fun t => v t.1 t.2)
-  refine ⟨a,c,hn,?_⟩
-  intro j d hdeg
-  have eq : profile g a c (M j) =
-      ∑ i, profile g a c (fun x y => u j i x * v j i y) := by
-    funext z
-    have em : (M j : (N → X) → (N → Y) → K) =
-        fun x y => ∑ i, u j i x * v j i y := funext fun x => funext fun y => uv j x y
-    refine (congrArg (fun F => profile g a c F z) em).trans ?_
-    rw [profile_sum g a c (fun i x y => u j i x * v j i y), Finset.sum_apply]
-  have hi : ∃ i, ¬ below d (profile g a c (fun x y => u j i x * v j i y)) := by
-    by_contra! hh
-    apply hdeg
-    rw [eq]
-    exact Submodule.sum_mem _ fun i _ => hh i
-  obtain ⟨i,hi⟩ := hi
-  apply le_of_sq_le_sq _ (sum_nonneg fun i _ => mul_nonneg (hw i) (Nat.cast_nonneg _))
-  rw [mul_pow, ← pow_mul, Nat.mul_comm d, pow_mul, Real.sq_sqrt (zero_le_one.trans hl.le)]
-  simpa [H,Fintype.sum_sigma,mul_comm] using hb ⟨j,i⟩ d hi
+  [Fintype J] {g : X → Y → Bool}
 
 theorem profile_transpose (a : (N → X) → K) (c : (N → Y) → K)
     (M : (N → X) → (N → Y) → K) :

@@ -10,7 +10,7 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import Mathlib.Topology.Algebra.Ring.Real
 public import Mathlib.Topology.Order.IntermediateValue
-public import Lifting.FourBit.Algebra.Elimination
+public import Lifting.Cycle.Degree
 /-!
 # Four-bit algebraic recovery
 
@@ -64,7 +64,6 @@ theorem col_law {l : ℝ} (he : l^6 = l+1) (b : Pair) (i : Bool) :
       col, target, he]
 
 variable {K : Type*} [Field K]
-def bit (x : Bool) : K := if x then 1 else 0
 def e (a : Bool) (i : R) (x : Pair) : K :=
   let m : K := bit (!atBit x a)
   let y : K := bit (!atBit x (!a))

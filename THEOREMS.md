@@ -28,7 +28,7 @@ The following results use one copy of $G$ per input bit. The middle column links
 
 | Degree lower bound $d$ | Lower bound for the lift | Proof guide |
 | --- | --- | --- |
-| [Nullstellensatz](#nullstellensatz-degree-and-algebraic-tilings) over any field | [Total algebraic tiling rank](Lifting/FourBit/Algebra/Lifting.lean#L85) at least $\Gamma^d$ | [Algebraic recovery](Lifting/FourBit/Algebra/README.md) |
+| [Nullstellensatz](#nullstellensatz-degree-and-algebraic-tilings) over any field | [Total algebraic tiling rank](Lifting/FourBit/Algebra/Lifting.lean#L28) at least $\Gamma^d$ | [Algebraic recovery](Lifting/FourBit/Algebra/README.md) |
 | [Conical](#conical-degree-to-nonnegative-rank) | [Approximate nonnegative rank](Lifting/FourBit/Rank.lean#L100) at least $2^{\Omega(d)}$ | [Positive recovery](Lifting/FourBit/README.md) |
 | [Sum of squares](#sos-degree-to-psd-rank) | [Approximate PSD rank](Lifting/FourBit/SoS/Statement.lean#L143) at least $2^{\Omega(d)}$ | [SoS recovery](Lifting/FourBit/SoS/README.md) |
 | [Threshold](#threshold-degree-to-sign-rank) for partial symmetric functions | [Sign rank](Lifting/FourBit/Signed/ThresholdDegree.lean#L145) at least $2^{\lfloor d/9\rfloor}$ | [Signed recovery](Lifting/FourBit/Signed/README.md) |
@@ -39,7 +39,7 @@ Here $\Gamma>1$ is an absolute constant. The two approximation bounds hold for $
 
 For a finite answer set and any field $K$, let $d$ be the least degree of a multilinear partition of unity for $R$. There is one polynomial per answer, zero wherever that answer is invalid, and the polynomials sum to one on the Boolean cube.
 
-For the four-bit gadget, the [total tiling rank](Lifting/FourBit/Algebra/Lifting.lean#L85) of $R\circ G^n$ over $K$ is at least $\Gamma^d$, where $\Gamma=\sqrt{\ell}$ and $\ell>1$ solves $\ell^6=\ell+1$.
+For the four-bit gadget, the [total tiling rank](Lifting/FourBit/Algebra/Lifting.lean#L28) of $R\circ G^n$ over $K$ is at least $\Gamma^d$, where $\Gamma=\sqrt{\ell}$ and $\ell>1$ solves $\ell^6=\ell+1$. For total search relations this gives a [deterministic communication lower bound](Lifting/FourBit/Algebra/Lifting.lean#L55) of $d/11$ bits.
 
 | Index gadget | Lower bound certified by degree $d$ |
 | --- | --- |
@@ -57,16 +57,16 @@ $$
 \qquad\text{and}\qquad D^{\mathrm{cc}}(R\circ g^n) \ge d/27.
 $$
 
-The [rank bound](Lifting/Cycle/Corollaries.lean#L45) holds for every valid algebraic tiling, even with repeated answer labels. Here $\Gamma_{\mathrm{cyc}}=\sqrt{\ell}$ for the unique root $\ell>1$ of $\ell^{15}=\ell^3+1$. The [recovery theorem](Lifting/Cycle/Graph.lean#L82) chooses one product weight for the entire list of matrices. It sums to one on every fiber and gives simultaneous degree bounds with a separate price for each matrix.
+The [rank bound](Lifting/Cycle/Corollaries.lean#L45) holds for every valid algebraic tiling, even with repeated answer labels. Here $\Gamma_{\mathrm{cyc}}=\sqrt{\ell}$ for the unique root $\ell>1$ of $\ell^{15}=\ell^3+1$. The four-bit selector uses the same recovery proof with different local weights, giving [a strictly larger base](Lifting/Cycle/Corollaries.lean#L65). The [recovery theorem](Lifting/Cycle/Graph.lean#L82) chooses one product weight for the entire list of matrices. It sums to one on every fiber and gives simultaneous degree bounds with a separate price for each matrix.
 
-**[Balanced gadget characterization](Lifting/Cycle/Characterization.lean#L64).** Suppose every row and column of $g$ has equally many zeros and ones. For any fixed field $K$, the following are equivalent.
+**[Balanced gadget characterization](Lifting/Cycle/Characterization.lean#L65).** Suppose every row and column of $g$ has equally many zeros and ones. For any fixed field $K$, the following are equivalent.
 
 1. The matrix with entries $2g(x,y)-1$ has ordinary real rank at least two.
 2. Simultaneous weighted recovery holds with base $\Gamma_{\mathrm{cyc}}$.
 3. Total tiling rank grows at least exponentially in Nullstellensatz degree for all search relations.
 4. Deterministic communication is at least a positive constant times Nullstellensatz degree for all search relations.
 
-The rank condition is also [equivalent to a cycle](Lifting/Cycle/Graph.lean#L104) under balance. When the real rank is one, a [Walsh construction](Lifting/Cycle/Characterization.lean#L35) gives relations of degree at least $2^k$ over every field with protocols of depth at most $4k+2$.
+The rank condition is also [equivalent to a cycle](Lifting/Cycle/Graph.lean#L104) under balance. When the real rank is one, a [Walsh construction](Lifting/Cycle/Characterization.lean#L36) gives relations of degree at least $2^k$ over every field with protocols of depth at most $4k+2$.
 
 [Proof guide](Lifting/Cycle/README.md) · [Lean statements and axiom checks](CheckCycle.lean)
 

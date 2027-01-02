@@ -24,6 +24,8 @@ open AlgebraicCycle
 #print axioms AlgebraicCycle.Six.sixLines
 #print axioms AlgebraicCycle.Six.gain
 #print axioms AlgebraicCycle.Scheme.project
+#print axioms AlgebraicCycle.Scheme.expand_products
+#print axioms AlgebraicCycle.Scheme.expand_matrices
 #print axioms AlgebraicCycle.Scheme.weightedRank
 #print axioms AlgebraicCycle.gamma_pow
 #print axioms AlgebraicCycle.ell_unique

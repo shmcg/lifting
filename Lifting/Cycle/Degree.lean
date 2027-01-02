@@ -1,13 +1,87 @@
 module
-public import Lifting.Cycle.Expansion
-public import Lifting.FourBit.Algebra.Lifting
+public import Mathlib.Algebra.Module.Pi
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Ring
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Lifting.Index.Multilinear
 
-/-! # Degree filtration and simultaneous recovery of products -/
+/-! # Shifted monomials, degree bounds and partitions of unity -/
 
 @[expose] public section
 noncomputable section
+open Finset Cslib.Communication.Lifting
+
+namespace FourBit.Algebra
+variable {N A J K : Type*} [Field K] [Fintype N] [Fintype A] [Fintype J]
+
+abbrev Cube (N : Type*) := N → Bool
+def bit (x : Bool) : K := if x then 1 else 0
+
+/-- Degree strictly below d, using the shifted squarefree monomial basis
+of the cube. Complementing variables preserves the degree filtration. -/
+def below (d : ℕ) (P : Cube N → K) : Prop :=
+  P ∈ Submodule.span K {f : Cube N → K | ∃ t : Finset N, t.card < d ∧
+    f = fun z => ∏ n ∈ t, ((bit (z n) : K) - 1)}
+
+/-- A lower bound d on the Nullstellensatz degree of a search relation. -/
+def hard (K : Type*) [Field K] (R : Cube N → A → Prop) (d : ℕ) : Prop :=
+  ∀ P : A → Cube N → K, (∀ z, ∑ j, P j z = 1) →
+    (∀ j z, ¬ R z j → P j z = 0) → ∃ j, ¬ below d (P j)
+
+/-- Expanding each shifted monomial introduces only subsets of its support. -/
+theorem below.coefficients {d : ℕ} {P : Cube N → K} (hp : below d P) :
+    ∃ e : Finset N → K, (∀ S, d ≤ S.card → e S = 0) ∧
+      ∀ z, evalMultilinear e z = P z := by
+  classical
+  induction hp using Submodule.span_induction with
+  | mem f hf =>
+    obtain ⟨S, hs, rfl⟩ := hf
+    refine ⟨fun T => if T ∈ S.powerset then ∏ _ ∈ S \ T, (-1 : K) else 0, ?_, ?_⟩
+    · intro T ht
+      exact ite_eq_right fun h => ht.not_gt ((card_le_card (mem_powerset.mp h)).trans_lt hs)
+    · intro z
+      simp only [evalMultilinear, ite_mul, zero_mul, ← sum_filter, bit, sub_eq_add_neg]
+      rw [Finset.prod_add, show univ.filter (fun T => T ∈ S.powerset) = S.powerset by ext; simp]
+      simp [mul_comm]
+  | zero => exact ⟨0, by simp, by simp [evalMultilinear]⟩
+  | add x y hx hy ex ey =>
+    obtain ⟨u, hu, eu⟩ := ex
+    obtain ⟨v, hv, ev⟩ := ey
+    refine ⟨u + v, fun S hs => by simp [hu S hs, hv S hs], fun z => ?_⟩
+    rw [Pi.add_apply, ← eu, ← ev]
+    simp only [evalMultilinear, Pi.add_apply, add_mul, sum_add_distrib]
+  | smul r x hx ex =>
+    obtain ⟨u, hu, eu⟩ := ex
+    refine ⟨r • u, fun S hs => by simp [hu S hs], fun z => ?_⟩
+    rw [Pi.smul_apply, ← eu]
+    simp only [evalMultilinear, Pi.smul_apply, smul_eq_mul, mul_sum, mul_assoc]
+
+/-- A degree gap persists when answer labels are repeated or omitted. -/
+theorem hard_relabel {R : Cube N → A → Prop} {d : ℕ}
+    (h : ¬ ∃ e : A → Finset N → K, (∀ i S, d ≤ S.card → e i S = 0) ∧
+      (∀ z i, ¬ R z i → evalMultilinear (e i) z = 0) ∧
+      ∀ z, (∑ i, evalMultilinear (e i) z) = 1)
+    (label : J → A) : hard K (fun z j => R z (label j)) d := by
+  classical
+  intro P norm valid
+  by_contra! hP
+  let Q (a : A) := ∑ j with label j = a, P j
+  have hQ (a : A) : below d (Q a) := Submodule.sum_mem _ fun j _ => hP j
+  choose e he ee using fun a => below.coefficients (hQ a)
+  apply h
+  refine ⟨e, he, ?_, ?_⟩
+  · intro z a hz
+    simp only [ee, Q, Finset.sum_apply]
+    exact sum_eq_zero fun j hj => valid j z (by simpa only [(mem_filter.mp hj).2] using hz)
+  · intro z
+    simp only [ee, Q, Finset.sum_apply]
+    exact (sum_fiberwise univ label (fun j => P j z)).trans (norm z)
+
+end FourBit.Algebra
+
 namespace AlgebraicCycle
-open Finset FourBit.Algebra Cslib.Communication.Lifting
+open FourBit.Algebra
 variable {K N : Type*} [Field K] [DecidableEq N]
 
 /-- Every product supported on fewer than d coordinates has degree below d,
@@ -54,64 +128,17 @@ theorem below_eval {d : ℕ} (e : Finset N → K) (he : ∀ t, d ≤ t.card → 
   · rw [he t (le_of_not_gt h),zero_smul]
     exact Submodule.zero_mem _
 
-namespace Scheme
-variable {X Y S A B T J : Type*} {g : X → Y → Bool} {l : ℝ}
-  [Fintype S] [Fintype T] [Zero T] [DecidableEq T] [DecidableEq A] [DecidableEq B]
-  [Fintype J]
-variable (D : Scheme g K l S A B T)
+variable {A : Type*} [Fintype A]
 
-theorem poly_below (s : N → S) (k : N → T) {d : ℕ} (h : (support k).card < d) :
-    below d (D.poly s k) := by
-  have eq : D.poly s k = fun z : Cube N => ∏ n ∈ support k, D.coef (s n) (k n) (z n) := by
-    funext z
-    unfold poly support
-    rw [prod_filter]
-    apply prod_congr rfl
-    intro n _
-    by_cases hn : k n = 0 <;> simp [hn, D.target]
-  rw [eq]
-  exact prod_below _ (fun n => D.coef (s n) (k n)) h
+theorem hard_iff {R : Cube N → A → Prop} {d : ℕ} :
+    hard K R d ↔ ¬ ∃ e : A → Finset N → K, (∀ i S, d ≤ S.card → e i S = 0) ∧
+      (∀ z i, ¬ R z i → evalMultilinear (e i) z = 0) ∧
+      ∀ z, (∑ i, evalMultilinear (e i) z) = 1 := by
+  constructor
+  · rintro h ⟨e,hc,hv,hn⟩
+    obtain ⟨i,hi⟩ := h (fun i => evalMultilinear (e i)) hn (fun i z => hv z i)
+    exact hi (below_eval _ (hc i))
+  · intro h
+    exact hard_relabel h (id : A → A)
 
-variable [Fintype X] [Fintype Y] [Nonempty S] [Fintype A] [Fintype B]
-
-include D in
-theorem recover_products (hl : 1 < l) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j)
-    (u : J → (N → X) → K) (v : J → (N → Y) → K) :
-    ∃ (a : (N → X) → K) (b : (N → Y) → K),
-      (∀ z, profile g a b (fun _ _ => 1) z = 1) ∧
-      ∀ j d, ¬ below d (profile g a b (fun x y => u j x * v j y)) →
-        (w j)^2 * l ^ d ≤ (∑ j, w j)^2 := by
-  obtain ⟨s,L,P,diag,off,bound⟩ := D.project hl w hw u v
-  refine ⟨D.leftWeight s L,D.rightWeight s P,?_,?_⟩
-  · intro z
-    have h := D.expand s L P (fun _ => 1) (fun _ => 1) z
-    have hp (k : N → T) : D.pairing s L P (fun _ => 1) (fun _ => 1) k =
-        L (D.rows s k) * P (D.cols s k) := by
-      change L (D.rows s k * 1) * P (D.cols s k * 1) = _
-      rw [mul_one, mul_one]
-    rw [sum_eq_single (0 : N → T)] at h
-    · simpa [hp, diag, poly, D.target] using h
-    · intro k _ hk
-      rw [hp, off k hk, zero_mul]
-    · simp
-  · intro j d hdeg
-    by_contra! h
-    apply hdeg
-    have eq : profile g (D.leftWeight s L) (D.rightWeight s P)
-        (fun x y => u j x * v j y) = ∑ k, D.pairing s L P (u j) (v j) k • D.poly s k := by
-      funext z
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, D.expand]
-    rw [eq]
-    unfold below
-    apply Submodule.sum_mem
-    intro k _
-    by_cases hz : D.pairing s L P (u j) (v j) k = 0
-    · rw [hz,zero_smul]
-      exact Submodule.zero_mem _
-    apply Submodule.smul_mem
-    apply D.poly_below
-    by_contra! hle
-    exact h.not_ge ((mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hl.le hle)
-      (sq_nonneg _)).trans (bound j k hz))
-end Scheme
 end AlgebraicCycle

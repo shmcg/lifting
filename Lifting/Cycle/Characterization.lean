@@ -1,5 +1,6 @@
 module
 public import Lifting.Cycle.Lifting
+public import Lifting.Cycle.Recovery
 public import Lifting.Cycle.Cheap
 
 /-! # Balanced gadgets over any fixed field -/

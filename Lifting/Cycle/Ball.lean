@@ -1,6 +1,6 @@
 module
 
-public import Lifting.FourBit.Algebra.AlgebraRank
+public import Lifting.Cycle.Degree
 public import Lifting.Cycle.Walsh
 
 /-!

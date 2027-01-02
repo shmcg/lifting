@@ -1,5 +1,13 @@
 module
 public import Lifting.Cycle.Scheme
+public import Lifting.Cycle.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Topology.Algebra.Ring.Real
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # The six-line distribution on a cycle
