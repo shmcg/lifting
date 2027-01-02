@@ -1,0 +1,79 @@
+'SmoothLift.End.frames' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.Play.simulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.Comm.Interaction.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.complex_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.complex_lifting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.unassisted' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quantum.complex_sampling :
+  ∃ L,
+    0 < L ∧
+      ∀ {n s r q l : ℕ} {Z : Type} [inst : Fintype Z] [inst_1 : DecidableEq Z] [Nonempty Z] (P : Quantum.Answers n Z),
+        Quantum.Comm.Protocol s r q P → Quantum.Samples (r * (L * (s + q + l + 2))) (Quantum.law P) (Quantum.eps l)
+Quantum.complex_lifting :
+  ∃ L,
+    0 < L ∧
+      ∀ {n s r q : ℕ} (P : Quantum.Answers n Bool) (f : Balanced.Word n → Bool) (S : Set (Balanced.Word n)),
+        Quantum.Comm.Protocol s r q P →
+          Quantum.Solves f S (2 / 3) P → Quantum.Decides f S (3 / 5) (r * (L * (s + q + 6)))
+Quantum.lower_bound :
+  ∃ C,
+    0 < C ∧
+      ∀ {n s r q m : ℕ} (P : Quantum.Answers n Bool) (f : Balanced.Word n → Bool) (S : Set (Balanced.Word n)),
+        Quantum.Comm.Protocol s r q P →
+          Quantum.Solves f S (2 / 3) P → Quantum.Hard f S m → m ≤ C * r * (s + q + 1) ∧ m ≤ C * q * (s + q + 1)
+Quantum.unassisted :
+  ∃ C,
+    0 < C ∧
+      ∀ {n r q m : ℕ} (P : Quantum.Answers n Bool) (f : Balanced.Word n → Bool) (S : Set (Balanced.Word n)),
+        Quantum.Comm.Protocol 0 r q P → Quantum.Solves f S (2 / 3) P → Quantum.Hard f S m → m ≤ C * q ^ 2
+'Quantum.Cross.scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.unitReg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.waveCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.relayOp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.Play.interactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.entangled_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.entangled_lifting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.entangled_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quantum.entangled_sampling :
+  ∃ L,
+    0 < L ∧
+      ∀ {n r q l : ℕ} {Z : Type} [inst : Fintype Z] [inst_1 : DecidableEq Z] [Nonempty Z] (P : Quantum.Answers n Z),
+        Quantum.Entangled r q P → Quantum.Samples (r * (L * (q + l + 1))) (Quantum.law P) (Quantum.eps l)
+Quantum.entangled_lifting :
+  ∃ L,
+    0 < L ∧
+      ∀ {n r q : ℕ} (P : Quantum.Answers n Bool) (f : Balanced.Word n → Bool) (S : Set (Balanced.Word n)),
+        Quantum.Entangled r q P → Quantum.Solves f S (2 / 3) P → Quantum.Decides f S (3 / 5) (r * (L * (q + 5)))
+Quantum.entangled_lower_bound :
+  ∃ C,
+    0 < C ∧
+      ∀ {n r q m : ℕ} (P : Quantum.Answers n Bool) (f : Balanced.Word n → Bool) (S : Set (Balanced.Word n)),
+        Quantum.Entangled r q P → Quantum.Solves f S (2 / 3) P → Quantum.Hard f S m → m ≤ C * r * q ∧ m ≤ C * q ^ 2
+'Quantum.Run.blend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.readAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.boost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.two_way_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.two_way_lifting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Quantum.two_way_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Quantum.two_way_sampling :
+  ∃ L,
+    0 < L ∧
+      ∀ {n r q : ℕ} {Z : Type} [inst : Fintype Z] [inst_1 : DecidableEq Z] [Nonempty Z] (P : Quantum.Answers n Z)
+        (ε : ℝ),
+        0 < ε → Quantum.Public r q P → Quantum.Samples (min n (r * (L * (q + Quantum.bits ε + 1)))) (Quantum.law P) ε
+Quantum.two_way_lifting :
+  ∃ C,
+    0 < C ∧
+      ∀ {n r q : ℕ} (P : Quantum.Answers n Bool) (f : Balanced.Word n → Bool) (S : Set (Balanced.Word n)),
+        Quantum.Public r q P →
+          Quantum.Solves f S (2 / 3) P → ∃ Q, Quantum.Decides f S (2 / 3) Q ∧ Q ≤ C * r * q ∧ Q ≤ C * q ^ 2
+Quantum.two_way_lower_bound :
+  ∃ C,
+    0 < C ∧
+      ∀ {n r q m : ℕ} (P : Quantum.Answers n Bool) (f : Balanced.Word n → Bool) (S : Set (Balanced.Word n)),
+        Quantum.Public r q P →
+          Quantum.Solves f S (2 / 3) P →
+            (∀ (Q : ℕ), Quantum.Decides f S (2 / 3) Q → m ≤ Q) → m ≤ C * r * q ∧ m ≤ C * q ^ 2
