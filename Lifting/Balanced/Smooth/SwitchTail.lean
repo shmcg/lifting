@@ -1,6 +1,10 @@
-import Lifting.Balanced.Smooth.SwitchGram
-import Lifting.Balanced.Smooth.SwitchOps
-import Lifting.Balanced.Smooth.Polar
+module
+
+public import Lifting.Balanced.Smooth.SwitchGram
+public import Lifting.Balanced.Smooth.SwitchOps
+public import Lifting.Balanced.Smooth.Polar
+
+@[expose] public section
 
 /-! Matrix estimates for the actual discarded Gram matrices of the switch. -/
 

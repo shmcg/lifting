@@ -1,6 +1,10 @@
-import Lifting.Balanced.SOSFiber
-import Lifting.Balanced.SOSNormalize
-import Lifting.Balanced.Gap
+module
+
+public import Lifting.Balanced.SOSFiber
+public import Lifting.Balanced.SOSNormalize
+public import Lifting.Balanced.Gap
+
+@[expose] public section
 
 /-!
 # SOS transfer for a balanced gadget

@@ -1,9 +1,13 @@
-import Lifting.Balanced.Smooth.Branch
-import Lifting.Balanced.Smooth.Switch
-import Lifting.Balanced.Smooth.SwitchOps
-import Lifting.Balanced.Smooth.SwitchGram
-import Lifting.Balanced.Smooth.Tower
-import Lifting.Balanced.Smooth.Polar
+module
+
+public import Lifting.Balanced.Smooth.Branch
+public import Lifting.Balanced.Smooth.Switch
+public import Lifting.Balanced.Smooth.SwitchOps
+public import Lifting.Balanced.Smooth.SwitchGram
+public import Lifting.Balanced.Smooth.Tower
+public import Lifting.Balanced.Smooth.Polar
+
+@[expose] public section
 
 /-!
 # A single sequence of increasing cuts

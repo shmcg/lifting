@@ -1,6 +1,10 @@
-import Lifting.Balanced.Smooth.CorrectedBase
-import Lifting.Balanced.Smooth.SwitchTail
-import Lifting.Balanced.Smooth.SwitchTransfer
+module
+
+public import Lifting.Balanced.Smooth.CorrectedBase
+public import Lifting.Balanced.Smooth.SwitchTail
+public import Lifting.Balanced.Smooth.SwitchTransfer
+
+@[expose] public section
 
 /-! Iterating the actual matrix-valued cuts. The frame type is existentially
 quantified at every step, so that row-space growth does not constrain the cut. -/

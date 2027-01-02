@@ -1,7 +1,11 @@
-import Lifting.Balanced.Smooth.Radius
-import Lifting.Balanced.Smooth.Switch
-import Lifting.Balanced.Smooth.FinalDegree
-import Lifting.Balanced.Smooth.Projection
+module
+
+public import Lifting.Balanced.Smooth.Radius
+public import Lifting.Balanced.Smooth.Switch
+public import Lifting.Balanced.Smooth.FinalDegree
+public import Lifting.Balanced.Smooth.Projection
+
+@[expose] public section
 
 /-! ## Synthesis after the final cut
 The local degree transform pads the value of every unflagged channel

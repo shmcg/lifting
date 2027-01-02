@@ -1,4 +1,8 @@
-import Lifting.Balanced.Basic
+module
+
+public import Lifting.Balanced.Basic
+
+@[expose] public section
 
 /-!
 Fourier estimate for the swap action on words of pairs. The density need

@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.Projection
-import Lifting.Balanced.SOSGram
+module
+
+public import Lifting.Balanced.Smooth.Projection
+public import Lifting.Balanced.SOSGram
+
+@[expose] public section
 
 /-! Transport of mean-square Frobenius error by an arbitrary product kernel. -/
 

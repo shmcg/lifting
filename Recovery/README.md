@@ -9,7 +9,7 @@ Import `Lifting.Strengthening` for the quantitative rectangle obstruction, the f
 | Corollary 8.4 | [`Arbitrary.Fixed.fixed_scope_lower_bounds`](../Lifting/Strengthening/FixedScope.lean) | Takes the published Barak–Chan–Kothari gap as an explicit argument |
 | Theorem 8.6(ii) | [`CliqueLP.commonLP_tradeoff`](../Lifting/Strengthening/CliqueSemantic.lean) | Both inequalities and the LP minimum, uniformly for both parities |
 
-See the [proof guide](STRENGTHENING.md), [Lean audit](strengthening-audit.txt) and [reproduction instructions](#reproduction). The [kernel replay](kernel-replay.txt) covers 3,600 declarations across 189 modules. The [strengthening audit](CheckStrengthening.lean) checks every declaration in the 36 new modules.
+See the [proof guide](STRENGTHENING.md), [Lean audit](strengthening-audit.txt) and [reproduction instructions](#reproduction). The [kernel replay](kernel-replay.txt) covers 3,608 declarations across 189 modules. The [strengthening audit](CheckStrengthening.lean) checks every declaration in the 36 new modules.
 
 ## Two-way lifting for quantum sampling
 

@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Module
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Module
+
+@[expose] public section
 
 /-!
 # Correcting an approximate square

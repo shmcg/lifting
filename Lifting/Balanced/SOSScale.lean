@@ -1,4 +1,8 @@
-import Lifting.Balanced.SOSGoal
+module
+
+public import Lifting.Balanced.SOSGoal
+
+@[expose] public section
 
 /-! Choose a dyadic correction scale for each prescribed root degree. -/
 noncomputable section

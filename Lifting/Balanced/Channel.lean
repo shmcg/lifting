@@ -1,4 +1,8 @@
-import Lifting.Balanced.Basic
+module
+
+public import Lifting.Balanced.Basic
+
+@[expose] public section
 
 /-! The auxiliary observation is an ordered pair of opposite columns.
 Weights are densities relative to the uniform law, including on pairs. -/

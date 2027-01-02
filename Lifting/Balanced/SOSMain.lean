@@ -1,5 +1,9 @@
-import Lifting.Balanced.SOSApply
-import Lifting.Balanced.SOSEnd
+module
+
+public import Lifting.Balanced.SOSApply
+public import Lifting.Balanced.SOSEnd
+
+@[expose] public section
 
 /-!
 # Characterization of sum-of-squares recovery

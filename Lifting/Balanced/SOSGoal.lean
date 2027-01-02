@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.LastCut
-import Lifting.Balanced.SOSGram
+module
+
+public import Lifting.Balanced.Smooth.LastCut
+public import Lifting.Balanced.SOSGram
+
+@[expose] public section
 
 /-! Mean-square approximation on an arbitrary contracting channel. -/
 noncomputable section

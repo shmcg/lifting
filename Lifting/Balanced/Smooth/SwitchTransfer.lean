@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.SwitchGram
-import Lifting.Balanced.Smooth.Tower
+module
+
+public import Lifting.Balanced.Smooth.SwitchGram
+public import Lifting.Balanced.Smooth.Tower
+
+@[expose] public section
 
 /-! # Two consecutive global switch cuts at arbitrary width -/
 

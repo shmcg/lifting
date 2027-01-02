@@ -1,8 +1,12 @@
-import Lifting.Balanced.Smooth.Iteration
-import Lifting.Balanced.Smooth.SwitchOps
-import Lifting.Balanced.Smooth.Tower
-import Lifting.Balanced.Smooth.Stack
-import Lifting.Balanced.Smooth.SwitchGram
+module
+
+public import Lifting.Balanced.Smooth.Iteration
+public import Lifting.Balanced.Smooth.SwitchOps
+public import Lifting.Balanced.Smooth.Tower
+public import Lifting.Balanced.Smooth.Stack
+public import Lifting.Balanced.Smooth.SwitchGram
+
+@[expose] public section
 
 /-! The concrete sequence of positive targets and correction times. -/
 

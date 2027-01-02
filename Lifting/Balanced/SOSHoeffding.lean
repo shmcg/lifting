@@ -1,4 +1,8 @@
-import Lifting.Balanced.SOS
+module
+
+public import Lifting.Balanced.SOS
+
+@[expose] public section
 
 /-!
 # Hoeffding decomposition over a finite probability space

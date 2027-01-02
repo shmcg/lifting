@@ -17,7 +17,7 @@ Alice holds two signs $x_0,x_1$. Bob chooses an address $i$ and a sign $b$. The 
 | Sum-of-squares root degree | [Approximate PSD rank](Lifting/FourBit/SoS/Statement.lean) at least $2^{\Omega(d)}$ |
 | Threshold degree of a partial symmetric function | [Sign rank](Lifting/FourBit/Signed/ThresholdDegree.lean) at least $2^{\lfloor d/9\rfloor}$ |
 
-The two approximation bounds apply to functions taking values in $[0,1]$, even at sublinear degree. The error on the lift must be smaller by a fixed positive amount than the best uniform error below degree $d$. See the [precise bounds](THEOREMS.md#four-bit-lifting) for the dependence on this gap.
+The two approximation bounds apply to functions taking values in $[0,1]$, even at sublinear degree. The error on the lift must be smaller by a fixed positive amount than the best uniform error below degree $d$. The [four-bit SoS proof](Lifting/FourBit/SoS/README.md) specializes balanced recovery and bounds Fourier $\ell_1$ error linearly in PSD rank. See the [precise bounds](THEOREMS.md#four-bit-lifting) for the dependence on this gap.
 
 ## Which gadgets work?
 

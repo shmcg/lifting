@@ -1,8 +1,12 @@
-import Lifting.Balanced.Smooth.Branch
-import Lifting.Balanced.Smooth.Stack
-import Lifting.Balanced.Smooth.SwitchOps
-import Lifting.Balanced.Smooth.SwitchTransfer
-import Lifting.Balanced.Smooth.Attempt
+module
+
+public import Lifting.Balanced.Smooth.Branch
+public import Lifting.Balanced.Smooth.Stack
+public import Lifting.Balanced.Smooth.SwitchOps
+public import Lifting.Balanced.Smooth.SwitchTransfer
+public import Lifting.Balanced.Smooth.Attempt
+
+@[expose] public section
 
 /-!
 # Assembling the starting approximation

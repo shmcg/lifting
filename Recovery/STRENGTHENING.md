@@ -58,4 +58,4 @@ lake env lean -DwarningAsError=true Recovery/CheckStrengthening.lean
 
 [CheckStrengthening](CheckStrengthening.lean) prints the main theorem types and checks every declaration in the new modules, including private auxiliaries. The only permitted axioms are propext, Classical.choice and Quot.sound. Hypotheses in a theorem type are separate from axiom dependencies. The [recorded audit](strengthening-audit.txt) includes both. [Replay](Replay.lean) uses the repository's Lean kernel replay across all five roots, with Lean and mathlib imported as dependencies.
 
-The clean verification used local checkouts of the exact pinned packages. The distributed manifest retains the original Git revisions. Lake's allowNonModules setting acknowledges the single-part object files used by the existing replay utility.
+The clean verification used local checkouts of the exact pinned packages. The distributed manifest retains the original Git revisions. The replay utility loads the complete declarations from both ordinary Lean files and files using the module system, including private proofs.

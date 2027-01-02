@@ -1,7 +1,11 @@
-import Lifting.Balanced.SOSScale
-import Lifting.Balanced.SOSCut
-import Lifting.Balanced.SOSGoal
-import Lifting.Balanced.Interp
+module
+
+public import Lifting.Balanced.SOSScale
+public import Lifting.Balanced.SOSCut
+public import Lifting.Balanced.SOSGoal
+public import Lifting.Balanced.Interp
+
+@[expose] public section
 
 /-!
 # Finite-channel Gram smoothing in mean-square Frobenius norm

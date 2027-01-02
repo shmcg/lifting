@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.Polar
-import Lifting.Balanced.Smooth.Scales
+module
+
+public import Lifting.Balanced.Smooth.Polar
+public import Lifting.Balanced.Smooth.Scales
+
+@[expose] public section
 
 /-!
 # Iterated polar correction

@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.Tensor
-import Lifting.Balanced.Smooth.Local
+module
+
+public import Lifting.Balanced.Smooth.Tensor
+public import Lifting.Balanced.Smooth.Local
+
+@[expose] public section
 
 /-!
 # Conditional transfer for the random switch

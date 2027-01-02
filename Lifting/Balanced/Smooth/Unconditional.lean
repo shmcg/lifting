@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.Local
-import Lifting.Balanced.Smooth.Tensor
+module
+
+public import Lifting.Balanced.Smooth.Local
+public import Lifting.Balanced.Smooth.Tensor
+
+@[expose] public section
 
 /-! ## From the conditional X-moments to the one-coordinate degree estimate
 

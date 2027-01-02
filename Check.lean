@@ -220,6 +220,11 @@ end
 
 -- Lift sum-of-squares degree to approximate PSD rank on four bits
 #print axioms SOSLift.Walsh.sos_iff
+#print axioms SOSLift.smoothing_G4
+#print axioms SOSLift.selector_recovery
+#print axioms SOSLift.fiber_fourier
+#print axioms SOSLift.recovery_G4_fourier
+#print axioms SOSLift.recovery_and_lifting_G4_linear
 #print axioms SOSLift.recovery_and_lifting_G4
 #print axioms SOSLift.fixed_gap_G4
 

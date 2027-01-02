@@ -1,4 +1,8 @@
-import Lifting.Balanced.SignedRank
+module
+
+public import Lifting.Balanced.SignedRank
+
+@[expose] public section
 
 /-! The parity rectangle precludes any uniform Fourier tail bound on a
 factorable gadget. Both factors are Boolean, so this obstruction works

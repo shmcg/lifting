@@ -1,4 +1,8 @@
-import Lifting.Balanced.SOS
+module
+
+public import Lifting.Balanced.SOS
+
+@[expose] public section
 
 /-!
 # Removing the scalar floor and controlling Gram error

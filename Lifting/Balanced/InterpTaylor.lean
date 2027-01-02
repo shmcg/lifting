@@ -1,4 +1,8 @@
-import Lifting.Balanced.InterpStrip
+module
+
+public import Lifting.Balanced.InterpStrip
+
+@[expose] public section
 
 /-! The Taylor truncation gives a universal real linear combination of
 the first d coefficient vectors. Its multipliers are independent of

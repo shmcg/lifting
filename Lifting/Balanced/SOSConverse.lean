@@ -1,5 +1,9 @@
-import Lifting.Balanced.SOS
-import Lifting.Balanced.SignedParity
+module
+
+public import Lifting.Balanced.SOS
+public import Lifting.Balanced.SignedParity
+
+@[expose] public section
 
 /-! Exponential Fourier error in SOS recovery forces non-factorability. -/
 open Finset Matrix

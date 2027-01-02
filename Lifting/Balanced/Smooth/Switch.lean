@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.FinalDegree
-import Lifting.Balanced.Smooth.MatrixTransfer
+module
+
+public import Lifting.Balanced.Smooth.FinalDegree
+public import Lifting.Balanced.Smooth.MatrixTransfer
+
+@[expose] public section
 
 noncomputable section
 namespace SmoothLift.Switch

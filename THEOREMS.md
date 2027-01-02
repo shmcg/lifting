@@ -30,7 +30,7 @@ The following results use one copy of $G$ per input bit. The middle column links
 | --- | --- | --- |
 | [Nullstellensatz](#nullstellensatz-degree-and-algebraic-tilings) over any field | [Total algebraic tiling rank](Lifting/FourBit/Algebra/Lifting.lean#L85) at least $\Gamma^d$ | [Algebraic recovery](Lifting/FourBit/Algebra/README.md) |
 | [Conical](#conical-degree-to-nonnegative-rank) | [Approximate nonnegative rank](Lifting/FourBit/Rank.lean#L103) at least $2^{\Omega(d)}$ | [Positive recovery](Lifting/FourBit/README.md) |
-| [Sum of squares](#sos-degree-to-psd-rank) | [Approximate PSD rank](Lifting/FourBit/SoS/Statement.lean#L110) at least $2^{\Omega(d)}$ | [SoS recovery](Lifting/FourBit/SoS/README.md) |
+| [Sum of squares](#sos-degree-to-psd-rank) | [Approximate PSD rank](Lifting/FourBit/SoS/Statement.lean#L143) at least $2^{\Omega(d)}$ | [SoS recovery](Lifting/FourBit/SoS/README.md) |
 | [Threshold](#threshold-degree-to-sign-rank) for partial symmetric functions | [Sign rank](Lifting/FourBit/Signed/ThresholdDegree.lean#L145) at least $2^{\lfloor d/9\rfloor}$ | [Signed recovery](Lifting/FourBit/Signed/README.md) |
 
 Here $\Gamma>1$ is an absolute constant. The two approximation bounds hold for $0\le f\le1$, even at **sublinear degree**. They require the entrywise error on the lift to be smaller by a fixed positive amount than the best uniform error achievable below degree $d$.
@@ -88,13 +88,15 @@ For $0\le f\le 1$ and fixed errors $\xi<\delta$, either gadget gives $r\ge 2^{\O
 
 For $f\ge 0$, let $\Delta_d(f)$ be its uniform distance from sums of squares $\sum_j p_j^2$ with $\deg p_j<d$. The degree cutoff applies **before squaring**. [The Walsh characterization](Lifting/FourBit/SoS/Walsh.lean#L133) identifies this cone with the one used in Lean. Assume $d\ge 1$ and entrywise error $0\le\xi<\Delta_d(f)$.
 
-**[Four-bit bound](Lifting/FourBit/SoS/Statement.lean#L69).** Any nonnegative matrix of real PSD rank $r$ approximating $f\circ G^n$ to error $\xi$ satisfies, for absolute constants $c,C>0$,
+**[Four-bit bound](Lifting/FourBit/SoS/Statement.lean#L92).** Any nonnegative matrix of real PSD rank $r$ approximating $f\circ G^n$ to error $\xi$ satisfies, for absolute constants $c,C>0$,
 
 $$
-r\ge e^{cd/2}\sqrt{\frac{\Delta_d(f)-\xi}{C(\lVert f\rVert_\infty+\xi)}}.
+r\ge \frac{\Delta_d(f)-\xi}{C(\lVert f\rVert_\infty+\xi)}e^{cd}.
 $$
 
-For $0\le f\le 1$ and a [fixed positive gap](Lifting/FourBit/SoS/Statement.lean#L110) $\Delta_d(f)-\xi$, this gives $r\ge 2^{\Omega(d)}$ even for **sublinear degree**.
+The [recovery theorem](Lifting/FourBit/SoS/Statement.lean#L82) gives a sum of squares $q$ of root degree below $d$ with $\lVert\widehat{\Phi M-q}\rVert_1\le Cr e^{-cd}\lVert M\rVert_\infty$ for every nonnegative matrix $M$ of PSD rank $r$. The [proof](Lifting/FourBit/SoS/README.md) specializes the balanced gadget characterization.
+
+For $0\le f\le 1$ and a [fixed positive gap](Lifting/FourBit/SoS/Statement.lean#L143) $\Delta_d(f)-\xi$, this gives $r\ge 2^{\Omega(d)}$ even for **sublinear degree**.
 
 **Balanced Index.** For positive even $q$ with $qd\ge 32n$, the [approximation theorem](Lifting/SoS/Balanced.lean#L68) gives $r(\lVert f\rVert_\infty+\xi)\ge 2^{d/2}(\Delta_d(f)-\xi)$ for the lift by $B_q$. A fixed $q$ suffices for linear $d$. The [exact theorem](Lifting/SoS/Balanced.lean#L46) uses a pseudoexpectation gap. [Proof guide](Lifting/SoS/README.md)
 

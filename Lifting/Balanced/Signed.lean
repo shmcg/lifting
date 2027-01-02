@@ -1,5 +1,9 @@
-import Lifting.Balanced.Basic
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Lifting.Balanced.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+
+@[expose] public section
 
 /-!
 # Weighted Fourier recovery for arbitrary balanced gadgets

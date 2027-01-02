@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.Iteration
-import Lifting.Balanced.Smooth.Switch
+module
+
+public import Lifting.Balanced.Smooth.Iteration
+public import Lifting.Balanced.Smooth.Switch
+
+@[expose] public section
 
 namespace SmoothLift.Branch
 set_option linter.concreteInstances false

@@ -1,6 +1,10 @@
-import Lifting.Balanced.SOSBasic
-import Lifting.Balanced.Signed
-import Lifting.Balanced.Channel
+module
+
+public import Lifting.Balanced.SOSBasic
+public import Lifting.Balanced.Signed
+public import Lifting.Balanced.Channel
+
+@[expose] public section
 
 /-!
 Realizing uniform fiber averages by the swap channel. The conditional

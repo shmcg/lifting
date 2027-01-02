@@ -1,4 +1,8 @@
-import Lifting.Balanced.Channel
+module
+
+public import Lifting.Balanced.Channel
+
+@[expose] public section
 
 /-! A quantitative strong data processing bound for the paired-column channel. -/
 noncomputable section

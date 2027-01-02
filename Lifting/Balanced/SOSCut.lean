@@ -1,6 +1,10 @@
-import Lifting.Balanced.SOSReconstruct
-import Lifting.Balanced.Smooth.LastCut
-import Lifting.Balanced.SOSTransport
+module
+
+public import Lifting.Balanced.SOSReconstruct
+public import Lifting.Balanced.Smooth.LastCut
+public import Lifting.Balanced.SOSTransport
+
+@[expose] public section
 
 /-!
 # A dimension-free last cut

@@ -1,4 +1,8 @@
-import Lifting.Balanced.Smooth.Switch
+module
+
+public import Lifting.Balanced.Smooth.Switch
+
+@[expose] public section
 
 noncomputable section
 namespace SmoothLift.Switch

@@ -1,10 +1,14 @@
-import Lifting.Balanced.Smooth.Degree
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Abel
+module
+
+public import Lifting.Balanced.Smooth.Degree
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Abel
+
+@[expose] public section
 
 /-!
 # Projecting a positive semidefinite matrix square

@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.Corrected
-import Lifting.Balanced.Smooth.Start
+module
+
+public import Lifting.Balanced.Smooth.Corrected
+public import Lifting.Balanced.Smooth.Start
+
+@[expose] public section
 
 noncomputable section
 namespace SmoothLift

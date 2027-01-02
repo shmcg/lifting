@@ -1,15 +1,40 @@
 module
 
-public import Lifting.FourBit.SoS.Rate
+public import Lifting.Balanced.SOSMain
+public import Lifting.FourBit.SoS.Recovery
 
 @[expose] public section
 
+/-! # The signed selector as a balanced gadget
+
+The balanced convention assigns sign −1 to true. Use this encoding for
+both the gadget and the output word so their fibers agree exactly.
+-/
+
 noncomputable section
-open scoped BigOperators MatrixOrder Matrix.Norms.L2Operator
-open Matrix Finset
+open Finset
+open scoped BigOperators
 namespace SOSLift
 open Gadget
-variable {ι R : Type} [Fintype ι] [DecidableEq ι] [Fintype R] [DecidableEq R] {d : ℕ}
+
+def selector : Balanced.Gadget (Fin 4) (Fin 4) where
+  g x b := Balanced.sgn (bit x b)
+  sign := by intro x b; cases bit x b <;> simp [Balanced.sgn]
+  row := by
+    intro x
+    fin_cases x <;> simp +decide [Fintype.expect_eq_sum_div_card, Fin.sum_univ_four, Balanced.sgn, bit]
+  col := by
+    intro b
+    fin_cases b <;> simp +decide [Fintype.expect_eq_sum_div_card, Fin.sum_univ_four, Balanced.sgn, bit]
+
+theorem selector_rank : 2 ≤ (Matrix.of selector.g).rank := by
+  apply (Balanced.not_factorable_iff_rank selector).mp
+  rintro ⟨a,b,_,_,h⟩
+  have he : selector.g 0 0 * selector.g 1 1 = selector.g 0 1 * selector.g 1 0 := by
+    simp_rw [h]; ring
+  norm_num [selector, Balanced.sgn, bit] at he
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
 
 def fiber (M : Addr ι → Col ι → ℝ) (z : Word ι) : ℝ :=
   𝔼 p : Col ι × Word ι, 𝔼 e, M (sampleWord p.1 z e) p.1
@@ -24,46 +49,34 @@ lemma fiber_eq (M : Addr ι → Col ι → ℝ) (z : Word ι) :
   rw [fiber, ← Finset.univ_product_univ, Finset.expect_product]
   simp
 
-theorem fiber_from_smoothing (A : Addr ι → Mat R) (B : Col ι → Mat R)
-    {err L : ℝ} (hL : 0 ≤ L) (hA : ∀ x, (A x).PosSemidef)
-    (ha : ∀ x, A x ≤ 1) (hB : ∀ b, (B b).PosSemidef)
-    (hb : ∀ b, (B b).trace ≤ L) (smooth : Smooth ι R d err) :
-    ∃ h, SOS d h ∧ ∀ z,
-      |h z - fiber (fun x b => (A x * B b).trace) z| ≤ err * L := by
-  obtain ⟨k,H,hH,he⟩ := smooth A hA ha
-  let G := fun (p : Col ι × Word ι) z => H (twist p.2 p.1) (shift p.2 z)
-  let t := fun (p : Col ι × Word ι) z => ((G p z)ᴴ * G p z * B p.1).trace
-  refine ⟨fun z => 𝔼 p, t p z, SOS.avg (f := t) ?_, ?_⟩
-  · intro p
-    refine gram_sos (G p) (fun j i => ?_) _ (hB p.1)
-    exact (hH (twist p.2 p.1) j i).comp (fun a v => (p.2 a ^^ v))
 
-  intro z
-  let E := fun p : Col ι × Word ι => ‖profile A p.1 p.2 - (H p.1 p.2)ᴴ * H p.1 p.2‖
-  rw [fiber, ← Finset.expect_sub_distrib]
-  refine (Finset.abs_expect_le _ _).trans (le_trans ?_
-    (mul_le_mul_of_nonneg_right he hL))
-  change _ ≤ (𝔼 p, E p) * L
-  rw [← Fintype.expect_equiv (randomize z) (fun p => E (randomize z p)) E
-    (fun _ => rfl), Finset.expect_mul]
-  apply Finset.expect_le_expect
-  intro p _
-  rw [← profile_trace, abs_sub_comm]
-  change |(profile A p.1 z * B p.1).trace - ((G p z)ᴴ * G p z * B p.1).trace| ≤
-    ‖profile A (twist p.2 p.1) (shift p.2 z) - (G p z)ᴴ * G p z‖ * L
-  rw [profile_twist, ← Matrix.trace_sub, ← Matrix.sub_mul]
-  exact (trace_bound _ _ (hB _)).trans (mul_le_mul_of_nonneg_left (hb _) (norm_nonneg _))
+variable {n : ℕ}
 
-theorem fiber_bound {r : ℕ} (A : Addr ι → Mat (Fin r)) (B : Col ι → Mat (Fin r))
-    {M C c : ℝ} (hM : 0 ≤ M) (hA : ∀ x, (A x).PosSemidef) (hB : ∀ b, (B b).PosSemidef)
-    (hm : ∀ x b, (A x * B b).trace ≤ M)
-    (hs : Smooth ι (Fin r) d (C * r * Real.exp (-c * d))) :
-    ∃ h, SOS d h ∧ ∀ z, |h z - fiber (fun x b => (A x * B b).trace) z| ≤
-        C * (r:ℝ)^2 * Real.exp (-c*d) * M := by
-  obtain ⟨D,F,hD,hF,hd,hf,ht⟩ := normalize_PSD A B hA hB hm
-  obtain ⟨h,h₁,h₂⟩ := fiber_from_smoothing D F
-    (by positivity : 0 ≤ (Fintype.card (Fin r):ℝ)*M) hD hd hF hf hs
-  simp_rw [ht, Fintype.card_fin] at h₂
-  exact ⟨h,h₁,fun z => (h₂ z).trans_eq (by ring)⟩
+theorem profile_eq_fiber (M : Addr (Fin n) → Col (Fin n) → ℝ) :
+    Balanced.profile selector M = fiber M := by
+  funext z
+  rw [Balanced.profile, expect_comm, fiber_eq]
+  refine expect_congr rfl fun b _ => ?_
+  have entry (x : Addr (Fin n)) (i : Fin n) :
+      1 + Balanced.sgn (z i) * selector.g (x i) (b i) =
+        if word x b i = z i then (2 : ℝ) else 0 := by
+    change 1 + Balanced.sgn (z i) * Balanced.sgn (word x b i) = _
+    cases word x b i <;> cases z i <;> norm_num [Balanced.sgn]
+  simp only [entry, Fintype.prod_ite_zero, ← funext_iff, prod_const, card_univ,
+    Fintype.card_fin, Fintype.expect_eq_sum_div_card, Fintype.card_fun, Nat.cast_pow,
+    Nat.cast_ofNat]
+  rw [show (4 : ℝ)^n = 2^n * 2^n by rw [← mul_pow]; norm_num]
+  field_simp
+  simp [Finset.mul_sum, mul_ite, mul_comm]
+
+theorem fiber_close {M : Addr (Fin n) → Col (Fin n) → ℝ} {f : Word (Fin n) → ℝ} {ξ : ℝ}
+    (h : ∀ x b, |M x b - f (word x b)| ≤ ξ) (z : Word (Fin n)) :
+    |fiber M z - f z| ≤ ξ := by
+  rw [fiber, ← Fintype.expect_const (ι := Col (Fin n) × Word (Fin n)) (f z),
+    ← expect_sub_distrib]
+  refine (abs_expect_le _ _).trans (expect_le univ_nonempty fun p _ => ?_)
+  rw [← Fintype.expect_const (ι := Word (Fin n)) (f z), ← expect_sub_distrib]
+  refine (abs_expect_le _ _).trans (expect_le univ_nonempty fun e _ => ?_)
+  simpa only [word_sampleWord] using h (sampleWord p.1 z e) p.1
 
 end SOSLift

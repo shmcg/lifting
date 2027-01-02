@@ -1,4 +1,8 @@
-import Lifting.Balanced.InterpTaylor
+module
+
+public import Lifting.Balanced.InterpTaylor
+
+@[expose] public section
 
 /-! Dimension-free bounds. Dualize at each point against the actual
 error vector. Squaring the pointwise envelope then costs only two

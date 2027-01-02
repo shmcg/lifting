@@ -1,6 +1,6 @@
 name = "lifting"
 version = "0.1.0"
-# Recovery/Replay.lean uses single-part object files.
+# Recovery includes both ordinary Lean files and files using the module system.
 allowNonModules = true
 defaultTargets = ["Lifting"]
 

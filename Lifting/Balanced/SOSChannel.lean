@@ -1,5 +1,9 @@
-import Lifting.Balanced.SOSGoal
-import Lifting.Balanced.SOSConverse
+module
+
+public import Lifting.Balanced.SOSGoal
+public import Lifting.Balanced.SOSConverse
+
+@[expose] public section
 
 /-!
 # The two-column experiment as a stochastic kernel

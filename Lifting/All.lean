@@ -7,6 +7,6 @@ import Lifting.Strengthening
 
 /-! # Lifting and analytic recovery
 
-This combined entry point includes the single-part modules used by Recovery/Replay.lean.
+This combined entry point includes all five recovery roots.
 The original Lifting entry point remains usable from files using Lean's module system.
 -/

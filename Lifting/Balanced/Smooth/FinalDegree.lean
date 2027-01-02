@@ -1,4 +1,8 @@
-import Lifting.Balanced.Smooth.Unconditional
+module
+
+public import Lifting.Balanced.Smooth.Unconditional
+
+@[expose] public section
 
 /-! ## Tensorized flags-to-degree bound for the reverse channel
 

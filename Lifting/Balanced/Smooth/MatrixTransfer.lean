@@ -1,5 +1,9 @@
-import Lifting.Balanced.Smooth.Transfer
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Lifting.Balanced.Smooth.Transfer
+public import Mathlib.Analysis.Matrix.Order
+
+@[expose] public section
 
 /-! # Matrix version of the switched conditional transfer estimate -/
 

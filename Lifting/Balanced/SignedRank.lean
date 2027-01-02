@@ -1,6 +1,10 @@
-import Lifting.Balanced.Signed
-import Mathlib.Tactic.LinearCombination
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Lifting.Balanced.Signed
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.LinearAlgebra.Matrix.Rank
+
+@[expose] public section
 
 /-!
 # The spectral threshold is ordinary rank two

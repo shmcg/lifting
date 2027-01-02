@@ -1,5 +1,9 @@
-import Lifting.Balanced.InterpPoint
-import Lifting.Balanced.SOSHoeffding
+module
+
+public import Lifting.Balanced.InterpPoint
+public import Lifting.Balanced.SOSHoeffding
+
+@[expose] public section
 
 /-!
 # Approximation in fourth mean on products

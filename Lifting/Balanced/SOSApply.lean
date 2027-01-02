@@ -1,4 +1,8 @@
-import Lifting.Balanced.SOSChannel
+module
+
+public import Lifting.Balanced.SOSChannel
+
+@[expose] public section
 
 /-! Transfer product-channel smoothing to the original conditional mean. -/
 noncomputable section

@@ -1,6 +1,10 @@
-import Lifting.Balanced.Smooth.Tree
-import Lifting.Balanced.Smooth.Local
-import Mathlib.Algebra.BigOperators.Field
+module
+
+public import Lifting.Balanced.Smooth.Tree
+public import Lifting.Balanced.Smooth.Local
+public import Mathlib.Algebra.BigOperators.Field
+
+@[expose] public section
 
 /-!
 # Dyadic cutoffs for both stages

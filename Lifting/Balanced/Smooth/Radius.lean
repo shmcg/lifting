@@ -1,4 +1,8 @@
-import Lifting.Balanced.Smooth.Projection
+module
+
+public import Lifting.Balanced.Smooth.Projection
+
+@[expose] public section
 
 /-! Radial rescaling within the weighted Frobenius ball preserves the degree
 constraint and cannot increase the error against the original frame. -/
