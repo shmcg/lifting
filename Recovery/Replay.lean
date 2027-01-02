@@ -2,9 +2,9 @@ import Lean.CoreM
 import Lean.Replay
 
 /-!
-Replay the proof package in a single kernel environment. This is the
+Replay the recovery proofs in a single kernel environment. This is the
 same kernel replay operation used by leanchecker, with the external
-dependencies loaded just once. All package modules are ordinary Lean
+dependencies loaded just once. The recovery modules are ordinary Lean
 files and store their declarations in a single .olean part.
 -/
 

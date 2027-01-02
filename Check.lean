@@ -1,4 +1,4 @@
-import Lifting
+import Lifting.All
 import Lean.Util.CollectAxioms
 
 /-!

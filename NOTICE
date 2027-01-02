@@ -29,3 +29,21 @@ at lean/simpler-phcc/SimplerPHCC.lean. The mathematical declarations retain
 the PHCC namespace.
 
 These sources are distributed under the Apache License, Version 2.0.
+
+Balanced recovery package
+The files under Lifting/Balanced/Smooth and parts of the positive and
+SOS proofs adapt shmcg/lifting at revision
+6c3ef410e682a719e366d390264973ec4c05383b. The switching argument has
+been generalized to stochastic kernels with a centered variance bound.
+The new public entry point is Lifting.Balanced.
+
+Arbitrary gadget extension
+The files in Lifting/Arbitrary extend the included balanced recovery package
+to arbitrary finite surjective Boolean gadgets under uniform input laws.
+The new public entry point is Lifting.Arbitrary. The signed, positive,
+and sum-of-squares arguments share the existing balanced infrastructure.
+
+Quantum sampling extension
+Lifting/Sampling.lean and Lifting/Sampling/ formalize the two-way theorem
+from Sparse sums of squares and quantum sampling. They build on the
+included sparse, arbitrary and balanced recovery developments.

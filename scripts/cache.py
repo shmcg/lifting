@@ -15,7 +15,7 @@ imports = re.compile(r"^(?:(?:public|meta|private) )*import (?:all )?([\w.]+)", 
 
 
 def roots():
-    pending = ["Lifting"]
+    pending = ["Lifting.All"]
     seen = set()
     while pending:
         name = pending.pop()
