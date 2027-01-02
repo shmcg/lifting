@@ -1,12 +1,12 @@
 # Analytic recovery and degree-to-rank lifting
 
-The [Lean entry point](../Lifting/Revision.lean) imports the three strengthened results. The [recorded audit](revision-audit.txt) includes the statements, the definitions of the optimization problems and the axiom checks. The earlier threshold and odd-clique dependencies in `Lifting/Analytic` come from commit `369cc59e0c4679f76d0ae250454498c79cdb31d2` with the old `Recovery/` source prefix removed.
+The [Lean entry point](../Lifting/Revision.lean) imports the results below from the [January 2, 2027 paper](https://shmcg.github.io/papers/recovery-theorems.pdf). The [recorded audit](revision-audit.txt) includes the statements, the definitions of the optimization problems and the axiom checks. The earlier threshold and odd-clique dependencies in `Lifting/Analytic` come from the [version cited in the paper](https://github.com/shmcg/lifting/tree/369cc59e0c4679f76d0ae250454498c79cdb31d2/Recovery) with the old `Recovery/` source prefix removed.
 
 | Paper | Lean declaration | Verified conclusion |
 | --- | --- | --- |
 | Theorem 5.7 | [`BaseLimit.sharp_exponent_one`](../Lifting/Revision/HCEndpoint.lean) | Finite rectangle prefactor, unit product prefactor and unit cost on every finite nonnegative factorization all have the same strict threshold. |
 | Proposition 7.11 | [`PartitionGap.separations`](../Lifting/Revision/Partition.lean) | For arbitrarily large lengths the two total relations have at most $2n$ answers each. One error increment works for both gaps and all $k\ge5$. |
-| Theorem 8.6(i), even endpoint | [`CliquePSD.common_even_exact`](../Lifting/Revision/CliqueEven.lean) | The least common affine SDP order at the exact optimum is $3n+1$ for every positive even $n$. |
+| Theorem 8.6(i) | [`CliquePSD.common_square` and `CliquePSD.common_even_exact`](../Lifting/Revision/CliqueEven.lean) | Order $3n+1$ suffices at additive error $1/4$ for odd $n$ and at zero error for even $n$. For every positive even $n$ this order is optimal. |
 | Corollary 8.7 | [`CliquePSD.rankUp_attained`](../Lifting/Revision/CliqueBounds.lean) and [`CliquePSD.rankUp_curve`](../Lifting/Revision/RootUpper.lean) | The minimum over entrywise upward perturbations exists, and $\log(1+R_n^\uparrow(\eta))=\Theta(\log n+n\sqrt\eta)$ uniformly for odd $n\ge3$ and $0\le\eta\le1$. |
 
 ## Proofs
@@ -47,4 +47,4 @@ lake env lean -DwarningAsError=true Recovery/CheckRevision.lean
 
 For the combined library, run `lake build --wfail --iofail` and `lake env lean Check.lean`. The [verification script](verify.sh) compares the saved statements and axiom reports and runs a separate Lean kernel replay. The revision audit rejects any dependency outside `propext`, `Classical.choice` and `Quot.sound`.
 
-These proofs cover the additions listed above. Proposition 7.11 concerns the two separation examples. The general partition bound lifting theorem and the rest of the common SDP size theorem are separate statements.
+Proposition 7.11 covers the two separation examples. The general partition bound lifting theorem (Theorem 7.9) and the lower bounds for common SDPs on odd cliques are outside this audit. The [earlier proof guide](https://github.com/shmcg/lifting/blob/369cc59e0c4679f76d0ae250454498c79cdb31d2/Recovery/ANALYTIC.md) covers pointwise information cost and the transcript sampler.

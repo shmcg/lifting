@@ -21,7 +21,9 @@ The two approximation bounds apply to functions taking values in $[0,1]$, even a
 
 ## Which gadgets work?
 
-**Analytic recovery.** Average a matrix over the pairs of inputs that produce each output word. When does low rank force these averages to have low degree? For a finite surjective Boolean gadget, [one criterion](Recovery/README.md) governs ordinary, nonnegative and PSD rank. Both color graphs must be connected and biregular. The colors can have different probabilities. If the criterion fails, [one rectangle](Recovery/STRENGTHENING.md) witnesses three obstructions. The [sharp exponent, partition bound separations and clique PSD ranks](Recovery/REVISION.md) are in `Lifting.Revision`.
+**[Analytic recovery](https://shmcg.github.io/papers/recovery-theorems.pdf).** Average a matrix over the pairs of inputs that produce each output word. When does low rank force these averages to have low degree? For a finite surjective Boolean gadget, [one criterion](Recovery/README.md) governs ordinary, nonnegative and PSD rank. Both color graphs must be connected and biregular. The colors can have different probabilities. If the criterion fails, [one rectangle](Recovery/STRENGTHENING.md) witnesses three obstructions.
+
+[`Lifting.Revision`](Lifting/Revision.lean) proves the sharp threshold for positive recovery with prefactor one, exponential separations in both directions between the query and communication partition bounds for relations, and PSD rank bounds for clique slacks. The [proof guide](Recovery/REVISION.md) maps the January 2 paper to the Lean statements and gives the commands to check them.
 
 **Algebraic recovery.** For gadgets balanced on every row and column, [Nullstellensatz lifting over any field](Lifting/Cycle/README.md) holds for all search relations exactly when the real sign matrix has rank at least two.
 
@@ -36,6 +38,7 @@ The two approximation bounds apply to functions taking values in $[0,1]$, even a
 | Real communication and DAGs | [Balanced Index simulation](Lifting/Index/README.md) · [Simultaneous size and depth](THEOREMS.md#simultaneous-size-and-depth) · [Polynomial calculus](PCDAG/README.md) |
 | Circuits and proof complexity | [Monotone circuits, formulas and proof depth](THEOREMS.md#circuits-and-proof-depth) |
 | Simultaneous recovery | [Shared-factor SoS, local search and conical-list obstruction](THEOREMS.md#simultaneous-four-bit-recovery) |
+| Analytic recovery | [Sharp exponent](Lifting/Revision/HCEndpoint.lean) · [Partition bound separations](Lifting/Revision/Partition.lean) · [Clique SDP size and PSD rank](Recovery/REVISION.md) |
 | Search problems | [End of Line and End of Potential Line](Lifting/Lines/README.md) · [Fixed-label PPP hierarchy](Lifting/Collision/README.md) |
 | LPs and SDPs | [Fixed-scope CSPs and the Max-Cut tradeoff](Recovery/STRENGTHENING.md) · [Max 3-XOR](THEOREMS.md#max-3-xor) |
 | Communication hierarchies | [Symmetric AND lifts](Lifting/PHCC/README.md) · [Fixed-budget separations](Lifting/Hierarchy/README.md) · [Arthur–Merlin protocols](Lifting/AM/README.md) |

@@ -1,6 +1,6 @@
 # Analytic recovery and its applications
 
-Import [`Lifting.Revision`](../Lifting/Revision.lean) for the [unit prefactor, two partition bound separations and clique PSD results](REVISION.md).
+For the [January 2, 2027 draft](https://shmcg.github.io/papers/recovery-theorems.pdf), import [`Lifting.Revision`](../Lifting/Revision.lean) for the sharp positive recovery threshold, both partition bound separations and the clique PSD results. The [proof guide](REVISION.md) lists the exact statements and [axiom checks](revision-audit.txt).
 
 Import `Lifting.Strengthening` for the quantitative rectangle obstruction, the fixed-scope CSP results and the uniform LP size tradeoff for cliques with isolated vertices.
 
