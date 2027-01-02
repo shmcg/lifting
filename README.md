@@ -21,7 +21,7 @@ The two approximation bounds apply to functions taking values in $[0,1]$, even a
 
 ## Which gadgets work?
 
-**Analytic recovery.** Average a matrix over the pairs of inputs that produce each output word. When does low rank force these averages to have low degree? For a finite surjective Boolean gadget, [one criterion](Recovery/README.md) governs ordinary, nonnegative and PSD rank. Both color graphs must be connected and biregular. The colors can have different probabilities. If the criterion fails, [one rectangle](Recovery/STRENGTHENING.md) witnesses three obstructions.
+**Analytic recovery.** Average a matrix over the pairs of inputs that produce each output word. When does low rank force these averages to have low degree? For a finite surjective Boolean gadget, [one criterion](Recovery/README.md) governs ordinary, nonnegative and PSD rank. Both color graphs must be connected and biregular. The colors can have different probabilities. If the criterion fails, [one rectangle](Recovery/STRENGTHENING.md) witnesses three obstructions. The [sharp exponent, partition bound separations and clique PSD ranks](Recovery/REVISION.md) are in `Lifting.Revision`.
 
 **Algebraic recovery.** For gadgets balanced on every row and column, [Nullstellensatz lifting over any field](Lifting/Cycle/README.md) holds for all search relations exactly when the real sign matrix has rank at least two.
 
@@ -54,7 +54,7 @@ lake env lean Check.lean
 ./Recovery/verify.sh
 ```
 
-The cache step is optional. [Check.lean](Check.lean) audits local theorems for axioms beyond `propext`, `Classical.choice` and `Quot.sound`. The [recovery script](Recovery/verify.sh) compares six recorded audits and replays the recovery and interactive quantum proofs in Lean's kernel.
+The cache step is optional. [Check.lean](Check.lean) audits local theorems for axioms beyond `propext`, `Classical.choice` and `Quot.sound`. The [recovery script](Recovery/verify.sh) compares seven recorded audits and replays the recovery and interactive quantum proofs in Lean's kernel.
 
 Use [`import Lifting.All`](Lifting/All.lean) in an ordinary Lean file for the combined library. [`import Lifting`](Lifting.lean) remains available for clients using Lean's `module` system. Individual imports include [`Lifting.Sampling`](Lifting/Sampling.lean) for generating distributions and [`Lifting.Quantum`](Lifting/Quantum.lean) for protocols with inputs.
 

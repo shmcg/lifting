@@ -129,6 +129,10 @@ $$
 
 The Lean proof uses natural logarithms. [Subexponential size is possible exactly when](Lifting/Strengthening/CliqueLimits.lean#L39) $a(n)/n\to\infty$.
 
+The [sharp exponent theorem](Lifting/Revision/HCEndpoint.lean) gives prefactor one on arbitrary nonnegative products exactly above the diagonal hypercontractivity threshold. [Two partition bound separations](Lifting/Revision/Partition.lean) show that an additive error loss can be necessary in either direction, even for relations with linearly many answers.
+
+For even cliques the [minimum common SDP order at the exact optimum](Lifting/Revision/CliqueEven.lean) is $3n+1$. For odd $n\ge 3$, allow each slack entry to increase independently by at most $(1-\eta)/4$. The [logarithm of one plus the least PSD rank](Lifting/Revision/RootUpper.lean) is $\Theta(\log n+n\sqrt{\eta})$ uniformly over $0\le\eta\le1$. See the [proof guide for the revision](Recovery/REVISION.md).
+
 [Proof guide](Recovery/STRENGTHENING.md) · [Lean entry point](Lifting/Strengthening.lean) · [Statements and axiom checks](Recovery/strengthening-audit.txt)
 
 ### Sparse SoS recovery for arbitrary gadgets

@@ -5,6 +5,7 @@ import Lifting.Sparse
 import Lifting.Sampling
 import Lifting.Strengthening
 import Lifting.Quantum
+import Lifting.Revision
 
 /-! # Lifting and analytic recovery
 

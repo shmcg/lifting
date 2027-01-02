@@ -26,7 +26,7 @@ private unsafe def readFullData (name : Name) : IO ModuleData := do
 unsafe def main : IO Unit := do
   initSearchPath (← findSysroot)
   let mut todo := [`Lifting.Arbitrary, `Lifting.Balanced, `Lifting.Sparse,
-    `Lifting.Sampling, `Lifting.Strengthening, `Lifting.Quantum]
+    `Lifting.Sampling, `Lifting.Strengthening, `Lifting.Quantum, `Lifting.Revision]
   let mut seen : NameSet := {}
   let mut external := #[]
   let mut constants : Std.HashMap Name ConstantInfo := {}

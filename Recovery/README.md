@@ -1,5 +1,7 @@
 # Analytic recovery and its applications
 
+Import [`Lifting.Revision`](../Lifting/Revision.lean) for the [unit prefactor, two partition bound separations and clique PSD results](REVISION.md).
+
 Import `Lifting.Strengthening` for the quantitative rectangle obstruction, the fixed-scope CSP results and the uniform LP size tradeoff for cliques with isolated vertices.
 
 | Paper | Main Lean declaration | Scope |
@@ -122,6 +124,6 @@ python3 scripts/cache.py
 ./Recovery/verify.sh
 ```
 
-The script checks the recorded audits for [arbitrary gadgets](axiom-audit.txt), [balanced gadgets](balanced-audit.txt), [sparse recovery](sparse-audit.txt), [sampling](sampling-audit.txt), [the strengthenings](strengthening-audit.txt) and [interactive quantum lifting](quantum-audit.txt). [Replay.lean](Replay.lean) then rechecks the proofs in Lean's kernel, loading shared dependencies once. See the [recorded replay](kernel-replay.txt).
+The script checks the recorded audits for [arbitrary gadgets](axiom-audit.txt), [balanced gadgets](balanced-audit.txt), [sparse recovery](sparse-audit.txt), [sampling](sampling-audit.txt), [the strengthenings](strengthening-audit.txt), [interactive quantum lifting](quantum-audit.txt) and the [analytic recovery revision](revision-audit.txt). [Replay.lean](Replay.lean) then rechecks the proofs in Lean's kernel, loading shared dependencies once. See the [recorded replay](kernel-replay.txt).
 
 The quantum sampling model is described in [SAMPLING.md](SAMPLING.md). Search and field-valued recovery have separate statements.

@@ -1,0 +1,173 @@
+def BaseLimit.HC : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] G q =>
+  ∀ (s : Bool) (u : X → ℝ) (v : Y → ℝ),
+    (∀ (x : X), 0 ≤ u x) →
+      (∀ (y : Y), 0 ≤ v y) →
+        (Finset.univ.expect fun x => Finset.univ.expect fun y => u x * v y * G.dens s x y) ≤
+          Balanced.Positive.normp q u * Balanced.Positive.normp q v
+def BaseLimit.threshold : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ :=
+fun {X Y} [Fintype X] [Fintype Y] G => sInf {q | 1 ≤ q ∧ q ≤ 2 ∧ BaseLimit.HC G q}
+def BaseLimit.Indicators : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ → ℝ → ℝ → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] G γ p C =>
+  ∀ (n : ℕ) (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ),
+    (∀ (x : Fin n → X), u x = 0 ∨ u x = 1) →
+      (∀ (y : Fin n → Y), v y = 0 ∨ v y = 1) →
+        Nonempty
+          (Balanced.Positive.Expansion γ (C * (Balanced.Positive.normp p u * Balanced.Positive.normp p v))
+            (Arbitrary.profile G fun x y => u x * v y))
+def BaseLimit.Factors : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ → ℝ → ℝ → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] G γ p C =>
+  ∀ (n : ℕ) (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ),
+    (∀ (x : Fin n → X), 0 ≤ u x) →
+      (∀ (y : Fin n → Y), 0 ≤ v y) →
+        Nonempty
+          (Balanced.Positive.Expansion γ (C * (Balanced.Positive.normp p u * Balanced.Positive.normp p v))
+            (Arbitrary.profile G fun x y => u x * v y))
+def Arbitrary.PositiveRecovery : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ → ℝ → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] G γ p =>
+  ∀ (n : ℕ) {ι : Type} [inst_2 : Fintype ι] (M : (Fin n → X) → (Fin n → Y) → ℝ) (u : ι → (Fin n → X) → ℝ)
+    (v : ι → (Fin n → Y) → ℝ),
+    (∀ (i : ι) (x : Fin n → X), 0 ≤ u i x) →
+      (∀ (i : ι) (y : Fin n → Y), 0 ≤ v i y) →
+        (∀ (x : Fin n → X) (y : Fin n → Y), M x y = ∑ i, u i x * v i y) →
+          Nonempty
+            (Balanced.Positive.Expansion γ (∑ i, Balanced.Positive.normp p (u i) * Balanced.Positive.normp p (v i))
+              (Arbitrary.profile G M))
+BaseLimit.sharp_exponent_one {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] {G : Arbitrary.Gadget X Y}
+  {p : ℝ} (hg : Arbitrary.Combinatorial G) (hp : 1 ≤ p) (hp2 : p ≤ 2) :
+  (BaseLimit.threshold G < p ↔ ∃ γ C, 1 < γ ∧ BaseLimit.Indicators G γ p C) ∧
+    (BaseLimit.threshold G < p ↔ ∃ γ, 1 < γ ∧ BaseLimit.Factors G γ p 1) ∧
+      (BaseLimit.threshold G < p ↔ ∃ γ, 1 < γ ∧ Arbitrary.PositiveRecovery G γ p)
+BaseLimit.selector_exponent_one {p : ℝ} (hp : 1 ≤ p) (hp2 : p ≤ 2) :
+  (1 + 1 / √2 < p ↔ ∃ γ C, 1 < γ ∧ BaseLimit.Indicators Arbitrary.Sparse.selector γ p C) ∧
+    (1 + 1 / √2 < p ↔ ∃ γ, 1 < γ ∧ BaseLimit.Factors Arbitrary.Sparse.selector γ p 1) ∧
+      (1 + 1 / √2 < p ↔ ∃ γ, 1 < γ ∧ Arbitrary.PositiveRecovery Arbitrary.Sparse.selector γ p)
+BaseLimit.positive_recovery_two {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
+  {G : Arbitrary.Gadget X Y} (hg : Arbitrary.Combinatorial G) : ∃ γ, 1 < γ ∧ Arbitrary.PositiveRecovery G γ 2
+'BaseLimit.sharp_exponent_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BaseLimit.selector_exponent_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BaseLimit.positive_recovery_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+def PartitionGap.Total : {n l : ℕ} → (Balanced.Word n → PartitionGap.Answer l → ℝ) → Prop :=
+fun {n l} R =>
+  (∀ (z : Balanced.Word n) (a : PartitionGap.Answer l), R z a = 0 ∨ R z a = 1) ∧ ∀ (z : Balanced.Word n), ∃ a, R z a = 0
+structure PartitionGap.Query {l n : ℕ} (R : Balanced.Word n → PartitionGap.Answer l → ℝ) (e : ℝ) (ι : Type)
+  [Fintype ι] : Type
+number of parameters: 6
+fields:
+  PartitionGap.Query.w : ι → ℝ
+  PartitionGap.Query.U : ι → Finset (Fin n)
+  PartitionGap.Query.z : ι → Balanced.Word n
+  PartitionGap.Query.a : ι → PartitionGap.Answer l
+  PartitionGap.Query.nn : ∀ (i : ι), 0 ≤ self.w i
+  PartitionGap.Query.unit : ∀ (x : Balanced.Word n), ∑ i, self.w i * PartitionGap.box (self.U i) (self.z i) x = 1
+  PartitionGap.Query.bound : ∀ (x : Balanced.Word n),
+      ∑ i, self.w i * PartitionGap.box (self.U i) (self.z i) x * R x (self.a i) ≤ e
+constructor:
+  PartitionGap.Query.mk {l n : ℕ} {R : Balanced.Word n → PartitionGap.Answer l → ℝ} {e : ℝ} {ι : Type} [Fintype ι]
+    (w : ι → ℝ) (U : ι → Finset (Fin n)) (z : ι → Balanced.Word n) (a : ι → PartitionGap.Answer l)
+    (nn : ∀ (i : ι), 0 ≤ w i) (unit : ∀ (x : Balanced.Word n), ∑ i, w i * PartitionGap.box (U i) (z i) x = 1)
+    (bound : ∀ (x : Balanced.Word n), ∑ i, w i * PartitionGap.box (U i) (z i) x * R x (a i) ≤ e) :
+    PartitionGap.Query R e ι
+structure PartitionGap.Comm {l n k : ℕ} (hk : 0 < k) (R : Balanced.Word n → PartitionGap.Answer l → ℝ) (e : ℝ)
+  (ι : Type) [Fintype ι] : Type
+number of parameters: 8
+fields:
+  PartitionGap.Comm.w : ι → ℝ
+  PartitionGap.Comm.u : ι → PartitionGap.Input n k → ℝ
+  PartitionGap.Comm.v : ι → PartitionGap.Input n k → ℝ
+  PartitionGap.Comm.a : ι → PartitionGap.Answer l
+  PartitionGap.Comm.nn : ∀ (i : ι), 0 ≤ self.w i
+  PartitionGap.Comm.row : ∀ (i : ι) (x : PartitionGap.Input n k), self.u i x = 0 ∨ self.u i x = 1
+  PartitionGap.Comm.col : ∀ (i : ι) (y : PartitionGap.Input n k), self.v i y = 0 ∨ self.v i y = 1
+  PartitionGap.Comm.unit : ∀ (x y : PartitionGap.Input n k), ∑ i, self.w i * (self.u i x * self.v i y) = 1
+  PartitionGap.Comm.bound : ∀ (x y : PartitionGap.Input n k),
+      ∑ i, self.w i * (self.u i x * self.v i y) * R (SelectorPower.out hk x y) (self.a i) ≤ e
+constructor:
+  PartitionGap.Comm.mk {l n k : ℕ} {hk : 0 < k} {R : Balanced.Word n → PartitionGap.Answer l → ℝ} {e : ℝ} {ι : Type}
+    [Fintype ι] (w : ι → ℝ) (u v : ι → PartitionGap.Input n k → ℝ) (a : ι → PartitionGap.Answer l)
+    (nn : ∀ (i : ι), 0 ≤ w i) (row : ∀ (i : ι) (x : PartitionGap.Input n k), u i x = 0 ∨ u i x = 1)
+    (col : ∀ (i : ι) (y : PartitionGap.Input n k), v i y = 0 ∨ v i y = 1)
+    (unit : ∀ (x y : PartitionGap.Input n k), ∑ i, w i * (u i x * v i y) = 1)
+    (bound : ∀ (x y : PartitionGap.Input n k), ∑ i, w i * (u i x * v i y) * R (SelectorPower.out hk x y) (a i) ≤ e) :
+    PartitionGap.Comm hk R e ι
+def PartitionGap.queryBound : {n l : ℕ} → (Balanced.Word n → PartitionGap.Answer l → ℝ) → ℝ → ℝ :=
+fun {n l} R e => sInf (PartitionGap.queryCosts R e)
+def PartitionGap.commBound : {n l k : ℕ} → 0 < k → (Balanced.Word n → PartitionGap.Answer l → ℝ) → ℝ → ℝ :=
+fun {n l k} hk R e => sInf (PartitionGap.commCosts hk R e)
+def PartitionGap.δ : ℕ → ℝ :=
+fun d => 1 / (48 * 4 ^ d)
+SelectorPower.gadget_eq {k : ℕ} (hk : 0 < k) (x y : SelectorPower.Letter k) :
+  (SelectorPower.gadget k hk).g x y = ∏ i, Balanced.sgn (x.2 i) * Balanced.sgn (y.2 i) * Balanced.sgn (x.1 i && y.1 i)
+PartitionGap.separations (N : ℕ) :
+  ∃ d,
+    N ≤ d ∧
+      4 ≤ d ∧
+        ∃ R S,
+          PartitionGap.Total R ∧
+            PartitionGap.Total S ∧
+              Fintype.card (PartitionGap.Answer d) ≤ 2 * (9 * d) ∧
+                Fintype.card (PartitionGap.Answer (2 * d)) ≤ 2 * (9 * d) ∧
+                  PartitionGap.commBound ⋯ R (1 / 3) ≤ 4 ∧
+                    2 ^ d / 48 ≤ PartitionGap.queryBound R (1 / 3 + PartitionGap.δ d) ∧
+                      PartitionGap.queryBound S (1 / 3) < 2 ∧
+                        ∀ (k : ℕ) (hk : 5 ≤ k), (5 / 4) ^ d / 48 ≤ PartitionGap.commBound ⋯ S (1 / 3 + PartitionGap.δ d)
+'PartitionGap.separations' depends on axioms: [propext, Classical.choice, Quot.sound]
+def CliquePSD.CommonSDP : ℕ → ℝ → ℕ → Prop :=
+fun n a r =>
+  ∃ p e A eqn obj pt,
+    (∀ (y : CliqueLP.Cut n), eqn (pt y) = 0 ∧ Matrix.PosSemidef (A (pt y))) ∧
+      (∀ (x : CliqueLP.Choice n) (y : CliqueLP.Cut n), (obj x) (pt y) = ↑(CliqueLP.crossing x y).card) ∧
+        ∀ (t : Fin p → ℝ), eqn t = 0 → Matrix.PosSemidef (A t) → ∀ (x : CliqueLP.Choice n), (obj x) t ≤ ↑(n ^ 2 / 4) + a
+def CliquePSD.NearOrder : ℕ → ℝ → ℕ → Prop :=
+fun n η r =>
+  ∃ T,
+    (∀ (x : CliqueLP.Choice n) (y : CliqueLP.Cut n), CliquePSD.H x y ≤ T x y ∧ T x y ≤ CliquePSD.H x y + (1 - η) / 4) ∧
+      CliquePSD.Factors T r
+def CliquePSD.rankUp : ℕ → ℝ → ℕ :=
+fun n η => sInf {r | CliquePSD.NearOrder n η r}
+CliquePSD.common_even_exact {n : ℕ} (hn : Even n) (hp : 0 < n) : IsLeast {r | CliquePSD.CommonSDP n 0 r} (3 * n + 1)
+CliquePSD.rankUp_attained {η : ℝ} (n : ℕ) (hη : η ≤ 1) :
+  IsLeast
+    {r |
+      ∃ T,
+        (∀ (x : CliqueLP.Choice n) (y : CliqueLP.Cut n),
+            CliquePSD.H x y ≤ T x y ∧ T x y ≤ CliquePSD.H x y + (1 - η) / 4) ∧
+          CliquePSD.psdRank T = r}
+    (CliquePSD.rankUp n η)
+CliquePSD.rankUp_curve :
+  ∃ b B,
+    0 < b ∧
+      0 < B ∧
+        ∀ (n : ℕ),
+          Odd n →
+            3 ≤ n →
+              ∀ (η : ℝ),
+                0 ≤ η →
+                  η ≤ 1 →
+                    b * (Real.log ↑n + ↑n * √η) ≤ Real.log (1 + ↑(CliquePSD.rankUp n η)) ∧
+                      Real.log (1 + ↑(CliquePSD.rankUp n η)) ≤ B * (Real.log ↑n + ↑n * √η)
+CliquePSD.rankUp_at_inverse_square (n : ℕ) : CliquePSD.rankUp n (1 / ↑n ^ 2) = CliquePSD.independentRank n
+CliquePSD.slack_separation :
+  ∃ c,
+    0 < c ∧
+      ∃ N,
+        ∀ (n : ℕ),
+          N ≤ n →
+            Odd n →
+              IsLeast
+                  {r |
+                    ∃ T,
+                      (∀ (x : CliqueLP.Choice n) (y : CliqueLP.Cut n),
+                          CliquePSD.H x y ≤ T x y ∧ T x y ≤ CliquePSD.H x y + (1 - 1 / ↑n ^ 2) / 4) ∧
+                        CliquePSD.psdRank T = r}
+                  (CliquePSD.independentRank n) ∧
+                n ≤ 2 * CliquePSD.independentRank n ∧
+                  CliquePSD.independentRank n ≤ 3 * n + 1 ∧
+                    Real.exp (c * ↑n) ≤ ↑(CliquePSD.psdRank CliquePSD.shifted) ∧
+                      CliquePSD.psdRank CliquePSD.shifted ≤ 4 ^ n
+'CliquePSD.common_even_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliquePSD.rankUp_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliquePSD.rankUp_curve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliquePSD.slack_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lifting.Analytic axiom audit passed for 403 declarations across 24 modules.
+Lifting.Revision axiom audit passed for 712 declarations across 30 modules.
