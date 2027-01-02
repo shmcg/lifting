@@ -25,5 +25,5 @@ jobs:
           for file in CheckCycle.lean CheckCollision.lean CheckPHCC.lean CheckManuscript.lean; do
             lake env lean "$file"
           done
-      - name: Compare recovery audits and replay proofs
+      - name: Compare recovery and quantum audits and replay proofs
         run: ./Recovery/verify.sh

@@ -47,7 +47,8 @@ private lemma chi_shift (s : Masks n) (z t : Word n) :
   refine prod_congr rfl fun i _ => ?_
   cases hz : z i <;> cases ht : t i <;> norm_num [shift, sgn, hz, ht]
 
-private lemma delta (z t : Word n) :
+/-- Orthogonality of Boolean characters, summed over masks. -/
+theorem chi_orthogonality (z t : Word n) :
     (∑ s : Masks n, chi s z * chi s t) =
       if z = t then (Fintype.card (Word n) : ℝ) else 0 := by
   let f := fun (i : Fin n) => sgn (z i) * sgn (t i)
@@ -67,7 +68,7 @@ private lemma delta (z t : Word n) :
 
 theorem inversion (f : Word n → ℝ) (z : Word n) :
     ∑ s, fourier f s * chi s z = f z := by
-  simp only [fourier, expect_mul, ← expect_sum_comm, mul_assoc, ← mul_sum, delta]
+  simp only [fourier, expect_mul, ← expect_sum_comm, mul_assoc, ← mul_sum, chi_orthogonality]
   rw [Fintype.expect_eq_sum_div_card]
   simp [mul_ite]
 

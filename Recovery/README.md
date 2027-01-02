@@ -9,7 +9,7 @@ Import `Lifting.Strengthening` for the quantitative rectangle obstruction, the f
 | Corollary 8.4 | [`Arbitrary.Fixed.fixed_scope_lower_bounds`](../Lifting/Strengthening/FixedScope.lean) | Takes the published Barak–Chan–Kothari gap as an explicit argument |
 | Theorem 8.6(ii) | [`CliqueLP.commonLP_tradeoff`](../Lifting/Strengthening/CliqueSemantic.lean) | Both inequalities and the LP minimum, uniformly for both parities |
 
-See the [proof guide](STRENGTHENING.md), [Lean audit](strengthening-audit.txt) and [reproduction instructions](#reproduction). The [kernel replay](kernel-replay.txt) covers 3,647 declarations across 191 modules. The [strengthening audit](CheckStrengthening.lean) checks every declaration in the 36 new modules.
+See the [proof guide](STRENGTHENING.md), [Lean audit](strengthening-audit.txt) and [reproduction instructions](#reproduction). The [strengthening audit](CheckStrengthening.lean) checks every declaration in the 36 strengthening modules.
 
 ## Two-way lifting for quantum sampling
 
@@ -32,6 +32,8 @@ import Lifting.Sampling
 | [Recovery](../Lifting/Sampling/Reverse.lean) | From an approximate sampler to a joint-support SOS |
 | [Simulation](../Lifting/Sampling/Forward.lean) | Exact error preservation from joint support and approximation from individual support |
 | [Sampling audit](sampling-audit.txt) | Public statements, protocol definitions and axiom dependencies |
+
+For protocols with private inputs, [`Lifting.Quantum`](../Lifting/Quantum/README.md) uses the four-bit gadget and balanced smoothing to simulate the protocol's output distribution on each fiber by phase queries. This model allows prior entanglement and public coins.
 
 ## Sparse sums of squares for arbitrary Boolean gadgets
 
@@ -120,6 +122,6 @@ python3 scripts/cache.py
 ./Recovery/verify.sh
 ```
 
-The script builds the five library roots, checks the audit files for [arbitrary gadgets](axiom-audit.txt), [balanced gadgets](balanced-audit.txt), [sparse recovery](sparse-audit.txt), [sampling](sampling-audit.txt) and [the strengthenings](strengthening-audit.txt), then runs [Replay.lean](Replay.lean). The utility rechecks the recovery declarations in Lean's kernel with the external dependencies imported. See the [recorded replay](kernel-replay.txt). The strengthening audit checks all new declarations against an explicit allowlist of standard axioms. Its printed statements expose every theorem hypothesis.
+The script checks the recorded audits for [arbitrary gadgets](axiom-audit.txt), [balanced gadgets](balanced-audit.txt), [sparse recovery](sparse-audit.txt), [sampling](sampling-audit.txt), [the strengthenings](strengthening-audit.txt) and [interactive quantum lifting](quantum-audit.txt). [Replay.lean](Replay.lean) then rechecks the proofs in Lean's kernel, loading shared dependencies once. See the [recorded replay](kernel-replay.txt).
 
 The quantum sampling model is described in [SAMPLING.md](SAMPLING.md). Search and field-valued recovery have separate statements.

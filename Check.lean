@@ -247,6 +247,11 @@ end
 #print axioms FourBit.Positive.Barrier.rank_one_barrier
 #print axioms FourBit.Positive.Barrier.rank_two_barrier
 
+-- Interactive quantum lifting for the four-bit selector
+#print axioms Quantum.two_way_sampling
+#print axioms Quantum.two_way_lifting
+#print axioms Quantum.two_way_lower_bound
+
 -- Circuit and proof complexity
 #print axioms Cslib.Circuits.Monotone.exists_linear_circuit_hard_real_formula
 #print axioms Cslib.Pebbling.ptcLiftedCNF_bounds

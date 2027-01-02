@@ -104,7 +104,7 @@ The [audit](balanced-audit.txt) records the theorem types and axiom output
 from [CheckBalanced.lean](CheckBalanced.lean). All 22 checks use only
 `propext`, `Classical.choice`, and `Quot.sound`.
 
-Run `./Recovery/verify.sh` to compare all five audits and replay the
-recovery declarations in Lean's kernel. [Replay.lean](Replay.lean) imports
+Run `./Recovery/verify.sh` to compare all six audits and replay the
+recovery and quantum declarations in Lean's kernel. [Replay.lean](Replay.lean) imports
 the external dependencies once and uses the same replay operation as
 `leanchecker`.

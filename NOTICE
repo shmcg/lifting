@@ -48,3 +48,9 @@ Quantum sampling extension
 Lifting/Sampling.lean and Lifting/Sampling/ formalize the two-way theorem
 from Sparse sums of squares and quantum sampling. They build on the
 included sparse, arbitrary and balanced recovery developments.
+
+Interactive quantum lifting
+Lifting/Quantum.lean and Lifting/Quantum/ integrate the two-way quantum
+lifting formalization from shmcg/lifting at revision
+7f32be6bb89255bc2b85f9f5925db40508da7967. They share the balanced
+recovery proofs and the four-bit gadget with the rest of the library.

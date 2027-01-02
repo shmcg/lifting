@@ -2,21 +2,28 @@
 # Run after fetching the pinned dependencies. See README.md.
 set -eu
 cd "$(dirname "$0")/.."
-lake build Lifting.Balanced Lifting.Arbitrary Lifting.Sparse Lifting.Sampling Lifting.Strengthening
+lake build Lifting.Balanced Lifting.Arbitrary Lifting.Sparse Lifting.Sampling \
+  Lifting.Strengthening Lifting.Quantum
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT
-lake env lean Recovery/CheckArbitrary.lean > "$out"
+
+# Compare printed statements as well as their axiom dependencies.
+audit() {
+  lake env lean -DwarningAsError=true "Recovery/Check$1.lean" > "$out" || {
+    cat "$out"
+    exit 1
+  }
+  cat "$out"
+  diff -u "Recovery/$2-audit.txt" "$out"
+}
+
+audit Arbitrary axiom
+audit Balanced balanced
+audit Sparse sparse
+audit Sampling sampling
+audit Strengthening strengthening
+audit Quantum quantum
+
+lake env lean --run Recovery/Replay.lean > "$out" || { cat "$out"; exit 1; }
 cat "$out"
-diff -u Recovery/axiom-audit.txt "$out"
-lake env lean Recovery/CheckBalanced.lean > "$out"
-diff -u Recovery/balanced-audit.txt "$out"
-lake env lean Recovery/CheckSparse.lean > "$out"
-cat "$out"
-diff -u Recovery/sparse-audit.txt "$out"
-lake env lean Recovery/CheckSampling.lean > "$out"
-cat "$out"
-diff -u Recovery/sampling-audit.txt "$out"
-lake env lean -DwarningAsError=true Recovery/CheckStrengthening.lean > "$out"
-cat "$out"
-diff -u Recovery/strengthening-audit.txt "$out"
-lake env lean --run Recovery/Replay.lean
+diff -u Recovery/kernel-replay.txt "$out"

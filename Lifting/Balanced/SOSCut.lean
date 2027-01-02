@@ -34,17 +34,17 @@ lemma Ktrace (ha : 0 < a) (A : (Fin n → X) → Mat r)
   exact mul_le_of_le_one_right (Kmat_nonneg (by norm_num) ha.le ha x y) (ht _)
 
 variable [DecidableEq r]
+-- Keep the two Gram bounds until the trace and operator estimates diverge.
 set_option maxHeartbeats 800000 in
-theorem last_shrink (ha : 0 < a) (hab : a < b) (hη : 0 < η) (hδ : 0 ≤ δ)
-    (A : (Fin n → X) → Mat r) (hp : ∀ x, (A x).PosSemidef) (ht : ∀ x, (A x).trace ≤ 1)
+private theorem shrink_gram (ha : 0 < a) (hab : a < b) (hη : 0 < η) (hδ : 0 ≤ δ)
+    (A : (Fin n → X) → Mat r) (hp : ∀ x, (A x).PosSemidef) (ht : ∀ x, A x ≤ 1)
     (V : W n → Matrix J r ℝ)
     (hev : gram V = Kmat 0 a (input A) + η • (1 : W n → Mat r))
     (he : (Kmat 0 b (input A) + η • (1 : W n → Mat r)) - gram (cut a b L V) ≤
         δ • (Kmat 0 b (input A) + η • (1 : W n → Mat r))) :
-    ∃ T : W n → Matrix J r ℝ, (∀ x, frobSq (T x) ≤ 1) ∧
-      (∀ x, frobSq (cut a b L T x) ≤ 1) ∧
-      (∀ x, frobSq (Kmat 0 b (input A) x - gram (cut a b L T) x)
-        ≤ 3*η + 2*δ*(1+η)) := by
+    ∃ T : W n → Matrix J r ℝ, gram T ≤ Kmat 0 a (input A) ∧
+      gram (cut a b L T) ≤ Kmat 0 b (input A) ∧
+      Kmat 0 b (input A) - gram (cut a b L T) ≤ (3*η + 2*δ*(1+η)) • (1 : W n → Mat r) := by
   let S := Kmat 0 a (input A)
   let U := Kmat 0 b (input A)
   have hb := ha.trans hab
@@ -59,8 +59,7 @@ theorem last_shrink (ha : 0 < a) (hab : a < b) (hη : 0 < η) (hδ : 0 ≤ δ)
   have hgram' : S - gram T ≤ η • (1 : W n → Mat r) := herr
   have hdiff : gram (T-V) ≤ η • (1 : W n → Mat r) := hchange
   have hconst : Kmat a b (1 : W n → Mat r) = 1 := Kmat_constant a b 1
-  have hsup : U ≤ (1 : W n → Mat r) := SmoothLift.End.target_bound b hb A
-    (fun x => psd_le_one (hp x).nonneg (ht x))
+  have hsup : U ≤ (1 : W n → Mat r) := SmoothLift.End.target_bound b hb A ht
   have htower : Kmat a b S = U := tower_Kmat 0 a b ha (input A)
   have ht0 : gram (cut a b L T) ≤ Kmat a b (gram T) := fun x =>
     sub_nonneg.mp (tail_nonneg ha.le hab.le hb L T x)
@@ -93,7 +92,36 @@ theorem last_shrink (ha : 0 < a) (hab : a < b) (hη : 0 < η) (hδ : 0 ≤ δ)
       change U - gram (cut a b L T) = U - Kmat a b (gram T) + (Kmat a b (gram T) - gram (cut a b L T))
       abel
     · exact le_of_eq (by module)
-  refine ⟨T, fun x => ?_, fun x => ?_, fun x => ?_⟩
+  exact ⟨T,hgram,ht1,ht3⟩
+
+/-- Operator bounds for the quantum simulation, with no trace assumption. -/
+theorem shrink_op (ha : 0 < a) (hab : a < b) (hη : 0 < η) (hδ : 0 ≤ δ)
+    (A : (Fin n → X) → Mat r) (hp : ∀ x, (A x).PosSemidef) (ht : ∀ x, A x ≤ 1)
+    (V : W n → Matrix J r ℝ)
+    (hev : gram V = Kmat 0 a (input A) + η • (1 : W n → Mat r))
+    (he : (Kmat 0 b (input A) + η • (1 : W n → Mat r)) - gram (cut a b L V) ≤
+        δ • (Kmat 0 b (input A) + η • (1 : W n → Mat r))) :
+    ∃ T : W n → Matrix J r ℝ, gram T ≤ 1 ∧
+      gram (cut a b L T) ≤ Kmat 0 b (input A) ∧
+      Kmat 0 b (input A) - gram (cut a b L T) ≤ (3*η + 2*δ*(1+η)) • (1 : W n → Mat r) := by
+  obtain ⟨T,hT,hC,he'⟩ := shrink_gram ha hab hη hδ A hp ht V hev he
+  exact ⟨T,hT.trans (SmoothLift.End.target_bound a ha A ht),hC,he'⟩
+
+/-- The PSD residual allows the quantum frame to be completed exactly. -/
+theorem last_shrink_psd (ha : 0 < a) (hab : a < b) (hη : 0 < η) (hδ : 0 ≤ δ)
+    (A : (Fin n → X) → Mat r) (hp : ∀ x, (A x).PosSemidef) (ht : ∀ x, (A x).trace ≤ 1)
+    (V : W n → Matrix J r ℝ)
+    (hev : gram V = Kmat 0 a (input A) + η • (1 : W n → Mat r))
+    (he : (Kmat 0 b (input A) + η • (1 : W n → Mat r)) - gram (cut a b L V) ≤
+        δ • (Kmat 0 b (input A) + η • (1 : W n → Mat r))) :
+    ∃ T : W n → Matrix J r ℝ, (∀ x, frobSq (T x) ≤ 1) ∧
+      (∀ x, frobSq (cut a b L T x) ≤ 1) ∧ gram (cut a b L T) ≤ Kmat 0 b (input A) ∧
+      (∀ x, frobSq (Kmat 0 b (input A) x - gram (cut a b L T) x)
+        ≤ 3*η + 2*δ*(1+η)) := by
+  have hb := ha.trans hab
+  obtain ⟨T,hgram,ht1,ht3⟩ := shrink_gram ha hab hη hδ A hp
+    (fun x => psd_le_one (hp x).nonneg (ht x)) V hev he
+  refine ⟨T, fun x => ?_, fun x => ?_, ht1, fun x => ?_⟩
   · rw [← trace_gram]
     exact (trace_mono (hgram x)).trans (Ktrace ha A ht x)
   · rw [← trace_gram]
@@ -102,6 +130,18 @@ theorem last_shrink (ha : 0 < a) (hab : a < b) (hη : 0 < η) (hδ : 0 ≤ δ)
     exact (trace_mono (sub_le_self _ (posSemidef_conjTranspose_mul_self _).nonneg)).trans
       (Ktrace hb A ht x)
 
+theorem last_shrink (ha : 0 < a) (hab : a < b) (hη : 0 < η) (hδ : 0 ≤ δ)
+    (A : (Fin n → X) → Mat r) (hp : ∀ x, (A x).PosSemidef) (ht : ∀ x, (A x).trace ≤ 1)
+    (V : W n → Matrix J r ℝ)
+    (hev : gram V = Kmat 0 a (input A) + η • (1 : W n → Mat r))
+    (he : (Kmat 0 b (input A) + η • (1 : W n → Mat r)) - gram (cut a b L V) ≤
+        δ • (Kmat 0 b (input A) + η • (1 : W n → Mat r))) :
+    ∃ T : W n → Matrix J r ℝ, (∀ x, frobSq (T x) ≤ 1) ∧
+      (∀ x, frobSq (cut a b L T x) ≤ 1) ∧
+      (∀ x, frobSq (Kmat 0 b (input A) x - gram (cut a b L T) x)
+        ≤ 3*η + 2*δ*(1+η)) := by
+  obtain ⟨T,hT,hC,_,he'⟩ := last_shrink_psd ha hab hη hδ A hp ht V hev he
+  exact ⟨T,hT,hC,he'⟩
 
 /-- Common interface to finite-product fourth-mean interpolation. -/
 def Fourth (ν C c : ℝ) : Prop :=

@@ -27,7 +27,7 @@ The two approximation bounds apply to functions taking values in $[0,1]$, even a
 
 **Quantum sampling.** [Sparse sums of squares](Recovery/SPARSE.md) connect recovery to the cost of sampling a pair of inputs from a prescribed mixture of fibers. The [two-way theorem](Recovery/SAMPLING.md) relates qubits exchanged to root degree and logarithmic Fourier support.
 
-**Quantum query-to-communication lifting.** The separate [interactive quantum package](QuantumLifting/README.md) concerns protocols with inputs, rather than distribution generation. For the four-bit gadget, an entanglement-assisted alternating protocol with $r$ messages and $q$ communicated qubits gives a quantum query sampler of its fiber law using $O(r(q+\log(1/\varepsilon)+1))$ phase queries. For partial Boolean functions this yields $O(rq)$, hence $O(q^2)$, bounded-error query complexity. The package does not assert the round-independent linear bound.
+**Interactive quantum lifting.** For the four-bit gadget, a [protocol with inputs](Lifting/Quantum/README.md) can use prior entanglement and public coins. Given $r$ alternating messages totaling $q$ qubits, a quantum query algorithm samples the protocol's output on a uniformly random input pair in any requested fiber. It uses $O(r(q+\log(1/\varepsilon)+1))$ phase queries for total variation error $0<\varepsilon<1$. For partial Boolean functions the [bounded-error query bound](THEOREMS.md#interactive-quantum-lifting) is $O(rq)$, hence $O(q^2)$.
 
 ## Proof guides
 
@@ -54,9 +54,9 @@ lake env lean Check.lean
 ./Recovery/verify.sh
 ```
 
-The cache step is optional. The root build includes analytic recovery and quantum sampling. [Check.lean](Check.lean) audits local theorems for axioms beyond `propext`, `Classical.choice` and `Quot.sound`. The [recovery script](Recovery/verify.sh) compares five recorded audits and replays the recovery proofs in Lean's kernel.
+The cache step is optional. [Check.lean](Check.lean) audits local theorems for axioms beyond `propext`, `Classical.choice` and `Quot.sound`. The [recovery script](Recovery/verify.sh) compares six recorded audits and replays the recovery and interactive quantum proofs in Lean's kernel.
 
-Use [`import Lifting.All`](Lifting/All.lean) in an ordinary Lean file for the combined library. [`import Lifting`](Lifting.lean) remains available for clients using Lean's `module` system. Individual imports such as `Lifting.Arbitrary` and `Lifting.Sampling` work from the root.
+Use [`import Lifting.All`](Lifting/All.lean) in an ordinary Lean file for the combined library. [`import Lifting`](Lifting.lean) remains available for clients using Lean's `module` system. Individual imports include [`Lifting.Sampling`](Lifting/Sampling.lean) for generating distributions and [`Lifting.Quantum`](Lifting/Quantum.lean) for protocols with inputs.
 
 Run the specialized statement checks and a separate kernel replay of the full library with the following commands.
 
@@ -67,12 +67,11 @@ done
 LEAN_NUM_THREADS=1 lake env leanchecker Lifting
 ```
 
-The polynomial calculus, rational rank and interactive quantum packages pin their own toolchains.
+The polynomial calculus and rational rank packages pin their own toolchains.
 
 ```sh
 (cd PCDAG && bash check.sh)
 (cd RationalRank && bash verify.sh)
-(cd QuantumLifting && bash verify.sh)
 ```
 
 [Apache License 2.0](LICENSE) · [Source revisions and attribution](NOTICE)

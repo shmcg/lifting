@@ -11,6 +11,7 @@ A lifting theorem turns a lower bound on a Boolean problem into a communication 
 | [Analytic recovery](#analytic-recovery-and-its-applications) | A quantitative rectangle obstruction, fixed-scope CSP lower bounds and the additive-error tradeoff for Max-Cut LPs |
 | [Sparse SoS recovery](#sparse-sos-recovery-for-arbitrary-gadgets) | Characterization for arbitrary gadgets, with individual and joint Fourier support bounds |
 | [Quantum sampling](#two-way-lifting-for-quantum-sampling) | Two-way lifting between quantum communication and SoS root degree plus log Fourier sparsity |
+| [Interactive quantum lifting](#interactive-quantum-lifting) | From entanglement-assisted protocols on the four-bit gadget to phase queries on the output word |
 | [DAG-like lifting](#dag-like-lifting) | Polynomial calculus degree to rectangle DAG size, and [simultaneous size and depth](#simultaneous-size-and-depth) for comparison DAGs |
 | [Communication PH](#communication-ph) | Symmetric AND lifts, fixed-budget separations and Arthur–Merlin protocols |
 | [Rational rank](#rational-rank) | AND decision trees and deterministic protocols for arbitrary AND lifts |
@@ -110,7 +111,7 @@ $$
 
 for every $z$, independently of the answer count. [Local search recovery](Lifting/FourBit/SoS/Simultaneous.lean) enforces exact validity with root degree below $d+w$ for answer predicates on at most $w$ bits, retaining the error bound and approximate normalization. It does not assert an unrestricted exactly normalized partition.
 
-In contrast, [the conical-list obstruction](Lifting/FourBit/ConicalBarrier.lean) constructs a normalized answer family with shared nonnegative rank two. If $32d\le\sqrt n$, every list of conical juntas of width at most $d$ has average summed absolute error at least $3/128$, even without requiring the approximants to sum to one. The stronger linear-width obstruction and interactive quantum simulation are not asserted by these files.
+The [conical-list obstruction](Lifting/FourBit/ConicalBarrier.lean) constructs a normalized answer family with shared nonnegative rank two. If $32d\le\sqrt n$, every list of conical juntas of width at most $d$ has average summed absolute error at least $3/128$, even without requiring the approximants to sum to one.
 
 ### Analytic recovery and its applications
 
@@ -163,6 +164,18 @@ Q_{\varepsilon+\eta}(\mathcal L_g\mu)
 $$
 
 The middle bound preserves the error and has coefficient one for the four-bit selector. The [recovery bound](Lifting/Sampling/Reverse.lean) also applies to any target with uniform word marginals and output law $\mu$. [Protocol model and proof guide](Recovery/SAMPLING.md) · [Lean audit](Recovery/sampling-audit.txt)
+
+### Interactive quantum lifting
+
+Let $P$ be an alternating protocol on the four-bit gadget with $r$ nonempty messages totaling $q$ qubits, arbitrary finite prior entanglement and finite public randomness. For each $z$, average its output law over uniform pairs $(x,y)$ satisfying $G^n(x,y)=z$. For $\varepsilon>0$, [`Quantum.two_way_sampling`](Lifting/Quantum/TwoWay.lean) gives one query algorithm that approximates this law on every $z$ to total variation error at most $\varepsilon$. Its phase query cost is at most
+
+$$
+\min\{n,\,Lr(q+\lceil\log_2(1/\varepsilon)\rceil_++1)\},
+$$
+
+where $L$ is universal and the ceiling is clipped at zero. If the protocol computes a partial Boolean function $f\circ G^n$ with success at least $2/3$ on every promised pair, [`Quantum.two_way_lifting`](Lifting/Quantum/TwoWay.lean) gives $Q_{1/3}(f)\le Crq\le Cq^2$ for a universal $C$. Thus a query lower bound $m$ forces $q\ge\sqrt{m/C}$ and $rq\ge m/C$.
+
+[Proof guide](Lifting/Quantum/README.md) · [Lean entry point](Lifting/Quantum.lean) · [Statements and axiom checks](Recovery/quantum-audit.txt)
 
 ### Threshold degree to sign rank
 
