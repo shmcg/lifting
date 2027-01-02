@@ -19,7 +19,7 @@ def FourierBudget (G : Gadget X Y) (l q : ℝ) : Prop :=
   ∀ {n : ℕ} (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ),
     weightedMass l (profile G (fun x y => u x * v y)) ≤ normp q u * normp q v
 
-private lemma mass_split (l : ℝ) (f : Word (n+1) → ℝ) (F D : Word n → ℝ)
+lemma mass_split (l : ℝ) (f : Word (n+1) → ℝ) (F D : Word n → ℝ)
     (h : ∀ b z, f (Fin.cons b z) = F z + sgn b * D z) :
     weightedMass l f = weightedMass l F + l * weightedMass l D := by
   have hm (s : Mask n) : fourier f (next s) = fourier F s := by
@@ -51,7 +51,7 @@ private lemma mass_split (l : ℝ) (f : Word (n+1) → ℝ) (F D : Word n → �
   simp only [hm, hd, card_insert_of_notMem (not_mem_next _), hn, pow_succ']
   simp only [mul_assoc]
 
-private lemma mass_sum {l : ℝ} (hl : 0 ≤ l) (hw : ∀ i, 0 ≤ w i)
+lemma mass_sum {l : ℝ} (hl : 0 ≤ l) (hw : ∀ i, 0 ≤ w i)
     (f : Ω → Word n → ℝ) :
     weightedMass l (fun z => ∑ i, w i * f i z) ≤ ∑ i, w i * weightedMass l (f i) := by
   simp only [weightedMass, fourier, sum_mul, expect_sum_comm, mul_sum]
