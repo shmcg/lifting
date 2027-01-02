@@ -39,4 +39,4 @@ For $\delta>0$, `joint_compression` uses $m=\max(1,\lceil 2B/\delta\rceil)$ and 
 
 ## Replaying the proof
 
-Follow [Reproduction](README.md#reproduction) in the project README. [CheckSparse.lean](CheckSparse.lean) checks the public signatures and audits 33 results. [Replay.lean](Replay.lean) replays all project declarations together in the Lean kernel with external dependencies imported. All original mathematical modules are unchanged. The proof covers the analytic SOS and support bounds for real PSD factors. It does not formalize quantum protocols, conversion of complex states to factors, or the communication theorem for samplers.
+Follow [Reproduction](README.md#reproduction) in the project README. [CheckSparse.lean](CheckSparse.lean) checks the public signatures and audits 33 results. [Replay.lean](Replay.lean) replays all project declarations together in the Lean kernel with external dependencies imported. All original mathematical modules are unchanged. The separate [quantum sampling extension](SAMPLING.md) applies these bounds to real factors constructed from a complex protocol.

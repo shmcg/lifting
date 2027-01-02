@@ -1,6 +1,41 @@
-# Sparse sums of squares for arbitrary Boolean gadgets
+# Analytic recovery and its applications
 
-Import `Lifting.Sparse`. Start with [the explicit theorem](Lifting/Sparse.lean) or the [proof guide](SPARSE.md). The sparse extension adds 19 modules, leaving the previous 115 mathematical source files unchanged.
+Import `Lifting.Strengthening` for the quantitative rectangle obstruction, the fixed-scope CSP results and the uniform LP size tradeoff for cliques with isolated vertices.
+
+| Paper | Main Lean declaration | Scope |
+| --- | --- | --- |
+| Proposition 2.1 | [`Arbitrary.rectangle_obstruction`](Lifting/Strengthening/Rectangle.lean) | One rectangle witnesses all three bounds |
+| Section 8.1 | [`Arbitrary.Fixed.fixed_transfer`](Lifting/Strengthening/FixedTransfer.lean) and [`fixed_scope_instance`](Lifting/Strengthening/FixedScope.lean) | Both ranks and both affine formulation models |
+| Corollary 8.4 | [`Arbitrary.Fixed.fixed_scope_lower_bounds`](Lifting/Strengthening/FixedScope.lean) | Takes the published Barak–Chan–Kothari gap as an explicit argument |
+| Theorem 8.6(ii) | [`CliqueLP.commonLP_tradeoff`](Lifting/Strengthening/CliqueSemantic.lean) | Both inequalities and the LP minimum, uniformly for both parities |
+
+See the [proof guide](STRENGTHENING.md), [Lean audit](strengthening-audit.txt) and [reproduction instructions](#reproduction). The [kernel replay](kernel-replay.txt) covers 3,600 declarations across 189 modules. The [strengthening audit](CheckStrengthening.lean) checks every declaration in the 36 new modules.
+
+## Two-way lifting for quantum sampling
+
+Import `Lifting.Sampling`. [Theorem 1](Lifting/Sampling.lean) proves all three comparisons between interactive quantum sampling cost, degree plus log joint support, and degree plus log maximum individual support. The gadget may be biased. Its two color graphs must be connected and biregular.
+
+```lean
+import Lifting.Sampling
+
+#check Arbitrary.Sampling.two_way
+#check Arbitrary.Sampling.recover_uniform
+#check Arbitrary.Sampling.selector_two_way
+#print axioms Arbitrary.Sampling.two_way
+```
+
+| Where to start | What to look for |
+| --- | --- |
+| [Sampling guide](SAMPLING.md) | Statements, model, loss accounting and proof dependencies |
+| [Quantum operations](Lifting/Sampling/State.lean) and [sampling](Lifting/Sampling/Protocol.lean) | Product start, local isometries, messages in either direction, private output labels |
+| [Costs](Lifting/Sampling/Costs.lean) | Attained minima and the two SOS support conventions |
+| [Recovery](Lifting/Sampling/Reverse.lean) | From an approximate sampler to a joint-support SOS |
+| [Simulation](Lifting/Sampling/Forward.lean) | Exact error preservation from joint support and approximation from individual support |
+| [Sampling audit](sampling-audit.txt) | Public statements, protocol definitions and axiom dependencies |
+
+## Sparse sums of squares for arbitrary Boolean gadgets
+
+Import `Lifting.Sparse`. Start with [the explicit theorem](Lifting/Sparse.lean) or the [proof guide](SPARSE.md).
 
 | Result | Lean declaration in `Arbitrary.Sparse` |
 | --- | --- |
@@ -83,6 +118,6 @@ lake exe cache get
 ./verify.sh
 ```
 
-The script builds the three library roots, compares the axiom output against the [arbitrary-gadget audit](axiom-audit.txt), [balanced audit](balanced-audit.txt) and [sparse audit](sparse-audit.txt), then runs [Replay.lean](Replay.lean). The utility rechecks the project declarations in Lean's kernel, trusting the imported external dependencies. The [recorded run](kernel-replay.txt) covers all three roots. The local clean build used cached dependencies at the pinned versions and compiled every project module directly with Lean in dependency order, with warnings treated as errors. All three audit files matched and a second kernel replay passed after the clean build. No network fetch is needed for the mathematical checks once the dependencies are available.
+The script builds the five library roots, checks the audit files for [arbitrary gadgets](axiom-audit.txt), [balanced gadgets](balanced-audit.txt), [sparse recovery](sparse-audit.txt), [sampling](sampling-audit.txt) and [the strengthenings](strengthening-audit.txt), then runs [Replay.lean](Replay.lean). The utility rechecks the project declarations in Lean's kernel with the external dependencies imported. See the [recorded replay](kernel-replay.txt). The strengthening audit checks all new declarations against an explicit allowlist of standard axioms. Its printed statements expose every theorem hypothesis.
 
-The scope is analytic recovery. Search and field-valued recovery have separate statements.
+The quantum sampling model is described in [SAMPLING.md](SAMPLING.md). Search and field-valued recovery have separate statements.

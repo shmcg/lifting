@@ -69,6 +69,15 @@ end
 #print axioms FourBit.Algebra.gadgetAgreement
 #print axioms FourBit.Algebra.rank_sum_ge_of_no_partition
 
+-- Cycles of column pairs and the characterization of balanced gadgets
+#print axioms AlgebraicCycle.cycle_recovery
+#print axioms AlgebraicCycle.cycle_rank_sum
+#print axioms AlgebraicCycle.cycle_protocol_bound
+#print axioms AlgebraicCycle.cycle_lifting
+#print axioms AlgebraicCycle.balanced_characterization
+#print axioms AlgebraicCycle.balanced_cycle_iff
+#print axioms AlgebraicCycle.rank_one_obstruction
+
 -- Critical block sensitivity, End of Line and End of Potential Line
 #print axioms Lifting.Lines.bit_of_cbs
 #print axioms Lifting.Lines.real_of_cbs
