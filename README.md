@@ -33,6 +33,7 @@ The two approximation bounds apply to functions taking values in $[0,1]$, even a
 | --- | --- |
 | Real communication and DAGs | [Balanced Index simulation](Lifting/Index/README.md) · [Simultaneous size and depth](THEOREMS.md#simultaneous-size-and-depth) · [Polynomial calculus](PCDAG/README.md) |
 | Circuits and proof complexity | [Monotone circuits, formulas and proof depth](THEOREMS.md#circuits-and-proof-depth) |
+| Simultaneous recovery | [Shared-factor SoS, local search and conical-list obstruction](THEOREMS.md#simultaneous-four-bit-recovery) |
 | Search problems | [End of Line and End of Potential Line](Lifting/Lines/README.md) · [Fixed-label PPP hierarchy](Lifting/Collision/README.md) |
 | LPs and SDPs | [Fixed-scope CSPs and the Max-Cut tradeoff](Recovery/STRENGTHENING.md) · [Max 3-XOR](THEOREMS.md#max-3-xor) |
 | Communication hierarchies | [Symmetric AND lifts](THEOREMS.md#symmetric-and-lifts) · [Fixed-budget separations](Lifting/Hierarchy/README.md) · [Arthur–Merlin protocols](Lifting/AM/README.md) |

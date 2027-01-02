@@ -234,6 +234,12 @@ end
 #print axioms SOSLift.recovery_and_lifting_G4
 #print axioms SOSLift.fixed_gap_G4
 
+-- Shared-factor recovery and simultaneous conical obstruction
+#print axioms SOSLift.simultaneous_G4
+#print axioms SOSLift.local_search_G4
+#print axioms FourBit.Positive.Barrier.rank_one_barrier
+#print axioms FourBit.Positive.Barrier.rank_two_barrier
+
 -- Circuit and proof complexity
 #print axioms Cslib.Circuits.Monotone.exists_linear_circuit_hard_real_formula
 #print axioms Cslib.Pebbling.ptcLiftedCNF_bounds

@@ -100,6 +100,18 @@ For $0\le f\le 1$ and a [fixed positive gap](Lifting/FourBit/SoS/Statement.lean#
 
 **Balanced Index.** For positive even $q$ with $qd\ge 32n$, the [approximation theorem](Lifting/SoS/Balanced.lean#L68) gives $r(\lVert f\rVert_\infty+\xi)\ge 2^{d/2}(\Delta_d(f)-\xi)$ for the lift by $B_q$. A fixed $q$ suffices for linear $d$. The [exact theorem](Lifting/SoS/Balanced.lean#L46) uses a pseudoexpectation gap. [Proof guide](Lifting/SoS/README.md)
 
+### Simultaneous four-bit recovery
+
+For a finite answer alphabet, let $M_a(x,y)=\operatorname{tr}(A_xB_{y,a})$ use a common real PSD factor $A_x$ of order $r$, with $\sum_a M_a(x,y)\le L$. [Shared-factor SoS recovery](Lifting/FourBit/SoS/Simultaneous.lean) gives SoS approximants $h_a$ of root degree below $d$ with
+
+$$
+\sum_a |h_a(z)-\Phi_G(M_a)(z)|\le Cr^2e^{-cd}L
+$$
+
+for every $z$, independently of the answer count. [Local search recovery](Lifting/FourBit/SoS/Simultaneous.lean) enforces exact validity with root degree below $d+w$ for answer predicates on at most $w$ bits, retaining the error bound and approximate normalization. It does not assert an unrestricted exactly normalized partition.
+
+In contrast, [the conical-list obstruction](Lifting/FourBit/ConicalBarrier.lean) constructs a normalized answer family with shared nonnegative rank two. If $32d\le\sqrt n$, every list of conical juntas of width at most $d$ has average summed absolute error at least $3/128$, even without requiring the approximants to sum to one. The stronger linear-width obstruction and interactive quantum simulation are not asserted by these files.
+
 ### Analytic recovery and its applications
 
 For a finite surjective Boolean gadget $g$, average each matrix $M$ over the fibers $g^n(x,y)=z$. The [analytic recovery theorem](Lifting/Arbitrary/Characterization.lean#L66) characterizes when ordinary, nonnegative and PSD rank control the polynomial degree, conical width and SoS root degree of the resulting function. For matrices bounded by one in absolute value, each guarantee gives cost $O_g(\log(2r/\varepsilon))$ at Fourier $\ell_1$ error $0<\varepsilon<1$, where $r\ge1$ is the corresponding rank. Each holds exactly when both color graphs are connected and biregular.
