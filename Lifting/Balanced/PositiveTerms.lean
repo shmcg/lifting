@@ -1,5 +1,9 @@
-import Lifting.Balanced.PositiveNorm
-import Lifting.Balanced.PositiveStep
+module
+
+public import Lifting.Balanced.PositiveNorm
+public import Lifting.Balanced.PositiveStep
+
+@[expose] public section
 
 /-! Geometric averaging parameters and the six terms at one scale. -/
 noncomputable section

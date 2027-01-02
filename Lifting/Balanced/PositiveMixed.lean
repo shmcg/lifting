@@ -1,4 +1,8 @@
-import Lifting.Balanced.PositiveSplit
+module
+
+public import Lifting.Balanced.PositiveSplit
+
+@[expose] public section
 
 /-! Restoring the auxiliary variables by a tilted law. -/
 noncomputable section
@@ -8,9 +12,20 @@ open scoped BigOperators
 set_option linter.concreteInstances false
 variable [cfg : Config]
 
-def a : ℝ := 1+16*e
-theorem a_one : 1 ≤ a := by unfold a; linarith [e0]
+/-- The additional cost of restoring the exponent is proportional to its gap from two. -/
+def a : ℝ := biasCost + (5/2)*(2-p)
+theorem a_gt : 1 < a := by unfold a biasCost; nlinarith [e0,p2]
+theorem a_one : 1 ≤ a := a_gt.le
 theorem a_pos : 0 < a := one_pos.trans_le a_one
+
+private theorem biasCost_le : biasCost ≤ 1 + (32/5)*e := by
+  unfold biasCost
+  linarith [mul_le_mul_of_nonneg_left e1 e0.le]
+
+theorem config_slack {κ : ℝ} (hκ : 0 ≤ κ) (hlt : κ < 1) (he : e = (1-κ)/32)
+    (hp : 2-p ≤ e) : e ≤ 1 - a*κ := by
+  have hb : a ≤ 1+9*e := by unfold a; linarith [biasCost_le, e0]
+  linarith [mul_le_mul_of_nonneg_right hb hκ, mul_le_of_le_one_right e0.le hlt.le, e0]
 
 omit cfg in
 theorem avg_unif {α : Type} [Fintype α] (f : α → ℝ) :
@@ -20,8 +35,8 @@ theorem avg_unif {α : Type} [Fintype α] (f : α → ℝ) :
   rw [← mul_sum, div_eq_mul_inv, mul_comm]
 
 private theorem chord (hp : 2-p ≤ e) {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) :
-    1 + (1+8*e)*x ≤ Real.sqrt (1+a*x) ^ p := by
-  have he := e0
+    1 + biasCost*x ≤ Real.sqrt (1+a*x) ^ p := by
+  have hc : 0 ≤ biasCost := by have := e0; unfold biasCost; positivity
   have ha := a_pos
   have h := rpow_one_add_le_one_add_mul_self (s := a*x) (by nlinarith)
     (p := 1 - p/2) (by linarith [p2]) (by linarith [p1])
@@ -32,20 +47,20 @@ private theorem chord (hp : 2-p ≤ e) {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) 
     have : 0 ≤ 1-p/2 := by linarith [p2]
     positivity)
   refine le_trans ?_ hm
-  have hlt : 1+(1+8*e)*x ≤ 3 :=
-    by linarith [mul_le_of_le_one_right he.le hx',e1]
+  have hlt : 1+biasCost*x ≤ 2.64 := by
+    linarith [mul_le_of_le_one_right hc hx', biasCost_le, e1]
   have hε : 0 ≤ 1-p/2 := by linarith [p2]
-  have h1 : (1-p/2) * a ≤ 2*e := by
-    have : a ≤ 3 := by unfold a; linarith [e1]
-    nlinarith
+  have h1 : (1-p/2) * a ≤ (1.89/2)*(2-p) := by
+    have ht : a ≤ 1.89 := by unfold a; linarith [biasCost_le, e1]
+    linarith [mul_le_mul_of_nonneg_left ht hε]
   have h2 := mul_le_mul hlt h1 (mul_nonneg hε ha.le) (by norm_num)
   unfold a at *
-  linarith only [mul_le_mul_of_nonneg_right h2 hx, mul_nonneg he.le hx]
+  linarith only [mul_le_mul_of_nonneg_right h2 hx, mul_nonneg (sub_nonneg.mpr p2.le) hx]
 
 variable {α Ω : Type} [Fintype α] [Fintype Ω] {μ : α → ℝ}
 
 def penCost (μ c d : α → ℝ) : ℝ :=
-  lp μ c * Real.sqrt (1 + (1+8*e) * en (tilt μ c) (ratio d c))
+  lp μ c * Real.sqrt (1 + biasCost * en (tilt μ c) (ratio d c))
 
 theorem penCost_nn (hμ : Law μ) (c d : α → ℝ) : 0 ≤ penCost μ c d :=
   mul_nonneg (lp_nonneg hμ c) (Real.sqrt_nonneg _)
@@ -55,11 +70,11 @@ def env (c d : α → ℝ) (x : α) : ℝ := Real.sqrt ((c x)^2 + a*(d x)^2)
 theorem penCost_le (hp : 2-p ≤ e) (hμ : Law μ) (c d : α → ℝ)
     (hd : ∀ x, |d x| ≤ c x) :
     penCost μ c d ≤ lp μ (env c d) := by
-  have he := e0
+  have hc : 0 ≤ biasCost := by have := e0; unfold biasCost; positivity
   have hpos := a_pos
   have ht := tilt_law hμ c
   have hE := en_nonneg ht (ratio d c)
-  have h1 : 1 ≤ 1 + (1+8*e) * en (tilt μ c) (ratio d c) := by
+  have h1 : 1 ≤ 1 + biasCost * en (tilt μ c) (ratio d c) := by
     apply le_add_of_nonneg_right
     positivity
   apply le_of_not_gt
@@ -72,11 +87,11 @@ theorem penCost_le (hp : 2-p ≤ e) (hμ : Law μ) (c d : α → ℝ)
     ((Real.rpow_le_rpow_of_exponent_le h1 (show 1 / 2 * p ≤ 1 by
       linarith [p2])).trans_eq (Real.rpow_one _)) (mom_nonneg hμ c)) ?_
   have hsum :
-      (1 + (1+8*e) * en (tilt μ c) (ratio d c)) =
-        avg (tilt μ c) (fun i => 1 + (1+8*e) * ratio d c i ^ 2) := by
+      (1 + biasCost * en (tilt μ c) (ratio d c)) =
+        avg (tilt μ c) (fun i => 1 + biasCost * ratio d c i ^ 2) := by
     unfold en avg
     simp only [mul_add, mul_one, sum_add_distrib, ht.mass,
-      mul_left_comm _ (1+8*e), mul_sum]
+      mul_left_comm _ biasCost, mul_sum]
   rw [hsum, mom_tilt hμ c]
   refine sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (hμ.nn i)
   dsimp only

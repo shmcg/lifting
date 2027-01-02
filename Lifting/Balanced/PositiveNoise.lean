@@ -174,11 +174,8 @@ theorem calibrated [Nonempty X] [Nonempty Y] (G : Gadget X Y)
   obtain ⟨N,hN⟩ := exists_nat_gt (32 / δ)
   let inner : Config := ⟨2-t,δ,N,by linarith,by linarith,hδ,hδ',
     ((div_lt_iff₀ hδ).mp hN).le⟩
-  have hlim : δ ≤ 1 - a * κ := by
-    change δ ≤ 1 - (1+16*δ)*κ
-    have : δ*κ ≤ δ := mul_le_of_le_one_right hδ.le hlt.le
-    unfold δ at *
-    linarith
+  have hp : 2-p ≤ e := by change 2-(2-t) ≤ δ; linarith
+  have hlim : δ ≤ 1 - a * κ := config_slack hκ hlt rfl hp
   have hcap (k : ℝ) (hk : k ≤ n) : (2 - p)*k ≤ b := by
     change (2 - (2-t))*k ≤ b
     rw [sub_sub_cancel]
@@ -196,10 +193,8 @@ theorem calibrated [Nonempty X] [Nonempty Y] (G : Gadget X Y)
   have hbonus : 1 < l * θ^2 := by
     rw [he, mul_comm, ← div_lt_iff₀ hll]
     linarith [show b ≤ (1-1/l)/2 from min_le_right _ _]
-  refine ⟨p,gain,l*θ^2,p1,p2,gain_gt,hbonus,step_fixed P hκ (by linarith) ?_
+  refine ⟨p,gain,l*θ^2,p1,p2,gain_gt,hbonus,step_fixed P hκ (by linarith) hp
     (hX.trans (hsmall.trans hlim)) (hY.trans (hsmall.trans hlim)),
     noise_budget G hl hs (Real.sqrt_nonneg _) ht1 (by linarith) (by linarith)⟩
-  change 2-(2-t) ≤ δ
-  linarith
 
 end Balanced.Positive

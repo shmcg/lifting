@@ -1,4 +1,8 @@
-import Lifting.Balanced.PositiveTerms
+module
+
+public import Lifting.Balanced.PositiveTerms
+
+@[expose] public section
 
 /-! A variable number of scales pays for arbitrarily small slack. -/
 noncomputable section

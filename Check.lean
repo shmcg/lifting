@@ -113,9 +113,15 @@ end
 -- Four-bit positive recovery and its pointwise rank transfer
 #print axioms FourBit.Positive.prof_eq_fiber
 #print axioms FourBit.Positive.paper_gain_le
-#print axioms FourBit.Positive.floor_bound
+#print axioms FourBit.Positive.selectorGain_eq
+#print axioms FourBit.Positive.gain_lt_selectorGain
+#print axioms Balanced.Positive.floor_bound
+#print axioms FourBit.Positive.balanced_step
 #print axioms FourBit.Positive.step
+#print axioms FourBit.Positive.positiveRecovery_strong
 #print axioms FourBit.Positive.positiveRecovery
+#print axioms FourBit.Positive.matrix_recovery_strong
+#print axioms FourBit.Positive.conical_lifting_strong
 #print axioms FourBit.Positive.conical_lifting
 
 -- Conical lifting and its consequences

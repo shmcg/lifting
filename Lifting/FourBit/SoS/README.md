@@ -30,7 +30,7 @@ Here approximate PSD rank is the smallest dimension of real PSD factors whose tr
 
 ## Why the rank enters only once
 
-1. [Fiber.lean](Fiber.lean) checks the selector's row and column balance and exhibits a nonzero minor. The balanced sign convention assigns $-1$ to true. Applying it to both the gadget and the output word gives exactly the original fiber average.
+1. [Selector.lean](../Selector.lean) checks row and column balance. [Fiber.lean](Fiber.lean) exhibits a nonzero minor. The balanced sign convention assigns $-1$ to true. Applying it to both the gadget and the output word gives exactly the original fiber average.
 2. [Main.lean](Main.lean) applies [Balanced.exists_sos_iff_rank](../../Balanced/SOSMain.lean). The [general transfer](../../Balanced/SOS.lean) uses trace normalization and a mean-square Gram estimate. Together they cost one factor of $r$. Fourier inversion gives the uniform error bound because each character has absolute value one.
 3. If $M$ approximates the lift entrywise to error $\xi$, averaging on each fiber gives $\lVert\Phi M-f\rVert_\infty\le\xi$ and $\lVert M\rVert_\infty\le\lVert f\rVert_\infty+\xi$. The triangle inequality and rearrangement yield the rank bound.
 

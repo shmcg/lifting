@@ -1,4 +1,8 @@
-import Lifting.Balanced.PositiveMixed
+module
+
+public import Lifting.Balanced.PositiveMixed
+
+@[expose] public section
 
 /-! A quantitative change of norm on a finite alphabet. -/
 noncomputable section

@@ -1,4 +1,8 @@
-import Lifting.Balanced.PositiveFinite
+module
+
+public import Lifting.Balanced.PositiveFinite
+
+@[expose] public section
 
 /-! Positive one-coordinate recovery from a contracting orientation mixture. -/
 noncomputable section
@@ -113,20 +117,15 @@ theorem step_of_pairing (hκ : 0 ≤ κ) (hlt : κ < 1) (P : Pairing G Ω κ) :
   obtain ⟨N,hN⟩ := exists_nat_gt (32 / δ)
   let inner : Config := ⟨2-t,δ,N,by linarith,by linarith,hδ,hδ',
     ((div_lt_iff₀ hδ).mp hN).le⟩
-  have hlim : δ ≤ 1 - a * κ := by
-    change δ ≤ 1 - (1+16*δ)*κ
-    have : δ*κ ≤ δ := mul_le_of_le_one_right hδ.le hlt.le
-    unfold δ at *
-    linarith
+  have hp : 2-p ≤ e := by change 2-(2-t) ≤ δ; linarith
+  have hlim : δ ≤ 1 - a * κ := config_slack hκ hlt rfl hp
   have hcap (k : ℝ) (hk : k ≤ n) : (2 - p)*k ≤ 1-a*κ := by
     change (2 - (2-t))*k ≤ 1-a*κ
     rw [sub_sub_cancel]
     apply le_trans (mul_le_mul_of_nonneg_left hk ht.le)
     rw [show t = δ/n from rfl, div_mul_cancel₀ _ hn'.ne']
     exact hlim
-  refine ⟨p,gain,p1,p2,gain_gt,step_fixed P hκ (by linarith) ?_ (hcap _ ?_) (hcap _ ?_)⟩
-  · change 2-(2-t) ≤ δ
-    linarith
+  refine ⟨p,gain,p1,p2,gain_gt,step_fixed P hκ (by linarith) hp (hcap _ ?_) (hcap _ ?_)⟩
   · unfold n
     linarith [show (0:ℝ) ≤ Fintype.card Y by positivity]
   · unfold n

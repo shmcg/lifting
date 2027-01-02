@@ -29,7 +29,7 @@ The following results use one copy of $G$ per input bit. The middle column links
 | Degree lower bound $d$ | Lower bound for the lift | Proof guide |
 | --- | --- | --- |
 | [Nullstellensatz](#nullstellensatz-degree-and-algebraic-tilings) over any field | [Total algebraic tiling rank](Lifting/FourBit/Algebra/Lifting.lean#L85) at least $\Gamma^d$ | [Algebraic recovery](Lifting/FourBit/Algebra/README.md) |
-| [Conical](#conical-degree-to-nonnegative-rank) | [Approximate nonnegative rank](Lifting/FourBit/Rank.lean#L103) at least $2^{\Omega(d)}$ | [Positive recovery](Lifting/FourBit/README.md) |
+| [Conical](#conical-degree-to-nonnegative-rank) | [Approximate nonnegative rank](Lifting/FourBit/Rank.lean#L100) at least $2^{\Omega(d)}$ | [Positive recovery](Lifting/FourBit/README.md) |
 | [Sum of squares](#sos-degree-to-psd-rank) | [Approximate PSD rank](Lifting/FourBit/SoS/Statement.lean#L143) at least $2^{\Omega(d)}$ | [SoS recovery](Lifting/FourBit/SoS/README.md) |
 | [Threshold](#threshold-degree-to-sign-rank) for partial symmetric functions | [Sign rank](Lifting/FourBit/Signed/ThresholdDegree.lean#L145) at least $2^{\lfloor d/9\rfloor}$ | [Signed recovery](Lifting/FourBit/Signed/README.md) |
 
@@ -72,15 +72,15 @@ The rank condition is also [equivalent to a cycle](Lifting/Cycle/Graph.lean#L104
 
 ### Conical degree to nonnegative rank
 
-The conical degree at a given error is the minimum width of a nonnegative combination of subcube indicators approximating $f$. The width is the maximum number of bits fixed by a single term. Suppose every such combination of width below $d$ has uniform error at least $\delta$. If a matrix of nonnegative rank $r$ approximates $f\circ G^n$ entrywise to error $0\le\xi<\delta$, then the [four-bit lifting theorem](Lifting/FourBit/Rank.lean#L103) gives
+The conical degree at a given error is the minimum width of a nonnegative combination of subcube indicators approximating $f$. The width is the maximum number of bits fixed by a single term. Suppose every such combination of width below $d$ has uniform error at least $\delta$. If a matrix of nonnegative rank $r$ approximates $f\circ G^n$ entrywise to error $0\le\xi<\delta$, then the [four-bit lifting theorem](Lifting/FourBit/Rank.lean#L100) gives
 
 $$
 r(\lVert f\rVert_2+\xi)^2\ge\gamma^{2d}(\delta-\xi)^2.
 $$
 
-Here $\lVert f\rVert_2$ is the root mean square under the uniform distribution and [the gain satisfies $\gamma\ge 1+8^{-65536}$](Lifting/FourBit/Scale.lean#L38). For [masked inner product](Lifting/Conical/Lifting.lean#L30) on 15 bits per player, [the same inequality holds with $\gamma=2$](Lifting/Conical/Rank.lean#L222).
+Here $\lVert f\rVert_2$ is the root mean square under the uniform distribution and the [four-bit gain](Lifting/FourBit/Scale.lean#L71) is $\gamma=1+1/(432\cdot 2^{172800})$. For [masked inner product](Lifting/Conical/Lifting.lean#L30) on 15 bits per player, [the same inequality holds with $\gamma=2$](Lifting/Conical/Rank.lean#L222).
 
-For $0\le f\le 1$ and fixed errors $\xi<\delta$, either gadget gives $r\ge 2^{\Omega(d)}$. The key step is [positive recovery](Lifting/FourBit/Recovery.lean#L101). One nonnegative combination of subcube indicators represents the fiber averages of a nonnegative product simultaneously for all outputs. [General conical lifting](Lifting/Conical/README.md)
+For $0\le f\le 1$ and fixed errors $\xi<\delta$, either gadget gives $r\ge 2^{\Omega(d)}$. The [four-bit proof](Lifting/FourBit/README.md) specializes [positive recovery](Lifting/FourBit/Recovery.lean#L77) to a symmetric pairing of the rows and columns. One nonnegative combination of subcube indicators represents the fiber averages of a nonnegative product simultaneously for all outputs. [General conical lifting](Lifting/Conical/README.md)
 
 **Certificate width.** If a word needs a certificate of size $d$, covering just its fiber requires at least $2^d$ sound rectangles, even with overlaps. This holds for both [15-bit masked](Lifting/Conical/Lifting.lean#L36) and [16-bit ordinary](Lifting/Conical/IP16.lean#L29) inner product, counting bits per player.
 

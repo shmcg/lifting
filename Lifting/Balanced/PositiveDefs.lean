@@ -1,4 +1,8 @@
-import Lifting.Balanced.Basic
+module
+
+public import Lifting.Balanced.Basic
+
+@[expose] public section
 
 /-! A representation of the two fibres by opposite scalar biases,
     with a uniform contraction for each side. -/

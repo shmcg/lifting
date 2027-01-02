@@ -1,5 +1,9 @@
-import Lifting.Balanced.PositiveAverage
-import Lifting.Balanced.PositiveFloor
+module
+
+public import Lifting.Balanced.PositiveAverage
+public import Lifting.Balanced.PositiveFloor
+
+@[expose] public section
 
 /-! Scalar splitting with an arbitrarily small surcharge on the squared bias. -/
 noncomputable section
@@ -9,23 +13,33 @@ open scoped BigOperators
 set_option linter.concreteInstances false
 variable [cfg : Config]
 
+/-- Cost after charging the common floor to the larger squared bias. -/
+def biasCost : ℝ := 1+6*e+4*e^2
+
 private theorem slack {x y : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) (hy : 0 ≤ y) (hy' : y ≤ 1) :
     Real.sqrt (1 + (1+3*e)*x + e*max x y) * Real.sqrt (1 + (1+3*e)*y + e*max x y) ≤
-    Real.sqrt (1 + (1+8*e)*x) * Real.sqrt (1 + (1+8*e)*y) := by
+    Real.sqrt (1 + biasCost*x) * Real.sqrt (1 + biasCost*y) := by
   have he := e0
+  have hc : 0 < biasCost := by unfold biasCost; positivity
   rw [← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (by positivity)]
   apply Real.sqrt_le_sqrt
   have h (a b : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1) (hb : 0 ≤ b) :
       (1+(1+3*e)*a+e*a)*(1+(1+3*e)*b+e*a) ≤
-      (1+(1+8*e)*a)*(1+(1+8*e)*b) := by
-    have h1 := mul_le_mul_of_nonneg_left (show 1+4*e ≤ 2 by linarith [e1]) (sq_nonneg a)
-    have h2 : (1+4*e)*a^2 ≤ 2*a := by nlinarith
-    linarith only [mul_le_mul_of_nonneg_left h2 he.le, mul_nonneg he.le hb,
-      mul_nonneg he.le ha, mul_nonneg he.le (mul_nonneg ha hb),
-      mul_nonneg (sq_nonneg e) (mul_nonneg ha hb)]
+      (1+biasCost*a)*(1+biasCost*b) := by
+    have h1 := mul_le_mul_of_nonneg_left (show a^2 ≤ a by nlinarith)
+      (show 0 ≤ e*(1+4*e) by positivity)
+    have h2 := mul_le_mul_of_nonneg_right
+      (show (1+4*e)*(1+3*e) ≤ biasCost*biasCost by
+        unfold biasCost
+        exact mul_le_mul (by nlinarith) (by nlinarith) (by positivity) hc.le)
+      (mul_nonneg ha hb)
+    have h3 := mul_le_mul_of_nonneg_right (show 1+3*e ≤ biasCost by
+      unfold biasCost; nlinarith) hb
+    unfold biasCost at *
+    linarith only [h1,h2,h3]
   rcases max_choice x y with hm|hm
   · rw [hm]; exact h x y hx hx' hy
-  · rw [hm, mul_comm, mul_comm (1 + (1+8*e)*x)]
+  · rw [hm, mul_comm, mul_comm (1 + biasCost*x)]
     exact h y x hy hy' hx
 
 variable {α β : Type} [Fintype α] [Fintype β] {μ : α → ℝ} {ν : β → ℝ}
@@ -44,7 +58,7 @@ theorem normalized_bound (hμ : Law μ) (hν : Law ν) (s : α → ℝ) (t : β 
     let T := radius μ ν s t
     (∑ i, price T b i * (lp μ (part false T s i) *
       lp ν (part true T t i))) ≤
-      Real.sqrt (1 + (1+8*e) * en μ s) * Real.sqrt (1 + (1+8*e) * en ν t) := by
+      Real.sqrt (1 + biasCost * en μ s) * Real.sqrt (1 + biasCost * en ν t) := by
   intro T
   have hT : 0 ≤ T := Real.sqrt_nonneg _
   have hsq : T^2 = max (en μ s) (en ν t) :=
@@ -80,8 +94,8 @@ private theorem div_control {x y : ℝ} (h : |x| ≤ y) :
 theorem pair_split (hμ : Law μ) (hν : Law ν) (c h : α → ℝ) (m d : β → ℝ)
     (hh : ∀ x, |h x| ≤ c x) (hd : ∀ y, |d y| ≤ m y) :
     Nonempty (Block μ ν (fun b x y => c x * m y + sgn b * h x * d y)
-      (lp μ c * lp ν m * (Real.sqrt (1 + (1+8*e) * en (tilt μ c) (ratio h c)) *
-        Real.sqrt (1 + (1+8*e) * en (tilt ν m) (ratio d m))))) := by
+      (lp μ c * lp ν m * (Real.sqrt (1 + biasCost * en (tilt μ c) (ratio h c)) *
+        Real.sqrt (1 + biasCost * en (tilt ν m) (ratio d m))))) := by
   let s := ratio h c
   let t := ratio d m
   have hs (x) : |s x| ≤ 1 := (div_control (hh x)).1

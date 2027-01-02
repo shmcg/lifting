@@ -1,4 +1,8 @@
-import Lifting.Balanced.PositiveTerms
+module
+
+public import Lifting.Balanced.PositiveTerms
+
+@[expose] public section
 
 /-! Average the six terms over scales, counting only terms active on the output. -/
 noncomputable section

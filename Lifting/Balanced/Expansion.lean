@@ -1,5 +1,9 @@
-import Lifting.Balanced.PositiveStep
-import Lifting.Balanced.Signed
+module
+
+public import Lifting.Balanced.PositiveStep
+public import Lifting.Balanced.Signed
+
+@[expose] public section
 
 /-! Tensorization of the two separate literal budgets. The subcubes are
 chosen once, ahead of all output words and all width cutoffs. -/
@@ -53,16 +57,45 @@ lemma profile_sum (G : Gadget X Y) {I : Type} [Fintype I]
      ∑ j, c j * profile G (fun x y => A j x * B j y) z := by
   simp only [profile, sum_mul, expect_sum_comm, mul_expect, mul_assoc]
 
-lemma expansion [Nonempty X] [Nonempty Y] {G : Gadget X Y} {p γ : ℝ}
-    (hp : 1 < p) (hg : 1 < γ) (st : Step G γ p)
+/-- A side budget can depend on the word length. The induction needs only
+its value on the empty word and a split that pays for the two suffixes. -/
+abbrev SideCost (X : Type) := ∀ n : ℕ, ((Fin n → X) → ℝ) → ℝ
+
+structure WordSplit (G : Gadget X Y) (γ : ℝ) (N : SideCost X) (M : SideCost Y)
+    (u : (Fin (n+1) → X) → ℝ) (v : (Fin (n+1) → Y) → ℝ) where
+  I : Type
+  fin : Fintype I
+  a : I → Option Bool
+  w : I → ℝ
+  p : I → (Fin n → X) → ℝ
+  q : I → (Fin n → Y) → ℝ
+  hw : ∀ j, 0 ≤ w j
+  hp : ∀ j x, 0 ≤ p j x
+  hq : ∀ j y, 0 ≤ q j y
+  eq : ∀ b x y, letI := fin
+        (𝔼 i, 𝔼 k, u (Fin.cons i x) * v (Fin.cons k y) * (1 + sgn b * G.g i k)) =
+          ∑ j, (w j * lit (a j) b) * (p j x * q j y)
+  cost : ∀ b, letI := fin
+        ∑ j, (γ ^ width1 (a j) * (w j * lit (a j) b)) * (N n (p j) * M n (q j))
+            ≤ N (n+1) u * M (n+1) v
+
+def WordStep (G : Gadget X Y) (γ : ℝ) (N : SideCost X) (M : SideCost Y) : Prop :=
+  ∀ n (u : (Fin (n+1) → X) → ℝ) (v : (Fin (n+1) → Y) → ℝ),
+    (∀ x, 0 ≤ u x) → (∀ y, 0 ≤ v y) → Nonempty (WordSplit G γ N M u v)
+
+lemma tensorize {G : Gadget X Y} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
+    (hg : 0 ≤ γ)
+    (baseX : ∀ u, (∀ x, 0 ≤ u x) → ∀ x, N 0 u = u x)
+    (baseY : ∀ v, (∀ y, 0 ≤ v y) → ∀ y, M 0 v = v y)
+    (st : WordStep G γ N M)
     (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ)
     (hu : ∀ x, 0 ≤ u x) (hv : ∀ y, 0 ≤ v y) :
-    Nonempty (Expansion γ (normp p u * normp p v) (profile G (fun x y => u x * v y))) := by
+    Nonempty (Expansion γ (N n u * M n v) (profile G (fun x y => u x * v y))) := by
   induction n with
   | zero =>
     let x₀ : Fin 0 → X := default
     let y₀ : Fin 0 → Y := default
-    rw [zero_norm hp u hu x₀, zero_norm hp v hv y₀]
+    rw [baseX u hu x₀, baseY v hv y₀]
     refine ⟨⟨Unit, inferInstance, fun _ => Fin.elim0, fun _ => u x₀ * v y₀,
       fun _ => mul_nonneg (hu _) (hv _), ?_, ?_⟩⟩
     · intro z
@@ -70,11 +103,9 @@ lemma expansion [Nonempty X] [Nonempty Y] {G : Gadget X Y} {p γ : ℝ}
     · intro z
       simp [width, cube]
   | succ n ih =>
-    let U := fun (x : Fin n → X) a => u (Fin.cons a x)
-    let V := fun (y : Fin n → Y) b => v (Fin.cons b y)
-    obtain ⟨S⟩ := st U V (fun _ _ => hu _) (fun _ _ => hv _)
+    obtain ⟨S⟩ := st n u v hu hv
     let := S.fin
-    let E := fun i => Classical.choice (ih (S.A i) (S.B i) (S.hA i) (S.hB i))
+    let E := fun i => Classical.choice (ih (S.p i) (S.q i) (S.hp i) (S.hq i))
     let : ∀ i : S.I, Fintype (E i).I := fun i => (E i).fin
     refine ⟨⟨(Σ i : S.I, (E i).I), inferInstance,
       fun j => Fin.cons (S.a j.1) ((E j.1).s j.2),
@@ -84,7 +115,6 @@ lemma expansion [Nonempty X] [Nonempty Y] {G : Gadget X Y} {p γ : ℝ}
       obtain ⟨⟨b,t⟩,rfl⟩ := (Fin.consEquiv fun _ : Fin (n+1) => Bool).surjective z
       change profile G _ (Fin.cons b t) = _
       rw [Signed.profile_cons]
-      change profile G (fun x y => 𝔼 a, 𝔼 r, U x a * V y r * (1 + sgn b * G.g a r)) t = _
       simp_rw [S.eq b]
       rw [profile_sum, Fintype.sum_sigma]
       apply sum_congr rfl
@@ -96,12 +126,12 @@ lemma expansion [Nonempty X] [Nonempty Y] {G : Gadget X Y} {p γ : ℝ}
       ring
     · intro z
       obtain ⟨⟨b,t⟩,rfl⟩ := (Fin.consEquiv fun _ : Fin (n+1) => Bool).surjective z
-      rw [cons_norm, cons_norm, Fintype.sum_sigma]
+      rw [Fintype.sum_sigma]
       refine le_trans ?_ (S.cost b)
       apply sum_le_sum
       intro i _
       have h := mul_le_mul_of_nonneg_left ((E i).price t)
-        (mul_nonneg (pow_nonneg (show 0 ≤ γ by linarith) (width1 (S.a i)))
+        (mul_nonneg (pow_nonneg hg (width1 (S.a i)))
           (mul_nonneg (S.hw i) (lit_nn (S.a i) b)))
       refine le_trans (le_of_eq ?_) h
       rw [mul_sum]
@@ -109,5 +139,23 @@ lemma expansion [Nonempty X] [Nonempty Y] {G : Gadget X Y} {p γ : ℝ}
       change _ * (_ * cube _ (Fin.cons b t)) = _
       rw [cube_cons, width_cons, pow_add]
       ring
+
+/-- Specialize the finite-space inequality to the two spaces of suffix words. -/
+lemma word_step [Nonempty X] [Nonempty Y] {G : Gadget X Y} {γ p : ℝ} (st : Step G γ p) :
+    WordStep G γ (fun _ => normp p) (fun _ => normp p) := by
+  intro n u v hu hv
+  obtain ⟨S⟩ := st (fun (x : Fin n → X) i => u (Fin.cons i x))
+    (fun (y : Fin n → Y) j => v (Fin.cons j y)) (fun _ _ => hu _) (fun _ _ => hv _)
+  refine ⟨⟨S.I, S.fin, S.a, S.w, S.A, S.B, S.hw, S.hA, S.hB, S.eq, ?_⟩⟩
+  intro b
+  rw [cons_norm p u, cons_norm p v]
+  exact S.cost b
+
+lemma expansion [Nonempty X] [Nonempty Y] {G : Gadget X Y} {p γ : ℝ}
+    (hp : 1 < p) (hg : 1 < γ) (st : Step G γ p)
+    (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ)
+    (hu : ∀ x, 0 ≤ u x) (hv : ∀ y, 0 ≤ v y) :
+    Nonempty (Expansion γ (normp p u * normp p v) (profile G (fun x y => u x * v y))) :=
+  tensorize (zero_lt_one.trans hg).le (zero_norm hp) (zero_norm hp) (word_step st) u v hu hv
 
 end Balanced.Positive

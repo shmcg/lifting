@@ -190,11 +190,8 @@ theorem calibrated (hκ : 0 ≤ κ) (hlt : κ < 1) (P : Pairing G Ω κ) :
   obtain ⟨N,hN⟩ := exists_nat_gt (32 / δ)
   let inner : Config := ⟨2-t,δ,N,by linarith,by linarith,hδ,hδ',
     ((div_lt_iff₀ hδ).mp hN).le⟩
-  have hlim : δ ≤ 1 - a * κ := by
-    change δ ≤ 1 - (1+16*δ)*κ
-    have : δ*κ ≤ δ := mul_le_of_le_one_right hδ.le hlt.le
-    unfold δ at *
-    linarith
+  have hp : 2-p ≤ e := by change 2-(2-t) ≤ δ; linarith
+  have hlim : δ ≤ 1 - a * κ := config_slack hκ hlt rfl hp
   have hcap (k : ℝ) (hk : k ≤ n) : (2 - p)*k ≤ 1-a*κ := by
     change (2 - (2-t))*k ≤ 1-a*κ
     rw [sub_sub_cancel]
@@ -206,11 +203,7 @@ theorem calibrated (hκ : 0 ≤ κ) (hlt : κ < 1) (P : Pairing G Ω κ) :
   have hy := hcap ((Fintype.card Y:ℝ)+2)
     (by unfold n; linarith [show (0:ℝ) ≤ Fintype.card X by positivity])
   have H : FourierBudget G a p := signed_budget P hκ (by linarith) hx hy
-  refine ⟨p,gain,a,p1,p2,gain_gt,?_,step_fixed P hκ (by linarith) ?_ hx hy,
+  refine ⟨p,gain,a,p1,p2,gain_gt,a_gt,step_fixed P hκ (by linarith) hp hx hy,
     H,signed_of_budget H⟩
-  · change 1 < 1 + 16*δ
-    linarith
-  · change 2-(2-t) ≤ δ
-    linarith
 
 end Arbitrary.Positive

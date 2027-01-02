@@ -1,5 +1,9 @@
-import Lifting.Balanced.PositiveDefs
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Lifting.Balanced.PositiveDefs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+@[expose] public section
 
 noncomputable section
 open Finset
