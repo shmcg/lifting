@@ -8,7 +8,9 @@ $$
 \Delta_d(f)=\inf_{\deg p_j<d}\left\lVert f-\sum_j p_j^2\right\rVert_\infty.
 $$
 
-The cutoff applies **before squaring**. [Walsh.sos_iff](Walsh.lean) identifies the cone with finite sums of squares of elements of the span of Walsh characters of weight below $d$.
+The cutoff applies **before squaring**. Smoothing and four-bit recovery share the [strict degree predicate](../../Balanced/Smooth/Degree.lean) and [Gram decomposition](../../Balanced/SOS.lean). On words indexed by `Fin n`, `SOSLift.SOS` and `Balanced.Swap.SOS` are definitionally equal.
+
+[Walsh.sos_iff](Walsh.lean) identifies the cone with finite sums of squares of elements of the span of Walsh characters of weight below $d$.
 
 ## Recovery and lifting
 

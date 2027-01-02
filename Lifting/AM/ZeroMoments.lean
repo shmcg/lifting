@@ -26,35 +26,6 @@ namespace Cslib.Communication.Hierarchy.AM.Marginals
 open Finset
 open scoped Classical
 
-private theorem choose_step (m j : ℕ) :
-    ((m.choose (j+1) : ℕ) : ℝ) * ((j:ℝ)+1) = (m.choose j : ℝ) * ((m:ℝ)-j) := by
-  by_cases h : j ≤ m
-  · rw [← Nat.cast_sub h]
-    exact_mod_cast Nat.choose_succ_right_eq m j
-  · rw [Nat.choose_eq_zero_of_lt (by omega : m < j+1),
-      Nat.choose_eq_zero_of_lt (by omega : m < j)]
-    simp
-
-private theorem weighted_choose {I : Type} [Fintype I] (u : I → ℕ) (b : I → ℝ)
-    {d : ℕ} (hm : ∀ k : ℕ, k ≤ d → ∑ i, b i * (u i:ℝ)^k = 1)
-    (j k : ℕ) (hjk : j+k ≤ d) :
-    ∑ i, b i * (u i:ℝ)^k * (Nat.choose (u i) j : ℝ) = (Nat.choose 1 j : ℝ) := by
-  induction j generalizing k with
-  | zero => simpa using hm k (by omega)
-  | succ j ih =>
-    apply mul_right_cancel₀ (by positivity : ((j:ℝ)+1) ≠ 0)
-    rw [sum_mul, choose_step]
-    calc
-      _ = ∑ i, (b i * (u i:ℝ)^(k+1) * (Nat.choose (u i) j : ℝ) -
-          b i * (u i:ℝ)^k * (Nat.choose (u i) j : ℝ) * j) := by
-        apply sum_congr rfl
-        intro i _
-        rw [mul_assoc, choose_step]
-        ring
-      _ = _ := by
-        rw [sum_sub_distrib, ← sum_mul, ih (k+1) (by omega), ih k (by omega), Nat.cast_one]
-        ring
-
 /-- The modified count at fixed overlap is a probability law. -/
 structure CountLaw (n d a : ℕ) (P : Draw ℕ) (Q : Draw ℕ) : Prop where
   bound : ∀ i, Q.out i ≤ 100*n*d^2
@@ -121,7 +92,7 @@ private theorem law_of_weights {I : Type} [Fintype I] (u : I → ℕ) (b p : I �
     change (∑ i, q i * (Nat.choose (u i) j:ℝ)) = (1-t) * (Nat.choose 1 j:ℝ) +
         t * ∑ i, p i * (Nat.choose (u i) j:ℝ)
     have he : ∑ i, b i * (Nat.choose (u i) j:ℝ) = (Nat.choose 1 j:ℝ) := by
-      simpa using weighted_choose u b hm j 0 (by omega)
+      simpa using Nodes.weighted_choose u b hm j 0 (by omega)
     simp only [q, add_mul, mul_assoc, sum_add_distrib, ← mul_sum, he]
 
 /-- One common counting law for the actual experiment, together with a

@@ -54,32 +54,38 @@ end Tensor
 
 variable {H K : ℕ} {F : Type*} [CommSemiring F]
 
+-- The tensor calculation only uses the levels of the vertices, independently of branching.
+namespace LevelMatrix
+variable {V : Type}
+
 private def slices (ι : Type*) [Fintype ι] [DecidableEq ι] (K : ℕ) :
     Finset (ι → Fin (K + 1)) :=
   {j | ∑ i, (j i).val = K}
 
 /-- Sum of tensor products indexed by all choices of levels adding to `K`. -/
-def witness (ι : Type*) [Fintype ι] [DecidableEq ι]
-    (W : ℕ → Matrix (Vertex H) (Vertex H) F) (K : ℕ) :
-    Matrix (ι → Vertex H) (ι → Vertex H) F :=
+private def witness (ι : Type*) [Fintype ι] [DecidableEq ι]
+    (W : ℕ → Matrix V V F) (K : ℕ) :
+    Matrix (ι → V) (ι → V) F :=
   ∑ j ∈ slices ι K, tensorMatrix fun i => W (j i).val
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {G : Vertex H → Vertex H → Bool} {W : ℕ → Matrix (Vertex H) (Vertex H) F}
-    {L R : Matrix (Vertex H) (Vertex H) F}
+    {G : V → V → Bool} {W : ℕ → Matrix V V F}
+    {L R : Matrix V V F}
 
-private def factor (G : Vertex H → Vertex H → Bool)
-    (W : ℕ → Matrix (Vertex H) (Vertex H) F) (S : Finset ι) (i : ι) (j : ℕ) :=
+private def factor (G : V → V → Bool)
+    (W : ℕ → Matrix V V F) (S : Finset ι) (i : ι) (j : ℕ) :=
   if i ∈ S then Matrix.of fun a b => if G a b then W j a b else 0 else W j
 
-private theorem witness_apply (K : ℕ) (S : Finset ι) (x y : ι → Vertex H) :
+variable [Fintype V]
+
+private theorem witness_apply (K : ℕ) (S : Finset ι) (x y : ι → V) :
     (tensorMatrix (fun _ : ι => L) *
-      (Matrix.of fun a b : ι → Vertex H =>
+      (Matrix.of fun a b : ι → V =>
         witness ι W K a b * ∏ i ∈ S, (if G (a i) (b i) then (1 : F) else 0)) *
       tensorMatrix (fun _ : ι => R)) x y =
     ∑ j ∈ slices ι K, ∏ i, (L * factor G W S i (j i).val * R) (x i) (y i) := by
   have hm :
-      (Matrix.of fun a b : ι → Vertex H =>
+      (Matrix.of fun a b : ι → V =>
         witness ι W K a b * ∏ i ∈ S, (if G (a i) (b i) then (1 : F) else 0)) =
       ∑ j ∈ slices ι K, tensorMatrix fun i => factor G W S i (j i).val := by
     ext a b
@@ -95,17 +101,19 @@ private theorem witness_apply (K : ℕ) (S : Finset ι) (x y : ι → Vertex H) 
   rw [tensorMatrix_mul, tensorMatrix_mul]
   rfl
 
+variable (level : V → ℕ) [DecidableEq V]
+
 /-- The full monomial selects exactly the diagonal indexed by weight-`K` tuples. -/
-theorem witness_full (hK : K < H)
+private theorem witness_full (hK : K < H)
     (hdiag : ∀ j, j < H → ∀ a b,
       (L * (Matrix.of fun s t => if G s t then W j s t else 0) * R) a b =
         if a = b ∧ level a = j then 1 else 0)
-    (x y : ι → Vertex H) :
+    (x y : ι → V) :
     (tensorMatrix (fun _ : ι => L) *
-      (Matrix.of fun a b : ι → Vertex H =>
+      (Matrix.of fun a b : ι → V =>
         witness ι W K a b * ∏ i, (if G (a i) (b i) then (1 : F) else 0)) *
       tensorMatrix (fun _ : ι => R)) x y =
-        if x = y ∧ wt x = K then 1 else 0 := by
+        if x = y ∧ (∑ i, level (x i)) = K then 1 else 0 := by
   rw [witness_apply]
   have hs (j : ι → Fin (K + 1)) :
       (∏ i, (L * factor G W univ i (j i).val * R) (x i) (y i)) =
@@ -128,16 +136,16 @@ theorem witness_full (hK : K < H)
     exact (sum_congr rfl fun i _ => (h' i).2).trans (mem_filter.mp hj).2
 
 /-- The sum of the row and column weights increases by one per omitted variable. -/
-theorem witness_zero (hK : K < H)
+private theorem witness_zero (hK : K < H)
     (hdiag : ∀ j, j < H → ∀ a b,
       (L * (Matrix.of fun s t => if G s t then W j s t else 0) * R) a b =
         if a = b ∧ level a = j then 1 else 0)
     (hstep : ∀ j, j < H → ∀ a b,
       level a + level b ≠ 2 * j + 1 → (L * W j * R) a b = 0)
-    (S : Finset ι) (x y : ι → Vertex H)
-    (h : wt x + wt y ≠ 2 * K + (Fintype.card ι - S.card)) :
+    (S : Finset ι) (x y : ι → V)
+    (h : (∑ i, level (x i)) + (∑ i, level (y i)) ≠ 2 * K + (Fintype.card ι - S.card)) :
     (tensorMatrix (fun _ : ι => L) *
-      (Matrix.of fun a b : ι → Vertex H =>
+      (Matrix.of fun a b : ι → V =>
         witness ι W K a b * ∏ i ∈ S, (if G (a i) (b i) then (1 : F) else 0)) *
       tensorMatrix (fun _ : ι => R)) x y = 0 := by
   rw [witness_apply]
@@ -156,9 +164,49 @@ theorem witness_zero (hK : K < H)
     · rw [factor, ite_eq_right hm] at hi
       rw [ite_eq_left (mem_compl.mpr hm)]
       exact of_not_not fun h' => hi (hstep _ hj' _ _ h')
-  rw [wt, wt, ← sum_add_distrib]
+  rw [← sum_add_distrib]
   simp_rw [hs]
   rw [sum_add_distrib, ← mul_sum, (mem_filter.mp hj).2, sum_ite_mem_eq]
   simp [card_compl]
+
+end LevelMatrix
+
+/-- Sum of tensor products indexed by all choices of levels adding to `K`. -/
+def witness (ι : Type*) [Fintype ι] [DecidableEq ι]
+    (W : ℕ → Matrix (Vertex H) (Vertex H) F) (K : ℕ) :
+    Matrix (ι → Vertex H) (ι → Vertex H) F :=
+  LevelMatrix.witness ι W K
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {G : Vertex H → Vertex H → Bool} {W : ℕ → Matrix (Vertex H) (Vertex H) F}
+    {L R : Matrix (Vertex H) (Vertex H) F}
+
+/-- The full monomial selects exactly the diagonal indexed by weight-`K` tuples. -/
+theorem witness_full (hK : K < H)
+    (hdiag : ∀ j, j < H → ∀ a b,
+      (L * (Matrix.of fun s t => if G s t then W j s t else 0) * R) a b =
+        if a = b ∧ level a = j then 1 else 0)
+    (x y : ι → Vertex H) :
+    (tensorMatrix (fun _ : ι => L) *
+      (Matrix.of fun a b : ι → Vertex H =>
+        witness ι W K a b * ∏ i, (if G (a i) (b i) then (1 : F) else 0)) *
+      tensorMatrix (fun _ : ι => R)) x y =
+        if x = y ∧ wt x = K then 1 else 0 :=
+  LevelMatrix.witness_full level (G := G) hK hdiag x y
+
+/-- The sum of the row and column weights increases by one per omitted variable. -/
+theorem witness_zero (hK : K < H)
+    (hdiag : ∀ j, j < H → ∀ a b,
+      (L * (Matrix.of fun s t => if G s t then W j s t else 0) * R) a b =
+        if a = b ∧ level a = j then 1 else 0)
+    (hstep : ∀ j, j < H → ∀ a b,
+      level a + level b ≠ 2 * j + 1 → (L * W j * R) a b = 0)
+    (S : Finset ι) (x y : ι → Vertex H)
+    (h : wt x + wt y ≠ 2 * K + (Fintype.card ι - S.card)) :
+    (tensorMatrix (fun _ : ι => L) *
+      (Matrix.of fun a b : ι → Vertex H =>
+        witness ι W K a b * ∏ i ∈ S, (if G (a i) (b i) then (1 : F) else 0)) *
+      tensorMatrix (fun _ : ι => R)) x y = 0 :=
+  LevelMatrix.witness_zero level (G := G) hK hdiag hstep S x y h
 
 end Cslib.Communication.Lifting

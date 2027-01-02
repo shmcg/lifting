@@ -98,4 +98,54 @@ theorem mem_maskTable (p : Probe) (x : Fin 4 → Bool) :
   rcases p with ⟨side, j, b⟩
   simp [maskTable, maskOnes]
 
+/-! The tree and DAG simulations use the same encoding of both parties' inputs. -/
+namespace BalancedEncoding
+
+variable {ι : Type*}
+
+@[expose] noncomputable def largeCode : (Fin 4 → Bool) ≃ Fin 16 :=
+  Fintype.equivFinOfCardEq (by
+    rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+    decide)
+
+@[expose] noncomputable def smallCode : (Fin 3 → Bool) ≃ Fin 8 :=
+  Fintype.equivFinOfCardEq (by
+    rw [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
+    decide)
+
+@[expose] noncomputable def largeAddress (a : ι × Fin 4 → Bool) (i : ι) : Fin 16 :=
+  largeCode fun j => a (i, j)
+
+/-- Bob's table broadcasts on the public coordinates and uses a probe elsewhere. -/
+@[expose] noncomputable def translate [DecidableEq ι] (I : Finset ι) (s : ι → Fin 4)
+    (w : ι × Fin 4 → Bool) (y : I → BalancedTable (Fin 8)) (b : ι → Probe)
+    (i : ι) : BalancedTable (Fin 16) :=
+  if h : i ∈ I then broadcastTable largeCode smallCode (s i) (fun d => w (i, d)) (y ⟨i, h⟩)
+  else maskTable largeCode (b i)
+
+/-- Broadcast the requested bits on the public coordinates and realize the
+remaining target bits by masked probes. -/
+theorem translate_correct [DecidableEq ι] (I : Finset ι) (s : ι → Fin 4)
+    (w : ι × Fin 4 → Bool) (x : I → Fin 8) (y : I → BalancedTable (Fin 8))
+    (z : ι → Bool) (hz : ∀ i : I, z i = decide (x i ∈ (y i).val))
+    (a r : ι × Fin 4 → Bool) (b : ι → Probe)
+    (hin : ∀ (i : I) (d : Fin 3), a (i.val, (s i.val).succAbove d) =
+      (w (i.val, (s i.val).succAbove d) ^^ smallCode.symm (x i) d))
+    (hout : ∀ i ∉ I, ∀ d, a (i, d) = r (i, d))
+    (hread : ∀ i, (maskRead ((b i).1, (b i).2.1) (fun j => r (i, j)) ^^ (b i).2.2) = z i)
+    (i : ι) : decide (largeAddress a i ∈ (translate I s w y b i).val) = z i := by
+  apply Bool.eq_iff_iff.mpr
+  rw [decide_eq_true_eq, largeAddress, translate]
+  by_cases hi : i ∈ I
+  · have h : (fun d => w (i, (s i).succAbove d) ^^ a (i, (s i).succAbove d)) =
+        smallCode.symm (x ⟨i, hi⟩) := by
+      funext d
+      simp [hin ⟨i, hi⟩ d]
+    rw [dite_eq_left hi, mem_broadcastTable, h, smallCode.apply_symm_apply]
+    rw [show z i = _ from hz ⟨i, hi⟩, decide_eq_true_eq]
+  · rw [dite_eq_right hi, mem_maskTable]
+    simp only [hout i hi, hread]
+
+end BalancedEncoding
+
 end Cslib.Communication.Lifting

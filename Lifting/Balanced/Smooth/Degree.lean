@@ -4,8 +4,11 @@ public import Mathlib.Analysis.Matrix.Order
 
 @[expose] public section
 
-namespace SmoothLift
+/-! One strict degree predicate for smoothing, swap transfer and the four-bit gadget. -/
 
+namespace Balanced.Swap
+
+/-- Span of functions depending on fewer than d coordinates. -/
 inductive DegreeLT {i α : Type*} (d : ℕ) : ((i → α) → ℝ) → Prop where
   | zero : DegreeLT d (fun _ => 0)
   | depends (s : Finset i) (hs : s.card < d) (f : (i → α) → ℝ)
@@ -29,4 +32,11 @@ theorem DegreeLT.comp {i α β : Type*} {d : ℕ} {f : (i → α) → ℝ}
   | add _ _ hf hg => exact .add hf hg
   | smul a _ hf => exact .smul a hf
 
+end Balanced.Swap
+
+namespace SmoothLift
+export Balanced.Swap (DegreeLT)
+namespace DegreeLT
+export Balanced.Swap.DegreeLT (zero depends add smul comp rec recOn casesOn)
+end DegreeLT
 end SmoothLift

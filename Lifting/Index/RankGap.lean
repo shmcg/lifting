@@ -12,7 +12,7 @@ public import Lifting.Index.Multilinear
 public import Mathlib.LinearAlgebra.Matrix.Rank
 import Lifting.Index.AlternatingTree
 import Lifting.Index.ProtocolRank
-import Lifting.Index.TensorLevels
+import all Lifting.Index.TensorLevels
 import Mathlib.Tactic.Ring
 
 /-!
@@ -42,29 +42,34 @@ open Finset
 
 universe u
 
-variable {ι : Type u} [Fintype ι] [DecidableEq ι] {F : Type*} [Field F] {H K : ℕ}
+variable {ι : Type u} [Fintype ι] [DecidableEq ι] {F : Type*} [Field F] {H : ℕ}
 
-private def monomialMatrix (G : Vertex H → Vertex H → Bool)
-    (W : ℕ → Matrix (Vertex H) (Vertex H) F) (K : ℕ) (S : Finset ι) :
-    Matrix (ι → Vertex H) (ι → Vertex H) F :=
+namespace LevelMatrix
+variable {V : Type}
+
+private def monomialMatrix (G : V → V → Bool)
+    (W : ℕ → Matrix V V F) (K : ℕ) (S : Finset ι) :
+    Matrix (ι → V) (ι → V) F :=
   Matrix.of fun a b =>
     witness ι W K a b * ∏ i ∈ S, (if G (a i) (b i) then (1 : F) else 0)
 
-private def lifted (G : Vertex H → Vertex H → Bool)
-    (W : ℕ → Matrix (Vertex H) (Vertex H) F) (K : ℕ) (c : Finset ι → F) :=
+private def lifted (G : V → V → Bool)
+    (W : ℕ → Matrix V V F) (K : ℕ) (c : Finset ι → F) :=
   ∑ S, c S • monomialMatrix G W K S
 
-private theorem lifted_apply (G : Vertex H → Vertex H → Bool)
-    (W : ℕ → Matrix (Vertex H) (Vertex H) F) (K : ℕ) (c : Finset ι → F)
-    (a b : ι → Vertex H) :
+private theorem lifted_apply (G : V → V → Bool)
+    (W : ℕ → Matrix V V F) (K : ℕ) (c : Finset ι → F)
+    (a b : ι → V) :
     lifted G W K c a b = witness ι W K a b * evalMultilinear c (fun i => G (a i) (b i)) := by
   rw [lifted, Matrix.sum_apply, evalMultilinear, Finset.mul_sum]
   refine sum_congr rfl fun S _ => ?_
   rw [Matrix.smul_apply, smul_eq_mul, monomialMatrix, Matrix.of_apply, mul_left_comm]
 
-private theorem transform_apply (G : Vertex H → Vertex H → Bool)
-    (W : ℕ → Matrix (Vertex H) (Vertex H) F) (K : ℕ) (c : Finset ι → F)
-    (L R : Matrix (ι → Vertex H) (ι → Vertex H) F) (a b : ι → Vertex H) :
+variable [Fintype V]
+
+private theorem transform_apply (G : V → V → Bool)
+    (W : ℕ → Matrix V V F) (K : ℕ) (c : Finset ι → F)
+    (L R : Matrix (ι → V) (ι → V) F) (a b : ι → V) :
     (L * lifted G W K c * R) a b =
       ∑ S, c S * (L * monomialMatrix G W K S * R) a b := by
   rw [lifted, Matrix.mul_sum, Matrix.sum_mul, Matrix.sum_apply]
@@ -80,6 +85,66 @@ private theorem rank_transport {A : Type*} [Fintype A] [DecidableEq A]
   calc
     M.rank = (L' * (L * M * R) * R').rank := congrArg Matrix.rank h.symm
     _ ≤ _ := (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
+
+/-- A tree level gives a diagonal block for the global matrix. A monomial missing at
+least `d` variables vanishes off the high rows and columns whenever `2 * t ≤ d`. -/
+private theorem rank_bounds [DecidableEq V] {I : Type*} {d k t : ℕ}
+    (c : Finset ι → F) (e : I → Finset ι → F)
+    (hc : c univ ≠ 0) (he : ∀ i S, Fintype.card ι < S.card + d → e i S = 0)
+    (G : V → V → Bool) (level : V → ℕ) (hk : k < H) (ht : 2 * t ≤ d)
+    {L R L' R' : Matrix V V F} {W : ℕ → Matrix V V F}
+    (hL : L' * L = 1) (hR : R * R' = 1)
+    (hd : ∀ j, j < H → ∀ a b,
+      (L * (Matrix.of fun s t => if G s t then W j s t else 0) * R) a b =
+        if a = b ∧ level a = j then 1 else 0)
+    (hu : ∀ j, j < H → ∀ a b,
+      level a + level b ≠ 2 * j + 1 → (L * W j * R) a b = 0) :
+    ∃ (M : Matrix (ι → V) (ι → V) F) (N : I → Matrix (ι → V) (ι → V) F),
+      (∀ a b i, evalMultilinear c (fun j => G (a j) (b j)) =
+        evalMultilinear (e i) (fun j => G (a j) (b j)) → M a b = N i a b) ∧
+      (∀ i, (N i).rank ≤ 2 * #{a : ι → V | k + t ≤ ∑ j, level (a j)}) ∧
+      #{a : ι → V | ∑ j, level (a j) = k} ≤ M.rank := by
+  let U := tensorMatrix (fun _ : ι => L)
+  let T := tensorMatrix (fun _ : ι => R)
+  let M := lifted (ι := ι) G W k
+  let tail := univ.filter fun a : ι → V => k + t ≤ ∑ j, level (a j)
+  have hr (p : Finset ι → F) : (U * M p * T).rank = (M p).rank := by
+    apply rank_transport U T (tensorMatrix (fun _ : ι => L')) (tensorMatrix (fun _ : ι => R'))
+    · simp only [U, tensorMatrix_mul, hL, tensorMatrix_one]
+    · simp only [T, tensorMatrix_mul, hR, tensorMatrix_one]
+  refine ⟨M c, fun i => M (e i), ?_, ?_, ?_⟩
+  · intro a b i hi
+    dsimp only [M]
+    rw [lifted_apply, lifted_apply]
+    exact congrArg (witness ι W k a b * ·) hi
+  · intro i
+    rw [← hr]
+    apply rank_le_two_mul_card_of_zero_block _ tail
+    intro a ha b hb
+    simp only [tail, mem_filter, mem_univ, true_and] at ha hb
+    rw [show M (e i) = lifted G W k (e i) from rfl, transform_apply]
+    refine sum_eq_zero fun S _ => ?_
+    by_cases h : Fintype.card ι < S.card + d
+    · rw [he i S h, zero_mul]
+    · apply mul_eq_zero_of_right
+      exact witness_zero level (G := G) hk hd hu S a b (by omega)
+  · rw [← hr]
+    apply card_le_rank_of_diagonal_block _ _ hc
+    intro a ha b hb
+    have ha' := (mem_filter.mp ha).2
+    have hb' := (mem_filter.mp hb).2
+    rw [show M c = lifted G W k c from rfl, transform_apply, sum_eq_single univ]
+    · unfold monomialMatrix U T
+      rw [witness_full level (G := G) hk hd]
+      simp [ha']
+    · intro S _ hS
+      have hlt : S.card < Fintype.card ι := by
+        simpa using card_lt_card (ssubset_univ_iff.mpr hS)
+      apply mul_eq_zero_of_right
+      exact witness_zero level (G := G) hk hd hu S a b (by omega)
+    · simp
+
+end LevelMatrix
 
 private theorem rank_ratio {a s t m k : ℕ}
     (hs : 0 < s) (ht : t * 3 ^ (2 * a) ≤ s * 2 ^ (2 * a) * 3)
@@ -112,47 +177,9 @@ theorem exists_rank_gap {I : Type*} {d : ℕ} (c : Finset ι → F) (e : I → F
   obtain ⟨H, k, hk, hs, ht⟩ := exists_level_count ι (2 * (d / 4))
   obtain ⟨x, y, L, R, W, L', R', hL, hR, hd, hu⟩ := exists_alternatingTree F H
   let G := fun a b => y b (x a)
-  let U := tensorMatrix (fun _ : ι => L)
-  let V := tensorMatrix (fun _ : ι => R)
-  let M := lifted (ι := ι) G W k
-  let tail := univ.filter fun a : ι → Vertex H => k + 2 * (d / 4) ≤ wt a
-  have hr (p : Finset ι → F) : (U * M p * V).rank = (M p).rank := by
-    apply rank_transport U V (tensorMatrix (fun _ : ι => L')) (tensorMatrix (fun _ : ι => R'))
-    · simp only [U, tensorMatrix_mul, hL, tensorMatrix_one]
-    · simp only [V, tensorMatrix_mul, hR, tensorMatrix_one]
-  refine ⟨ι → Vertex H, inferInstance, fun a j => x (a j), fun b j => y (b j),
-    M c, fun i => M (e i), 2 * tail.card, ?_, ?_, ?_⟩
-  · intro a b i hi
-    dsimp only [M]
-    rw [lifted_apply, lifted_apply]
-    exact congrArg (witness ι W k a b * ·) hi
-  · intro i
-    rw [← hr]
-    apply rank_le_two_mul_card_of_zero_block _ tail
-    intro a ha b hb
-    simp only [tail, mem_filter, mem_univ, true_and] at ha hb
-    rw [show M (e i) = lifted G W k (e i) from rfl, transform_apply]
-    refine sum_eq_zero fun S _ => ?_
-    by_cases h : Fintype.card ι < S.card + d
-    · rw [he i S h, zero_mul]
-    · apply mul_eq_zero_of_right
-      exact witness_zero (G := G) hk hd hu S a b (by omega)
-  · intro l hl
-    apply rank_ratio hs ht _ hl
-    rw [← hr]
-    apply card_le_rank_of_diagonal_block _ _ hc
-    intro a ha b hb
-    have ha' := (mem_filter.mp ha).2
-    have hb' := (mem_filter.mp hb).2
-    rw [show M c = lifted G W k c from rfl, transform_apply, sum_eq_single univ]
-    · unfold monomialMatrix U V
-      rw [witness_full (G := G) hk hd]
-      simp [ha']
-    · intro S _ hS
-      have hlt : S.card < Fintype.card ι := by
-        simpa using card_lt_card (ssubset_univ_iff.mpr hS)
-      apply mul_eq_zero_of_right
-      exact witness_zero (G := G) hk hd hu S a b (by omega)
-    · simp
+  obtain ⟨M, N, agree, localRank, globalRank⟩ :=
+    LevelMatrix.rank_bounds (t := 2 * (d / 4)) c e hc he G level hk (by omega) hL hR hd hu
+  exact ⟨ι → Vertex H, inferInstance, fun a j => x (a j), fun b j => y (b j),
+    M, N, _, agree, localRank, fun _ h => rank_ratio hs ht globalRank h⟩
 
 end Cslib.Communication.Lifting

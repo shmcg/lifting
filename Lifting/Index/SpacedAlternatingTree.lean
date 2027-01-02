@@ -10,6 +10,7 @@ module
 public import Lifting.Index.SpacedLevelCount
 public import Mathlib.Data.Matrix.Mul
 public import Lifting.Index.BalancedCorrelation
+import all Lifting.Index.AlternatingTree
 import Mathlib.Data.Matrix.Basic
 
 /-!
@@ -34,6 +35,7 @@ This is an original construction for the monotone formula project.
 namespace Cslib.Communication.Lifting.Spaced
 
 open Matrix Finset
+open Cslib.Communication.Lifting.AlternatingTree
 
 namespace AlternatingTree
 
@@ -81,57 +83,13 @@ private theorem eq_of_parent_eq_of_digit_eq {u v : Vertex H}
     exact Fin.ext eq
   rw [hab]
 
-/-- Side zero groups even-level children. Side one groups odd-level children. -/
-private abbrev Child (s : ℕ) (v : Vertex H) : Prop :=
-  level v < H ∧ level v % 2 = s
-
-/-- Physical positions covered by the column indexed by `v` on side `s`. -/
-private abbrev Covers (s : ℕ) (v u : Vertex H) : Prop :=
-  u = v ∨ Child s u ∧ parent u = v
-
-private def tag (s : ℕ) (u : Vertex H) : ℕ := (level u + s) / 2 % 2
-
-private def pos (s : ℕ) (u : Vertex H) : ℕ :=
-  if Child s u then digit u else 2
-
-private def wire (s : ℕ) (u : Vertex H) : ℕ :=
-  digit (if Child s u then parent u else u)
-
-private theorem select {s : ℕ} {u t v : Vertex H}
-    (hv : Child s v) (hu : Covers s (parent v) u) (ht : Covers (1 - s) v t) :
-    (tag s u = tag (1 - s) t ↔ s = 0) ∧ (pos s u = wire (1 - s) t ↔ u = v) := by
-  have hu' : level u = level v + 1 ∨ level u = level v := by
-    rcases hu with rfl | ⟨h, e⟩
-    · exact Or.inl (level_parent hv.1)
-    · have h' := congrArg level e
-      rw [level_parent h.1, level_parent hv.1] at h'
-      omega
-  have ht' : level t = level v ∨ level t + 1 = level v := by
-    rcases ht with rfl | ⟨h, rfl⟩
-    · exact Or.inl rfl
-    · exact Or.inr (level_parent h.1).symm
-  have hs := hv.2
-  refine ⟨by unfold tag; omega, ?_⟩
-  have hw : wire (1 - s) t = digit v := by
-    rcases ht with rfl | ⟨h, rfl⟩
-    · rw [wire, ite_eq_right (by unfold Child; omega)]
-    · rw [wire, ite_eq_left h]
-  rw [hw]
-  constructor
-  · intro h
-    rw [pos] at h
-    split at h
-    · rename_i hchild
-      apply eq_of_parent_eq_of_digit_eq hchild.1 hv.1 _ h
-      exact hu.elim (fun e => by
-        have hl := congrArg level e
-        rw [level_parent hv.1] at hl
-        have := hchild.2
-        omega) And.right
-    · unfold digit at h
-      split at h <;> omega
-  · rintro rfl
-    rw [pos, ite_eq_left hv]
+private def tree : Tree (Vertex H) H where
+  level := level
+  parent := parent
+  digit := digit
+  digit_lt v := by unfold digit; split <;> omega
+  level_parent := level_parent
+  siblings := eq_of_parent_eq_of_digit_eq
 
 /-- A binary sibling block uses 0,1,2 and a unary block uses 3,4.
 The last three letters are reserved for balancing. -/
@@ -151,160 +109,57 @@ private theorem lookup : ∀ (a b w c : Bool) (p : Fin 3),
   decide
 
 private def row (u : Vertex H) : Fin 8 :=
-  address (decide (tag 0 u = 1)) ⟨pos 0 u, by unfold pos digit; split_ifs <;> omega⟩
+  address (decide (tree.tag 0 u = 1)) ⟨tree.pos 0 u, tree.pos_lt 0 u⟩
 
 private def column (t : Vertex H) : BalancedTable (Fin 8) :=
-  letters (decide (tag 1 t = 1)) (decide (wire 1 t = 1)) (decide (pos 1 t = 0))
+  letters (decide (tree.tag 1 t = 1)) (decide (tree.wire 1 t = 1)) (decide (tree.pos 1 t = 0))
 
 private def table (t : Vertex H) (i : Fin 8) := decide (i ∈ (column t).val)
 
 private theorem table_row (u t : Vertex H) :
     table t (row u) = true ↔
-      if tag 0 u = tag 1 t then pos 0 u = wire 1 t else pos 1 t = 0 := by
-  have ha : tag 0 u < 2 := Nat.mod_lt _ (by decide)
-  have hb : tag 1 t < 2 := Nat.mod_lt _ (by decide)
-  have hw : wire 1 t < 2 := by unfold wire digit; split_ifs <;> omega
-  have hz : tag 1 t = 1 → wire 1 t = 0 := by
-    unfold tag wire digit
-    split
-    · next h =>
-      rw [level_parent h.1]
-      have := h.2
+      if tree.tag 0 u = tree.tag 1 t then tree.pos 0 u = tree.wire 1 t else tree.pos 1 t = 0 := by
+  have ha : tree.tag 0 u < 2 := Nat.mod_lt _ (by decide)
+  have hb : tree.tag 1 t < 2 := Nat.mod_lt _ (by decide)
+  have hw := tree.wire_lt 1 t
+  have hz : tree.tag 1 t = 1 → tree.wire 1 t = 0 := by
+    intro ht
+    simp only [Tree.tag, tree] at ht
+    by_cases h : tree.Child 1 t
+    · rw [Tree.wire, ite_eq_left h]
+      have : level t % 2 = 1 := h.2
+      simp only [tree, digit, level_parent h.1]
       split <;> omega
-    · split <;> omega
-  have he : decide (tag 0 u = 1) = decide (tag 1 t = 1) ↔ tag 0 u = tag 1 t := by
+    · rw [Tree.wire, ite_eq_right h]
+      simp only [tree, digit]
+      split <;> omega
+  have he : decide (tree.tag 0 u = 1) = decide (tree.tag 1 t = 1) ↔ tree.tag 0 u = tree.tag 1 t := by
     rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq]
     omega
   simp only [table, row, column, decide_eq_true_eq, lookup, he]
   split_ifs <;> omega
 
-private theorem selected {s : ℕ} {u t v : Vertex H} (hv : Child s v) :
-    ((if s = 0 then table t (row u) else table u (row t)) = true ∧
-      Covers s (parent v) u ∧ Covers (1 - s) v t) ↔
-      Covers s v u ∧ Covers (1 - s) v t := by
-  have sel (h₁ : Covers s (parent v) u) (h₂ : Covers (1 - s) v t) :
-      (if s = 0 then table t (row u) else table u (row t)) = true ↔ u = v := by
-    obtain ⟨htag, hpos⟩ := select hv h₁ h₂
-    have hs := hv.2
-    rcases show s = 0 ∨ s = 1 by omega with rfl | rfl
-    · rw [ite_eq_left rfl, table_row, ite_eq_left (htag.mpr rfl)]
-      exact hpos
-    · have hne : tag 0 t ≠ tag 1 u := Ne.symm (mt htag.mp (by decide))
-      have hw : wire 0 t = 0 := by
-        rcases h₂ with rfl | ⟨h, rfl⟩
-        · rw [wire, ite_eq_right (by unfold Child; omega)]
-          unfold digit
-          split <;> omega
-        · rw [wire, ite_eq_left h]
-          unfold digit
-          rw [level_parent h.1]
-          split <;> omega
-      rw [ite_eq_right (by decide), table_row, ite_eq_right hne, ← hw]
-      exact hpos
-  constructor
-  · rintro ⟨ht, h₁, h₂⟩
-    exact ⟨Or.inl ((sel h₁ h₂).mp ht), h₂⟩
-  · rintro ⟨hu, h₂⟩
-    have he : u = v := by
-      rcases hu with h | ⟨h, e⟩
-      · exact h
-      · have hl := congrArg level e
-        rw [level_parent h.1] at hl
-        have := h.2
-        have := hv.2
-        omega
-    have h₁ : Covers s (parent v) u := by rw [he]; exact Or.inr ⟨hv, rfl⟩
-    exact ⟨(sel h₁ h₂).mpr he, h₁, h₂⟩
-
-private def left (v : Vertex H) := if level v % 2 = 0 then parent v else v
-private def right (v : Vertex H) := if level v % 2 = 0 then v else parent v
-
-private theorem selected_iff {v : Vertex H} (hv : level v < H) (u t : Vertex H) :
-    (table t (row u) = true ∧ Covers 0 (left v) u ∧ Covers 1 (right v) t) ↔
-      Covers 0 v u ∧ Covers 1 v t := by
-  unfold left right
-  split
-  · next h => exact selected ⟨hv, h⟩
-  · next h =>
-    have hv' : Child 1 v := ⟨hv, by omega⟩
-    have hg : (table t (row u) = true ∧ Covers 1 (parent v) t ∧ Covers 0 v u) ↔
-        Covers 1 v t ∧ Covers 0 v u := selected hv'
-    rw [@and_comm (Covers 0 v u) (Covers 1 (parent v) t), hg, and_comm]
-
-variable (F : Type*) [CommRing F]
-
-/-- Incidences of the children and their parents on one side. -/
-private def edges (s : ℕ) : Matrix (Vertex H) (Vertex H) F :=
-  of fun i j => if Child s i ∧ parent i = j then 1 else 0
-
-private theorem edges_sq (s : ℕ) :
-    (edges F s : Matrix (Vertex H) (Vertex H) F) * edges F s = 0 := by
-  ext i j
-  rw [Matrix.mul_apply, Matrix.zero_apply]
-  apply Finset.sum_eq_zero
-  intro k _
-  simp only [edges, Matrix.of_apply]
-  split
-  · next h =>
-    have hl := congrArg level h.2
-    rw [level_parent h.1.1] at hl
-    have := h.1.2
-    rw [ite_eq_right (by unfold Child; omega), mul_zero]
-  · exact zero_mul _
-
-private theorem basis_inv (s : ℕ) :
-    (1 + edges F s : Matrix (Vertex H) (Vertex H) F) * (1 - edges F s) = 1 := by
-  rw [add_mul, one_mul, mul_sub, mul_one, edges_sq]
-  simp
-
-private theorem inv_basis (s : ℕ) :
-    (1 - edges F s : Matrix (Vertex H) (Vertex H) F) * (1 + edges F s) = 1 := by
-  rw [sub_mul, one_mul, mul_add, mul_one, edges_sq]
-  simp
-
-private theorem basis_entry (s : ℕ) (v u : Vertex H) :
-    ((1 + edges F s).col v) u = if Covers s v u then 1 else (0 : F) := by
-  change (1 + edges F s) u v = _
-  rw [Matrix.add_apply, Matrix.one_apply, edges, Matrix.of_apply]
-  by_cases hu : u = v
-  · subst u
-    have h : ¬ (Child s v ∧ parent v = v) := by
-      intro he
-      have hl := congrArg level he.2
-      rw [level_parent he.1.1] at hl
-      omega
-    rw [ite_eq_right h, ite_eq_left rfl, ite_eq_left (Or.inl rfl), add_zero]
-  · simp [Covers, hu]
-
-private def term (u t : Vertex H) : Matrix (Vertex H) (Vertex H) F :=
-  vecMulVec ((1 + edges F 0).col u) ((1 + edges F 1).col t)
-
-private theorem term_entry (v w u t : Vertex H) :
-    term F v w u t = if Covers 0 v u ∧ Covers 1 w t then 1 else 0 := by
-  rw [term, vecMulVec_apply, basis_entry, basis_entry]
-  split_ifs <;> simp_all
-
-private theorem term_transform (u t a b : Vertex H) :
-    ((1 - edges F 0) * term F u t * (1 - edges F 1)ᵀ : Matrix (Vertex H) (Vertex H) F) a b =
-      if a = u ∧ b = t then 1 else 0 := by
-  rw [term, mul_vecMulVec, vecMulVec_mul, vecMul_transpose, ← col_mul_eq_mulVec_col,
-    ← col_mul_eq_mulVec_col, inv_basis, inv_basis, vecMulVec_apply]
-  change (1 : Matrix (Vertex H) (Vertex H) F) a u * (1 : Matrix (Vertex H) (Vertex H) F) b t = _
-  rw [Matrix.one_apply, Matrix.one_apply]
-  split_ifs <;> simp_all
-
-private def witness (j : ℕ) : Matrix (Vertex H) (Vertex H) F :=
-  ∑ v : Vertex H with level v = j, term F (left v) (right v)
-
-private theorem witness_gadget {j : ℕ} (hj : j < H) :
-    (Matrix.of fun u t : Vertex H => if table t (row u) then witness F j u t else 0) =
-      ∑ v : Vertex H with level v = j, term F v v := by
-  ext u t
-  rw [Matrix.of_apply, witness, Matrix.sum_apply, Matrix.sum_apply, Finset.ite_sum_zero]
-  apply Finset.sum_congr rfl
-  intro v hv
-  have hv' : level v < H := (mem_filter.mp hv).2 ▸ hj
-  simp only [term_entry, ← ite_and, selected_iff hv']
+private theorem selects : tree.Selects (fun u t : Vertex H => table t (row u)) := by
+  intro s u t v hv h₁ h₂
+  have hs : level v % 2 = s := hv.2
+  obtain ⟨htag, hpos⟩ := tree.select hv h₁ h₂
+  change (if s = 0 then table t (row u) else table u (row t)) = true ↔ u = v
+  rcases show s = 0 ∨ s = 1 by omega with rfl | rfl
+  · rw [ite_eq_left rfl, table_row, ite_eq_left (htag.mpr rfl)]
+    exact hpos
+  · have hne : tree.tag 0 t ≠ tree.tag 1 u := Ne.symm (mt htag.mp (by decide))
+    have hw : tree.wire 0 t = 0 := by
+      rcases h₂ with rfl | ⟨h, rfl⟩
+      · rw [Tree.wire, ite_eq_right (by simp only [Tree.Child, tree]; omega)]
+        simp only [tree, digit]
+        split <;> omega
+      · rw [Tree.wire, ite_eq_left h]
+        simp only [tree, digit]
+        change level (parent t) % 2 = 1 at hs
+        rw [level_parent h.1] at hs ⊢
+        split <;> omega
+    rw [ite_eq_right (by decide), table_row, ite_eq_right hne, ← hw]
+    exact hpos
 
 end AlternatingTree
 
@@ -324,24 +179,6 @@ public theorem exists_alternatingTree (F : Type*) [CommRing F] (H : ℕ) :
         (L * (Matrix.of fun s t => if decide (x s ∈ (y t).val) then W j s t else 0) * R) a b =
           if a = b ∧ level a = j then 1 else 0) ∧
       (∀ j, j < H → ∀ a b, level a + level b ≠ 2 * j + 1 → (L * W j * R) a b = 0) := by
-  refine ⟨row, column, 1 - edges F 0, (1 - edges F 1)ᵀ, witness F,
-    1 + edges F 0, (1 + edges F 1)ᵀ, basis_inv F 0, ?_, ?_, ?_⟩
-  · rw [← transpose_mul, basis_inv, transpose_one]
-  · intro j hj a b
-    change ((1 - edges F 0) * (Matrix.of fun u t => if table t (row u) then
-      witness F j u t else 0) * (1 - edges F 1)ᵀ : Matrix (Vertex H) (Vertex H) F) a b = _
-    rw [witness_gadget F hj, Matrix.mul_sum, Matrix.sum_mul, Matrix.sum_apply]
-    simp only [term_transform, ite_and, sum_ite_eq, mem_filter, mem_univ, true_and]
-    split_ifs <;> grind
-  · intro j hj a b hne
-    rw [witness, Matrix.mul_sum, Matrix.sum_mul, Matrix.sum_apply]
-    apply sum_eq_zero
-    intro v hv
-    rw [term_transform, ite_eq_right]
-    rintro ⟨rfl, rfl⟩
-    have h := (mem_filter.mp hv).2
-    have hl := level_parent (v := v) (by omega)
-    unfold left right at hne
-    split at hne <;> omega
+  exact ⟨row, column, tree.matrices F selects⟩
 
 end Cslib.Communication.Lifting.Spaced

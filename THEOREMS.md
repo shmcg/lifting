@@ -178,7 +178,7 @@ For $d>0$, the [rank is also at least two](Lifting/FourBit/Signed/ThresholdDegre
 
 ### Real communication
 
-A bit protocol sends one bit at each internal node. A real protocol compares arbitrary private real values. Write $D$ and $D_{\mathbb R}$ for their minimum worst-case depths. For every promise search relation, the [balanced Index simulation](Lifting/Index/Balanced16.lean#L228) gives
+A bit protocol sends one bit at each internal node. A real protocol compares arbitrary private real values. Write $D$ and $D_{\mathbb R}$ for their minimum worst-case depths. For every promise search relation, the [balanced Index simulation](Lifting/Index/Balanced16.lean#L190) gives
 
 $$
 D(R\circ B_8^n)\le 3{,}253\,D_{\mathbb R}(R\circ B_{16}^n).
@@ -202,7 +202,7 @@ The [proof](PCDAG/AllDegrees.md) takes $m=32{,}768$ and $q=2m\cdot 2^m$. It deri
 
 ### Rectangle DAGs to triangle DAGs
 
-For $c\ge 1$, the [balanced Index DAG simulation](Lifting/Triangle/Balanced.lean#L160) proves
+For $c\ge 1$, the [balanced Index DAG simulation](Lifting/Triangle/Balanced.lean#L122) proves
 
 $$
 \mathrm{TriDAG}(R\circ B_{16}^n)\le 2^c
@@ -210,7 +210,7 @@ $$
 \mathrm{RectDAG}(R\circ B_8^n)\le 2^{6090c}.
 $$
 
-The [stronger statement](Lifting/Triangle/Balanced.lean#L122) fixes one coordinate set $I$ for the whole DAG, with $3\lvert I\rvert+1\le 2^{2833c}$. Each simulated sink identifies a rectangle in an original triangle that realizes every completion outside $I$.
+The [stronger statement](Lifting/Triangle/Balanced.lean#L84) fixes one coordinate set $I$ for the whole DAG, with $3\lvert I\rvert+1\le 2^{2833c}$. Each simulated sink identifies a rectangle in an original triangle that realizes every completion outside $I$.
 
 The polynomial calculus theorem uses a different gadget. To apply this simulation directly, we would need a rectangle lower bound for $B_8$.
 

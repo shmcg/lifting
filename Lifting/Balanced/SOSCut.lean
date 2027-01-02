@@ -117,12 +117,7 @@ def Fourth (ν C c : ℝ) : Prop :=
 
 omit sys in
 lemma degree_convert {i α : Type} {d : ℕ} {f : (i → α) → ℝ}
-    (hf : SmoothLift.DegreeLT d f) : DegreeLT d f := by
-  induction hf with
-  | zero => exact .zero
-  | depends s hs f hf => exact .depends s hs f hf
-  | add _ _ hf hg => exact .add hf hg
-  | smul a _ hf => exact .smul a hf
+    (hf : SmoothLift.DegreeLT d f) : DegreeLT d f := hf
 
 open SmoothLift.Reconstruct
 
@@ -151,7 +146,7 @@ lemma fourth_cut (ha : 0 < a) (hab : a < b) (hb : b ≤ 1) (hL : 0 ≤ L)
       (∑ w, (∏ j, law b (w j)) * ∑ i, (F w i - P w i)^2)
         ≤ Real.exp L * Real.exp (-(rate a b)*k) := by
     refine ⟨fun w i => lower a b L k T w i.1 i.2, fun i => ?_, ?_⟩
-    · exact degree_convert (low_degree k (fun x => T x i.1.2 i.2) i.1.1)
+    · exact low_degree k (fun x => T x i.1.2 i.2) i.1.1
     · have hh' := (matrix_bound ha hab hb L k T).trans
         (mul_le_of_le_one_right (Real.exp_pos _).le hmass)
       rw [← Real.exp_add, neg_mul, ← sub_eq_add_neg]

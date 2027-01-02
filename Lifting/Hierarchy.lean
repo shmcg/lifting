@@ -1,6 +1,5 @@
 module
 
-public import Lifting.Hierarchy.Degeneration
 public import Lifting.Hierarchy.PowerRank
 public import Lifting.Hierarchy.MomentGap
 public import Lifting.Hierarchy.Expansion

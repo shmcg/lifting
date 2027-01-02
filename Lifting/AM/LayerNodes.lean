@@ -61,35 +61,6 @@ private theorem norm (D : ℕ) :
   rw [abs_neg]
   linarith
 
-private theorem choose_step (m j : ℕ) :
-    ((m.choose (j+1) : ℕ) : ℝ) * ((j:ℝ)+1) = (m.choose j : ℝ) * ((m:ℝ)-j) := by
-  by_cases h : j ≤ m
-  · rw [← Nat.cast_sub h]
-    exact_mod_cast Nat.choose_succ_right_eq m j
-  · rw [Nat.choose_eq_zero_of_lt (by omega : m < j+1),
-      Nat.choose_eq_zero_of_lt (by omega : m < j)]
-    simp
-
-private theorem vanishing_choose {I : Type} [Fintype I] (u : I → ℕ) (b : I → ℝ)
-    {d : ℕ} (hm : ∀ k : ℕ, k ≤ d → ∑ i, b i * (u i:ℝ)^k = 0)
-    (j k : ℕ) (hjk : j+k ≤ d) :
-    ∑ i, b i * (u i:ℝ)^k * (Nat.choose (u i) j : ℝ) = 0 := by
-  induction j generalizing k with
-  | zero => simpa using hm k (by omega)
-  | succ j ih =>
-    apply mul_right_cancel₀ (by positivity : ((j:ℝ)+1) ≠ 0)
-    rw [sum_mul, zero_mul]
-    calc
-      _ = ∑ i, (b i * (u i:ℝ)^(k+1) * (Nat.choose (u i) j : ℝ) -
-          b i * (u i:ℝ)^k * (Nat.choose (u i) j : ℝ) * j) := by
-        apply sum_congr rfl
-        intro i _
-        rw [mul_assoc, choose_step]
-        ring
-      _ = _ := by
-        rw [sum_sub_distrib, ← sum_mul, ih (k+1) (by omega), ih k (by omega)]
-        ring
-
 /-- A signed test of total variation at most 2.1, annihilating the binomial
 polynomials up to order D, with localized negative support. -/
 theorem layer_nodes (D : ℕ) (hD : 1 ≤ D) :
@@ -130,6 +101,6 @@ theorem layer_nodes (D : ℕ) (hD : 1 ≤ D) :
       rw [Fin.sum_univ_eq_sum_range (fun i => coeff 100 D i * (node 100 D i:ℝ)^k),
         reproduce (by decide : 2 ≤ 100) D k hk, total, neg_add_cancel]
     intro k hk
-    simpa using vanishing_choose u c hm k 0 (by omega)
+    simpa using weighted_choose u c hm k 0 (by omega)
 
 end Cslib.Communication.Hierarchy.AM.Spectral

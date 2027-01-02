@@ -71,12 +71,21 @@ lemma cut_zero (f : Word n → ℝ) (z : Word n) :
 lemma np_nn {α : Type} [Fintype α] (p : ℝ) (u : α → ℝ) : 0 ≤ normp p u :=
   Real.rpow_nonneg (expect_nonneg fun _ _ => Real.rpow_nonneg (abs_nonneg _) _) _
 
-lemma clip_single [Nonempty X] [Nonempty Y] {G : Gadget X Y}
+/-- The truncation proof only uses a positive prefix split and the
+Fourier bound on nonnegative factors, both at the same exponent. -/
+structure ClipData (ρ : Bool → X → Y → ℝ) (γ l p : ℝ) : Prop where
+  step : PrefixStep ρ γ (fun _ => normp p) (fun _ => normp p)
+  nn : ∀ {n : ℕ} (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ),
+    (∀ x, 0 ≤ u x) → (∀ y, 0 ≤ v y) → ∀ z, 0 ≤ densityProfile ρ (fun x y => u x * v y) z
+  budget : ∀ {n : ℕ} (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ),
+    (∀ x, 0 ≤ u x) → (∀ y, 0 ≤ v y) →
+    weightedMass l (densityProfile ρ (fun x y => u x * v y)) ≤ normp p u * normp p v
+
+lemma ClipData.clip {ρ : Bool → X → Y → ℝ} (H : ClipData ρ γ l p)
     (hr : 1 < r) (hγ : r < γ) (hl : r ≤ l)
-    (S : Step G γ p) (L : FourierBudget G l p)
     (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ)
     (hu : ∀ x, 0 ≤ u x) (hv : ∀ y, 0 ≤ v y) (d : ℕ) :
-    Conical d (fun z => cutFourier d (profile G (fun x y => u x * v y)) z +
+    Conical d (fun z => cutFourier d (densityProfile ρ (fun x y => u x * v y)) z +
       eta γ r d * (normp p u * normp p v)) := by
   have hnn : 0 ≤ eta γ r d * (normp p u * normp p v) :=
     mul_nonneg (eta_nn hr hγ d) (mul_nonneg (np_nn _ _) (np_nn _ _))
@@ -86,36 +95,45 @@ lemma clip_single [Nonempty X] [Nonempty Y] {G : Gadget X Y}
       simp [cutFourier, fourier, chi, Subsingleton.elim (default : Mask 0) ∅]
       exact congrArg f (Subsingleton.elim _ _)
     simp_rw [h]
-    exact .localTerm ∅ (by simp) _ (fun _ => add_nonneg (profile_nn G u v hu hv _) hnn)
+    exact .localTerm ∅ (by simp) _ (fun _ => add_nonneg (H.nn u v hu hv _) hnn)
       (fun x y _ => by rw [Subsingleton.elim x y])
   | succ n ih =>
     cases d with
     | zero =>
       simp_rw [cut_zero]
-      exact .const (add_nonneg (expect_nonneg fun _ _ => profile_nn G u v hu hv _) hnn)
+      exact .const (add_nonneg (expect_nonneg fun _ _ => H.nn u v hu hv _) hnn)
     | succ d =>
-      let U := fun (x : Fin n → X) a => u (Fin.cons a x)
-      let V := fun (y : Fin n → Y) b => v (Fin.cons b y)
-      obtain ⟨D⟩ := S U V (fun _ _ => hu _) (fun _ _ => hv _)
+      obtain ⟨D⟩ := H.step n u v hu hv
       let := D.fin
-      let f (i : D.I) := profile G (fun x y => D.A i x * D.B i y)
-      have he : profile G (fun x y => u x * v y) =
+      let f (i : D.I) := densityProfile ρ (fun x y => D.A i x * D.B i y)
+      have he : densityProfile ρ (fun x y => u x * v y) =
           fun z => ∑ i, D.w i * pre (D.a i) (f i) z := by
         funext z
         obtain ⟨⟨b,t⟩,rfl⟩ := (Fin.consEquiv fun _ : Fin (n+1) => Bool).surjective z
-        change profile G _ (Fin.cons b t) = _
-        rw [Signed.profile_cons]
-        change profile G (fun x y => 𝔼 a, 𝔼 j, U x a * V y j * (1 + sgn b * G.g a j)) t = _
-        simp_rw [D.eq b]
-        rw [profile_sum]
+        change densityProfile ρ _ (Fin.cons b t) = _
+        rw [split_profile D]
         refine sum_congr rfl fun i _ => ?_
         change (D.w i * lit (D.a i) b) * f i t = D.w i * (lit (D.a i) b * f i t)
         ring
-      rw [he, cons_norm, cons_norm]
+      rw [he]
       refine glue hr hγ hl d D.w D.a (fun i => normp p (D.A i) * normp p (D.B i))
-        _ f D.hw D.cost (fun i => L _ _ (D.hA i) (D.hB i)) ?_
+        _ f D.hw D.cost (fun i => H.budget _ _ (D.hA i) (D.hB i)) ?_
       intro i
       exact ih (D.A i) (D.B i) (D.hA i) (D.hB i) _
         (mul_nonneg (eta_nn hr hγ _) (mul_nonneg (np_nn _ _) (np_nn _ _)))
+
+lemma clip_data [Nonempty X] [Nonempty Y] {G : Gadget X Y}
+    (S : Step G γ p) (L : FourierBudget G l p) :
+    ClipData (fun b i j => 1 + sgn b * G.g i j) γ l p :=
+  ⟨prefix_step (word_step S), fun u v => profile_nn G u v, L⟩
+
+lemma clip_single [Nonempty X] [Nonempty Y] {G : Gadget X Y}
+    (hr : 1 < r) (hγ : r < γ) (hl : r ≤ l)
+    (S : Step G γ p) (L : FourierBudget G l p)
+    (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ)
+    (hu : ∀ x, 0 ≤ u x) (hv : ∀ y, 0 ≤ v y) (d : ℕ) :
+    Conical d (fun z => cutFourier d (profile G (fun x y => u x * v y)) z +
+      eta γ r d * (normp p u * normp p v)) :=
+  (clip_data S L).clip hr hγ hl u v hu hv d
 
 end Balanced.Positive

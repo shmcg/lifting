@@ -11,7 +11,7 @@ public import CslibFrontier.Init
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-import Mathlib.Algebra.BigOperators.Ring.Finset
+import all Lifting.Index.LevelCount
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Field.GeomSum
@@ -86,60 +86,6 @@ private theorem moment_level {r b : ℝ} (hr : 1 ≤ r) (hrb : r < b) (hb : b ^ 
       rw [← mul_sum, mul_comm]
     _ ≤ _ := mul_le_mul hgeom (by exact_mod_cast hle) (by positivity) (by positivity)
 
-private theorem moment_wt (ι : Type*) [Fintype ι] [DecidableEq ι] {r b : ℝ}
-    (hr : 1 ≤ r) (hrb : r < b) (hb : b ^ 4 = 2) (H : ℕ) :
-    ∑ x : ι → Vertex H, r ^ wt x ≤
-      (1 / (1 - r / b)) ^ Fintype.card ι * (Fintype.card (ι → Vertex H) : ℝ) := by
-  have hr₀ : 0 < r := lt_of_lt_of_le zero_lt_one hr
-  have h := Fintype.prod_sum (fun _ : ι => fun v : Vertex H => r ^ level v)
-  simp only [prod_const, card_univ, prod_pow_eq_pow_sum] at h
-  unfold wt
-  rw [Fintype.card_fun, Nat.cast_pow, ← mul_pow, ← h]
-  exact pow_le_pow_left₀ (sum_nonneg fun _ _ => by positivity) (moment_level hr hrb hb H) _
-
--- The higher moment forces the maximum of the weighted tail below H.
-private theorem exists_max_tail {X : Type*} [Fintype X] (f : X → ℕ) {H : ℕ}
-    {q r : ℝ} (hq : 1 ≤ q) (hqr : q < r)
-    (h : ∑ x, r ^ f x < (r / q) ^ H * Fintype.card X) :
-    ∃ K < H, 0 < #{x | K ≤ f x} ∧ ∀ a : ℕ,
-      (#{x | K + a ≤ f x} : ℝ) * q ^ a ≤ #{x | K ≤ f x} := by
-  have hq₀ : 0 < q := lt_of_lt_of_le zero_lt_one hq
-  have hr₀ := hq₀.trans hqr
-  have hratio := (one_lt_div hq₀).mpr hqr
-  let score (k : ℕ) := (#{x | k ≤ f x} : ℝ) * q ^ k
-  have hzero : score 0 = Fintype.card X := by simp [score]
-  have hfar (k : ℕ) (hk : H ≤ k) : score k < score 0 := by
-    apply lt_of_mul_lt_mul_right _ (by positivity : (0 : ℝ) ≤ (r / q) ^ k)
-    calc
-      _ = (#{x | k ≤ f x} : ℝ) * r ^ k := by
-        unfold score
-        rw [mul_assoc, ← mul_pow]
-        rw [mul_div_cancel₀ _ hq₀.ne']
-      _ ≤ ∑ x ∈ univ.filter (fun x => k ≤ f x), r ^ f x := by
-        rw [← nsmul_eq_mul]
-        exact card_nsmul_le_sum _ _ _ fun x hx =>
-          pow_le_pow_right₀ (hq.trans hqr.le) (mem_filter.mp hx).2
-      _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => by positivity
-      _ < _ := h
-      _ ≤ score 0 * (r / q) ^ k := by
-        rw [hzero, mul_comm]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hratio.le hk) (by positivity)
-  obtain ⟨K, _, hmax⟩ :=
-    exists_max_image (range (H + 1)) score ⟨0, mem_range.mpr (Nat.succ_pos _)⟩
-  have h0 := hmax 0 (mem_range.mpr (Nat.succ_pos _))
-  refine ⟨K, lt_of_not_ge fun hK => (hfar K hK).not_ge h0, ?_, fun a => ?_⟩
-  · by_contra! hK
-    have hz := (hfar H le_rfl).trans_le h0
-    rw [show score K = 0 by simp [score, Nat.eq_zero_of_le_zero hK]] at hz
-    exact (show 0 ≤ score H from by unfold score; positivity).not_gt hz
-  have hb : score (K + a) ≤ score K := by
-    rcases lt_or_ge (K + a) H with ha | ha
-    · exact hmax _ (mem_range.mpr (Nat.lt_succ_of_lt ha))
-    · exact (hfar _ ha).le.trans h0
-  unfold score at hb
-  rw [pow_add, mul_comm (_ ^ K) (_ ^ a), ← mul_assoc] at hb
-  exact le_of_mul_le_mul_right hb (by positivity)
-
 -- An explicit perturbation of the fourth root of two. The loss is bounded
 -- independently of the requested offset, even though the height depends on it.
 private theorem exists_weight (a : ℕ) :
@@ -191,13 +137,9 @@ theorem exists_level_count (ι : Type*) [Fintype ι] [DecidableEq ι] (a : ℕ) 
   let : Nonempty (Vertex H) := ⟨⟨0, ⟨0, by positivity⟩⟩⟩
   have hc : 0 < Fintype.card (ι → Vertex H) := Fintype.card_pos
   obtain ⟨K, hK, hpos, hmax⟩ := exists_max_tail (fun x : ι → Vertex H => wt x) hq₁ hqr
-    ((moment_wt ι (hq₁.trans hqr.le) hrb hb H).trans_lt (mul_lt_mul_of_pos_right hH (by positivity)))
-  have hadd : #{x : ι → Vertex H | K + 1 ≤ wt x} + #{x : ι → Vertex H | wt x = K} =
-      #{x : ι → Vertex H | K ≤ wt x} := by
-    have h := card_filter_add_card_filter_not (s := {x : ι → Vertex H | K ≤ wt x})
-      (fun x => K + 1 ≤ wt x)
-    rw [filter_filter, filter_filter] at h
-    convert h using 2 <;> congr 1 <;> ext x <;> simp <;> omega
+    ((moment_wt ι level (hq₀.trans hqr) (moment_level (hq₁.trans hqr.le) hrb hb H)).trans_lt
+      (mul_lt_mul_of_pos_right hH (by positivity)))
+  have hadd := tail_partition (wt (ι := ι) (H := H)) K
   have hle : (#{x : ι → Vertex H | K ≤ wt x} : ℝ) ≤
       (#{x : ι → Vertex H | wt x = K} : ℝ) * 8 := by
     have h1 := hmax 1

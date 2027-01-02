@@ -157,44 +157,18 @@ theorem calibrated [Nonempty X] [Nonempty Y] (G : Gadget X Y)
   have hll : 0 < l := by linarith
   let δ := (1-κ)/32
   have hδ : 0 < δ := by unfold δ; linarith
-  have hδ' : δ ≤ 1/10 := by unfold δ; linarith
   let b := min δ ((1-1/l)/2)
   have hb : 0 < b := lt_min hδ (by linarith [div_lt_self (by norm_num : (0:ℝ)<1) hl])
-  have hsmall : b ≤ δ := min_le_left _ _
-  let n := (Fintype.card X:ℝ) + Fintype.card Y + 2
-  have hn : 1 ≤ n := by
-    unfold n
-    have : 0 ≤ (Fintype.card X:ℝ) := by positivity
-    have : 0 ≤ (Fintype.card Y:ℝ) := by positivity
-    linarith
-  have hn' : 0 < n := by linarith
-  let t := b / n
-  have ht : 0 < t := div_pos hb hn'
-  have ht' : t ≤ b := div_le_self hb.le hn
-  obtain ⟨N,hN⟩ := exists_nat_gt (32 / δ)
-  let inner : Config := ⟨2-t,δ,N,by linarith,by linarith,hδ,hδ',
-    ((div_lt_iff₀ hδ).mp hN).le⟩
-  have hp : 2-p ≤ e := by change 2-(2-t) ≤ δ; linarith
-  have hlim : δ ≤ 1 - a * κ := config_slack hκ hlt rfl hp
-  have hcap (k : ℝ) (hk : k ≤ n) : (2 - p)*k ≤ b := by
-    change (2 - (2-t))*k ≤ b
-    rw [sub_sub_cancel]
-    apply le_trans (mul_le_mul_of_nonneg_left hk ht.le)
-    rw [show t = b/n from rfl, div_mul_cancel₀ _ hn'.ne']
-  have hX := hcap ((Fintype.card X:ℝ)+2) (by
-    unfold n
-    linarith [show (0:ℝ) ≤ Fintype.card Y by positivity])
-  have hY := hcap ((Fintype.card Y:ℝ)+2) (by
-    unfold n
-    linarith [show (0:ℝ) ≤ Fintype.card X by positivity])
+  obtain ⟨c,hp,hlim,hX,hY⟩ := choose_config X Y hκ hlt hb (min_le_left _ _)
+  let := c
   let θ := Real.sqrt (1-b)
-  have he : θ^2 = 1-b := Real.sq_sqrt (by linarith)
+  have he : θ^2 = 1-b := Real.sq_sqrt (by linarith [show b ≤ (1-κ)/32 from min_le_left _ _])
   have ht1 : θ ≤ 1 := by nlinarith
   have hbonus : 1 < l * θ^2 := by
     rw [he, mul_comm, ← div_lt_iff₀ hll]
     linarith [show b ≤ (1-1/l)/2 from min_le_right _ _]
   refine ⟨p,gain,l*θ^2,p1,p2,gain_gt,hbonus,step_fixed P hκ (by linarith) hp
-    (hX.trans (hsmall.trans hlim)) (hY.trans (hsmall.trans hlim)),
+    (hX.trans hlim) (hY.trans hlim),
     noise_budget G hl hs (Real.sqrt_nonneg _) ht1 (by linarith) (by linarith)⟩
 
 end Balanced.Positive

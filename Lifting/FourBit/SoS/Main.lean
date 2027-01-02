@@ -17,12 +17,7 @@ open Matrix Finset Gadget
 
 variable {n r d : ℕ} {C c : ℝ}
 
-theorem of_balanced_sos {f : Word (Fin n) → ℝ} (h : Balanced.Swap.SOS d f) : SOS d f := by
-  induction h with
-  | zero => exact .zero
-  | square hf => exact .square hf
-  | add _ _ ha hb => exact .add ha hb
-  | scale ha _ ih => exact .scale ha ih
+theorem of_balanced_sos {f : Word (Fin n) → ℝ} (h : Balanced.Swap.SOS d f) : SOS d f := h
 
 theorem selector_recovery : ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ Balanced.SOSRecovery selector C c :=
   (Balanced.exists_sos_iff_rank selector).mpr selector_rank
@@ -37,7 +32,7 @@ theorem fiber_fourier (recov : Balanced.SOSRecovery selector C c)
         ≤ C * r * Real.exp (-c*d) * M := by
   obtain ⟨q,hq,he⟩ := recov (d := d) A B hA hB hm hM
   rw [profile_eq_fiber] at he
-  exact ⟨q, of_balanced_sos hq, he.trans_eq (by ring)⟩
+  exact ⟨q, hq, he.trans_eq (by ring)⟩
 
 theorem uniform_of_fourier (F : Word (Fin n) → ℝ) (z : Word (Fin n)) :
     |F z| ≤ ∑ s, |Balanced.fourier F s| := by

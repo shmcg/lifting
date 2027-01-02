@@ -176,34 +176,10 @@ omit cfg in
 theorem calibrated (hκ : 0 ≤ κ) (hlt : κ < 1) (P : Pairing G Ω κ) :
     ∃ p γ l : ℝ, 1 < p ∧ p < 2 ∧ 1 < γ ∧ 1 < l ∧ Step G γ p ∧
       FourierBudget G l p ∧ SignedRecovery G l := by
-  let δ := (1-κ)/32
-  have hδ : 0 < δ := by unfold δ; linarith
-  have hδ' : δ ≤ 1/10 := by unfold δ; linarith
-  let n := (Fintype.card X:ℝ) + Fintype.card Y + 2
-  have hn : 1 ≤ n := by unfold n; have : 0 ≤ (Fintype.card X:ℝ) := by positivity
-                        have : 0 ≤ (Fintype.card Y:ℝ) := by positivity
-                        linarith
-  have hn' : 0 < n := by linarith
-  let t := δ / n
-  have ht : 0 < t := div_pos hδ hn'
-  have ht' : t ≤ δ := div_le_self hδ.le hn
-  obtain ⟨N,hN⟩ := exists_nat_gt (32 / δ)
-  let inner : Config := ⟨2-t,δ,N,by linarith,by linarith,hδ,hδ',
-    ((div_lt_iff₀ hδ).mp hN).le⟩
-  have hp : 2-p ≤ e := by change 2-(2-t) ≤ δ; linarith
-  have hlim : δ ≤ 1 - a * κ := config_slack hκ hlt rfl hp
-  have hcap (k : ℝ) (hk : k ≤ n) : (2 - p)*k ≤ 1-a*κ := by
-    change (2 - (2-t))*k ≤ 1-a*κ
-    rw [sub_sub_cancel]
-    apply le_trans (mul_le_mul_of_nonneg_left hk ht.le)
-    rw [show t = δ/n from rfl, div_mul_cancel₀ _ hn'.ne']
-    exact hlim
-  have hx := hcap ((Fintype.card X:ℝ)+2)
-    (by unfold n; linarith [show (0:ℝ) ≤ Fintype.card Y by positivity])
-  have hy := hcap ((Fintype.card Y:ℝ)+2)
-    (by unfold n; linarith [show (0:ℝ) ≤ Fintype.card X by positivity])
-  have H : FourierBudget G a p := signed_budget P hκ (by linarith) hx hy
-  refine ⟨p,gain,a,p1,p2,gain_gt,a_gt,step_fixed P hκ (by linarith) hp hx hy,
-    H,signed_of_budget H⟩
+  obtain ⟨c,hp,hs,hx,hy⟩ := choose_config X Y hκ hlt (by linarith) le_rfl
+  let := c
+  have H : FourierBudget G a p := signed_budget P hκ (by linarith) (hx.trans hs) (hy.trans hs)
+  exact ⟨p,gain,a,p1,p2,gain_gt,a_gt,step_fixed P hκ (by linarith) hp
+    (hx.trans hs) (hy.trans hs), H, signed_of_budget H⟩
 
 end Arbitrary.Positive

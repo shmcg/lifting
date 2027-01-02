@@ -24,9 +24,9 @@ $$
 
 Pair columns $0,3$ and $1,2$. Each pair consists of opposite columns. The table is symmetric, so we can also pair the rows. [Averaging the two orientations](Pair.lean#L51) gives four equally weighted terms. On each side, the [energy inequality](Pair.lean#L34) has contraction $3/4$. Its slack is $(3a-2)/4$ times the square of the parity coefficient.
 
-The [balanced split](../Balanced/PositiveSplit.lean#L17) charges $1+6e+4e^2$ for squared bias. [Restoring the means](../Balanced/PositiveMixed.lean#L16) raises this to $a=1+6e+4e^2+\tfrac52(2-p)$. At $e=1/27$ we have $6(2-p)\le 1-3a/4$, as required by the [one-coordinate estimate](../Balanced/Positive.lean#L58). The [scale average](../Balanced/PositiveFloor.lean#L218) uses $864$ scales because $864e=32$.
+The [balanced split](../Balanced/PositiveSplit.lean#L17) charges $1+6e+4e^2$ for squared bias. [Restoring the means](../Balanced/PositiveMixed.lean#L16) raises this to $a=1+6e+4e^2+\tfrac52(2-p)$. At $e=1/27$ we have $6(2-p)\le 1-3a/4$, as required by the [one-coordinate estimate](../Balanced/Positive.lean#L109). The [scale average](../Balanced/PositiveFloor.lean#L218) uses $864$ scales because $864e=32$.
 
-The [local result](Recovery.lean#L22) holds for arbitrary finite nonempty suffix spaces. [Tensorization](../Balanced/Expansion.lean#L86) applies it to successive coordinates. Collecting repeated partial assignments gives the same coefficients at every word. Positive and SoS recovery use the same [identification of the balanced profile with the uniform fiber mean](Selector.lean#L45).
+The [local result](Recovery.lean#L22) holds for arbitrary finite nonempty suffix spaces. [Tensorization](../Balanced/Expansion.lean#L180) applies it to successive coordinates. Collecting repeated partial assignments gives the same coefficients at every word. Positive and SoS recovery use the same [identification of the balanced profile with the uniform fiber mean](Selector.lean#L45).
 
 ## Approximate nonnegative rank
 

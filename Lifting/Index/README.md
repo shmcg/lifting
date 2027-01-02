@@ -214,6 +214,11 @@ $q^{4a}\ge(15/16)2^a$. Thus the upper tail at $K+4a$ is at most $9/2^a$
 times the slice. A monomial missing $d$ variables forces at least one side
 to reach this tail, so $2^{\lfloor d/8\rfloor}\le18L$ for $L$ leaves.
 
+The [ordinary](RankGap.lean) and [spaced](SpacedRankGap.lean) trees use the
+same [tensor argument](TensorLevels.lean). The branching schedule changes
+the level count, giving $2^{\lfloor d/4\rfloor}\le 6L$ for sixteen addresses
+and $2^{\lfloor d/8\rfloor}\le 18L$ for the eight balanced addresses above.
+
 Run a depth-$b$ bit protocol on 64 copies and multiply the degree witnesses
 on disjoint blocks. The new gap is $64d$ and the number of leaves is at most
 $2^{64b}$. Hence $8d\le64b+5$, which forces $d\le8b$ by integrality.

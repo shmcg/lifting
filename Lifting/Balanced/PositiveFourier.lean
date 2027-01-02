@@ -96,23 +96,24 @@ def ConicalRecovery (G : Gadget X Y) (r p B : ℝ) : Prop :=
       B/r^d * (∑ i, normp p (u i) * normp p (v i))
 
 namespace Positive
-variable [Nonempty X] [Nonempty Y]
 
-lemma approx_all {G : Gadget X Y} {p γ r l : ℝ}
+lemma ClipData.approx {ρ : Bool → X → Y → ℝ} {γ l p r : ℝ} (H : ClipData ρ γ l p)
     (hr : 1 < r) (hγ : r < γ) (hl : r ≤ l)
-    (S : Step G γ p) (L : FourierBudget G l p) :
-    ConicalRecovery G r p (1 + 1/(γ-r)) := by
-  intro n d ι _ M u v hu hv h
-  let f (i : ι) := profile G (fun x y => u i x * v i y)
+    (n d : ℕ) {ι : Type} [Fintype ι] (M : (Fin n → X) → (Fin n → Y) → ℝ)
+    (u : ι → (Fin n → X) → ℝ) (v : ι → (Fin n → Y) → ℝ)
+    (hu : ∀ i x, 0 ≤ u i x) (hv : ∀ i y, 0 ≤ v i y) (h : ∀ x y, M x y = ∑ i, u i x * v i y) :
+    ∃ q, Conical d q ∧ (∑ s, |fourier (fun z => densityProfile ρ M z - q z) s|) ≤
+      (1+1/(γ-r))/r^d * (∑ i, normp p (u i) * normp p (v i)) := by
+  let f (i : ι) := densityProfile ρ (fun x y => u i x * v i y)
   let C (i : ι) := normp p (u i) * normp p (v i)
   let q (i : ι) (z : Word n) := cutFourier d (f i) z + eta γ r d * C i
-  have he (z : Word n) : profile G M z = ∑ i, f i z := by
-    simp only [f, profile, h, sum_mul, expect_sum_comm]
+  have he (z : Word n) : densityProfile ρ M z = ∑ i, f i z := by
+    simp only [f, densityProfile, h, sum_mul, expect_sum_comm]
   refine ⟨(fun z => ∑ i, q i z), Conical.sum _ q
-    (fun i => clip_single hr hγ hl S L (u i) (v i) (hu i) (hv i) d), ?_⟩
+    (fun i => H.clip hr hγ hl (u i) (v i) (hu i) (hv i) d), ?_⟩
   have hq (i : ι) :
       (∑ s, |fourier (fun z => f i z - q i z) s|) ≤ (1 + 1/(γ-r))/r^d * C i :=
-    error_bound d hr hγ hl (L (u i) (v i) (hu i) (hv i))
+    error_bound d hr hγ hl (H.budget (u i) (v i) (hu i) (hv i))
       (mul_nonneg (np_nn _ _) (np_nn _ _))
   rw [mul_sum]
   refine le_trans ?_ (sum_le_sum (fun i _ => hq i))
@@ -120,6 +121,24 @@ lemma approx_all {G : Gadget X Y} {p γ r l : ℝ}
   refine sum_le_sum fun s _ => ?_
   simp only [fourier, he, ← sum_sub_distrib, sum_mul, expect_sum_comm]
   exact abs_sum_le_sum_abs _ _
+
+/-- A smaller width penalty preserves the same subcubes and coefficients. -/
+def Expansion.lower_base {r γ C : ℝ} {f : Word n → ℝ} (E : Expansion γ C f)
+    (hr : 0 ≤ r) (hγ : r ≤ γ) : Expansion r C f := by
+  let := E.fin
+  refine ⟨E.I,E.fin,E.s,E.c,E.nn,E.eq,?_⟩
+  intro z
+  refine le_trans (sum_le_sum fun i _ => ?_) (E.price z)
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hr hγ _)
+    (mul_nonneg (E.nn _) (cube_nn _ _))
+
+variable [Nonempty X] [Nonempty Y]
+
+lemma approx_all {G : Gadget X Y} {p γ r l : ℝ}
+    (hr : 1 < r) (hγ : r < γ) (hl : r ≤ l)
+    (S : Step G γ p) (L : FourierBudget G l p) :
+    ConicalRecovery G r p (1 + 1/(γ-r)) :=
+  (clip_data S L).approx hr hγ hl
 
 end Positive
 
@@ -141,11 +160,6 @@ theorem exists_positive_fourier_iff_rank [Nonempty X] [Nonempty Y] (G : Gadget X
   refine ⟨p,r,1+1/(γ-r),hp,hp',hr,by positivity,?_,approx_all hr hγ hl' S L⟩
   intro n ι _ M u v hu hv h
   obtain ⟨E⟩ := factorization hp hg S M u v hu hv h
-  let := E.fin
-  refine ⟨⟨E.I,E.fin,E.s,E.c,E.nn,E.eq,?_⟩⟩
-  intro z
-  refine le_trans (sum_le_sum fun i _ => ?_) (E.price z)
-  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by linarith) hγ.le _)
-    (mul_nonneg (E.nn _) (cube_nn _ _))
+  exact ⟨E.lower_base (by linarith) hγ.le⟩
 
 end Balanced

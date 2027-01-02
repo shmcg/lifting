@@ -12,12 +12,18 @@ variable {X Y : Type} [Fintype X] [Fintype Y] (G : Gadget X Y)
 theorem kernel_nonneg (x : X) (w : Y × Y) : 0 ≤ G.kernel x w :=
   mul_nonneg (G.dens_nonneg false x w.1) (G.dens_nonneg true x w.2)
 
+instance : Balanced.Swap.PairChannel (Gadget X Y) X Y where
+  dens := Gadget.dens
+  pair := Gadget.kernel
+  nn := Gadget.kernel_nonneg
+  split _ _ _ := rfl
+
 theorem mass_nonneg (w : Y × Y) : 0 ≤ G.mass w :=
-  expect_nonneg fun i _ => G.kernel_nonneg i w
+  Balanced.Swap.pairMass_nonneg G w
 
 theorem mass_mul_zero (w : Y × Y) (hm : G.mass w = 0) (x : X) :
     G.kernel x w = 0 :=
-  (expect_eq_zero_iff_of_nonneg (fun i _ => G.kernel_nonneg i w)).mp hm x (mem_univ x)
+  Balanced.Swap.pair_zero G w hm x
 
 def cond (u : X → ℝ) (w : Y × Y) : ℝ := (𝔼 x, G.kernel x w * u x) / G.mass w
 
@@ -27,10 +33,8 @@ theorem cond_nonneg {u : X → ℝ} (hu : ∀ x, 0 ≤ u x) (w : Y × Y) :
     (G.mass_nonneg w)
 
 theorem mass_cond (u : X → ℝ) (w : Y × Y) :
-    G.mass w * G.cond u w = 𝔼 x, G.kernel x w * u x := by
-  by_cases h : G.mass w = 0
-  · simp [h, G.mass_mul_zero w h]
-  exact mul_div_cancel₀ _ h
+    G.mass w * G.cond u w = 𝔼 x, G.kernel x w * u x :=
+  Balanced.Swap.pairMass_cond G u w
 
 variable [Regular G]
 
@@ -41,6 +45,11 @@ theorem mass_swap (w : Y × Y) : G.mass w.swap = G.mass w := by
       simp [kernel, dens, edge, h, k] <;> ring
   simp only [mass, he, expect_add_distrib, ← expect_div, expect_sub_distrib,
     G.col, sub_self, zero_div, add_zero]
+
+instance (G : Gadget X Y) [Regular G] : Balanced.Swap.UniformPair G where
+  swap := G.mass_swap
+  row := G.row
+  col := G.col
 
 theorem kernel_mean (x : X) : (𝔼 w, G.kernel x w) = 1 := by
   rw [Balanced.eprod]

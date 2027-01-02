@@ -3,15 +3,15 @@ module
 public import Lifting.Balanced.SOSFiber
 public import Lifting.Balanced.SOSNormalize
 public import Lifting.Balanced.Gap
+public import Lifting.Balanced.Smooth.Degree
 
 @[expose] public section
 
 /-!
 # SOS transfer for a balanced gadget
 
-We use the degree and cone definitions of Lifting.FourBit.SoS, adapted
-to words of length n. The channel smoothing estimate is an explicit
-input to the transfer, stated before pairing with the column factor.
+The cone and Gram decomposition work for any coordinate type. Swap
+transfer uses them on `Fin n` after smoothing the row factor.
 -/
 
 noncomputable section
@@ -19,41 +19,8 @@ open scoped BigOperators MatrixOrder Matrix.Norms.L2Operator
 open Matrix Finset
 namespace Balanced.Swap
 
-/-- Span of functions depending on fewer than d coordinates. -/
-inductive DegreeLT {i α : Type*} (d : ℕ) : ((i → α) → ℝ) → Prop where
-  | zero : DegreeLT d (fun _ => 0)
-  | depends (s : Finset i) (hs : s.card < d) (f : (i → α) → ℝ)
-      (hf : ∀ x y, (∀ j ∈ s, x j = y j) → f x = f y) : DegreeLT d f
-  | add {f g : (i → α) → ℝ} (hf : DegreeLT d f) (hg : DegreeLT d g) :
-      DegreeLT d (fun x => f x + g x)
-  | smul (a : ℝ) {f : (i → α) → ℝ} (hf : DegreeLT d f) :
-      DegreeLT d (fun x => a * f x)
-
-theorem DegreeLT.comp {i α β : Type*} {d : ℕ} {f : (i → α) → ℝ}
-    (hf : DegreeLT d f) (φ : i → β → α) :
-    DegreeLT d (fun x : i → β => f (fun j => φ j (x j))) := by
-  induction hf with
-  | zero => exact .zero
-  | depends s hs f hf =>
-    refine .depends s hs _ ?_
-    intro x y h
-    apply hf
-    intro j hj
-    exact congrArg (φ j) (h j hj)
-  | add _ _ hf hg => exact .add hf hg
-  | smul a _ hf => exact .smul a hf
-
-variable {n d : ℕ} {R J : Type}
+variable {J : Type}
 abbrev Mat (R : Type) := Matrix R R ℝ
-
-/-- Root degree strictly below d. -/
-inductive SOS (d : ℕ) : (Word n → ℝ) → Prop
-  | zero : SOS d (fun _ => 0)
-  | square {f : Word n → ℝ} (h : DegreeLT d f) : SOS d (fun x => f x ^ 2)
-  | add {f g : Word n → ℝ} (hf : SOS d f) (hg : SOS d g) :
-      SOS d (fun x => f x + g x)
-  | scale {f : Word n → ℝ} {a : ℝ} (h : 0 ≤ a) (hf : SOS d f) :
-      SOS d (fun x => a * f x)
 
 lemma sum_closed {Z : Type} (P : (Z → ℝ) → Prop) (h₀ : P (fun _ => 0))
     (ha : ∀ f g, P f → P g → P (fun x => f x + g x))
@@ -66,19 +33,35 @@ lemma sum_closed {Z : Type} (P : (Z → ℝ) → Prop) (h₀ : P (fun _ => 0))
     simp only [Finset.sum_insert hj]
     exact ha _ _ (hf j) ih
 
+end Balanced.Swap
 
-lemma SOS.sum {f : J → Word n → ℝ} (s : Finset J) (h : ∀ j, SOS d (f j)) :
+namespace SOSLift
+open Balanced.Swap (DegreeLT sum_closed)
+variable {ι R J : Type} {d : ℕ}
+abbrev Word (ι : Type) := ι → Bool
+abbrev Mat (R : Type) := Matrix R R ℝ
+
+/-- Root degree strictly below d. -/
+inductive SOS (d : ℕ) : (Word ι → ℝ) → Prop
+  | zero : SOS d (fun _ => 0)
+  | square {f : Word ι → ℝ} (h : DegreeLT d f) : SOS d (fun x => f x ^ 2)
+  | add {f g : Word ι → ℝ} (hf : SOS d f) (hg : SOS d g) :
+      SOS d (fun x => f x + g x)
+  | scale {f : Word ι → ℝ} {a : ℝ} (h : 0 ≤ a) (hf : SOS d f) :
+      SOS d (fun x => a * f x)
+
+lemma SOS.sum {f : J → Word ι → ℝ} (s : Finset J) (h : ∀ j, SOS d (f j)) :
     SOS d (fun z => ∑ j ∈ s, f j z) :=
   sum_closed _ .zero (fun _ _ => SOS.add) s f h
 
-lemma SOS.avg [Fintype J] {f : J → Word n → ℝ} (h : ∀ j, SOS d (f j)) :
+lemma SOS.avg [Fintype J] {f : J → Word ι → ℝ} (h : ∀ j, SOS d (f j)) :
     SOS d (fun z => 𝔼 j, f j z) := by
   simp only [Finset.expect_eq_sum_div_card, div_eq_inv_mul]
   exact .scale (by positivity) (.sum univ h)
 
 variable [Fintype R] [Fintype J]
 
-theorem gram_sos (H : Word n → Matrix J R ℝ)
+theorem gram_sos (H : Word ι → Matrix J R ℝ)
     (hH : ∀ j k, DegreeLT d (fun z => H z j k)) (B : Mat R) (hB : B.PosSemidef) :
     SOS d (fun z => ((H z)ᴴ * H z * B).trace) := by
   classical
@@ -104,6 +87,36 @@ theorem gram_sos (H : Word n → Matrix J R ℝ)
       simp_rw [mul_comm _ (Dᴴ k i)]
       exact .smul _ (hH j k))
 
+end SOSLift
+
+namespace Balanced.Swap
+variable {n d : ℕ} {R J : Type}
+
+/-- The swap transfer uses the cone on words of length `n`. -/
+abbrev SOS (d : ℕ) (f : Word n → ℝ) := SOSLift.SOS d f
+namespace SOS
+export SOSLift.SOS (rec recOn casesOn)
+
+theorem zero : SOS (n := n) d (fun _ => 0) := SOSLift.SOS.zero
+theorem square {f : Word n → ℝ} (h : DegreeLT d f) : SOS d (fun x => f x ^ 2) :=
+  SOSLift.SOS.square h
+theorem add {f g : Word n → ℝ} (hf : SOS d f) (hg : SOS d g) : SOS d (fun x => f x + g x) :=
+  SOSLift.SOS.add hf hg
+theorem scale {f : Word n → ℝ} {a : ℝ} (h : 0 ≤ a) (hf : SOS d f) :
+    SOS d (fun x => a * f x) := SOSLift.SOS.scale h hf
+theorem sum {f : J → Word n → ℝ} (s : Finset J) (h : ∀ j, SOS d (f j)) :
+    SOS d (fun z => ∑ j ∈ s, f j z) := SOSLift.SOS.sum s h
+theorem avg [Fintype J] {f : J → Word n → ℝ} (h : ∀ j, SOS d (f j)) :
+    SOS d (fun z => 𝔼 j, f j z) := SOSLift.SOS.avg h
+
+end SOS
+
+variable [Fintype R] [Fintype J]
+
+theorem gram_sos (H : Word n → Matrix J R ℝ)
+    (hH : ∀ j k, DegreeLT d (fun z => H z j k)) (B : Mat R) (hB : B.PosSemidef) :
+    SOS d (fun z => ((H z)ᴴ * H z * B).trace) :=
+  SOSLift.gram_sos H hH B hB
 
 def flat (A : Mat R) (p : R × R) := A p.1 p.2
 def rev (B : Mat R) (p : R × R) := B p.2 p.1
@@ -124,17 +137,17 @@ lemma rev_energy (B : Mat R) (hB : B.PosSemidef) :
   simpa [sq, mul_comm] using
     sum_mul_sq_le_sq_mul_sq univ (fun k => D k j) (fun k => D k i)
 
-variable {X Y : Type} [Fintype X] [Fintype Y]
+variable {T X Y : Type} [PairChannel T X Y] [Fintype X] [Fintype Y]
 /-- Mean-square Frobenius approximation of a conditioned PSD factor by
 a low-degree matrix square, at one cutoff and one dimension. -/
-def GramSmooth (G : Gadget X Y) (n r d : ℕ) (ε : ℝ) : Prop :=
+def GramSmooth (G : T) (n r d : ℕ) (ε : ℝ) : Prop :=
   ∀ A : (Fin n → X) → Mat (Fin r), (∀ x, (A x).PosSemidef) → (∀ x, (A x).trace ≤ 1) →
     ∃ (k : ℕ) (H : Pairs n Y → Matrix (Fin k) (Fin r) ℝ),
       (∀ i j, DegreeLT d (fun w => H w i j)) ∧
       energy (density G) (fun w p => smooth G (fun x => flat (A x)) w p -
         flat ((H w)ᴴ * H w) p) ≤ ε ^ 2
 
-theorem corr_gram_sos (G : Gadget X Y) (H : Pairs n Y → Matrix J R ℝ)
+theorem corr_gram_sos (G : T) (H : Pairs n Y → Matrix J R ℝ)
     (hH : ∀ i j, DegreeLT d (fun w => H w i j)) (B : (Fin n → Y) → Mat R)
     (hB : ∀ y, (B y).PosSemidef) :
     SOS d (corr (density G) (fun w => flat ((H w)ᴴ * H w)) (fun w => rev (B (first w)))) := by
@@ -151,18 +164,18 @@ theorem corr_gram_sos (G : Gadget X Y) (H : Pairs n Y → Matrix J R ℝ)
 variable [Nonempty X] [Nonempty Y] {r : ℕ} {ε L : ℝ}
 
 /-- Swap transfer, including normalization and the exact rank factor. -/
-theorem recover (G : Gadget X Y)
+theorem recover_of_channel (G : T) [UniformPair G]
     (A : (Fin n → X) → Mat (Fin r)) (B : (Fin n → Y) → Mat (Fin r))
     (hA : ∀ x, (A x).PosSemidef) (hB : ∀ y, (B y).PosSemidef)
     (hM : ∀ x y, (A x * B y).trace ≤ L) (hL : 0 ≤ L) (hε : 0 ≤ ε)
     (hs : GramSmooth G n r d ε) :
     ∃ q, SOS d q ∧
-      (∑ s, |fourier (fun z => profile G (fun x y => (A x * B y).trace) z - q z) s|) ≤
+      (∑ s, |fourier (fun z => pairProfile G (fun x y => (A x * B y).trace) z - q z) s|) ≤
       ε * (r * L) := by
   obtain ⟨A',B',hA',hB',ha,hb,he⟩ := normalize_PSD A B hA hB hM
   obtain ⟨k,H,hH,he'⟩ := hs A' hA' ha
   refine ⟨_,corr_gram_sos G H hH B' hB',?_⟩
-  have ht := profile_transfer G (fun x => flat (A' x)) (fun y => rev (B' y))
+  have ht := pairProfile_transfer G (fun x => flat (A' x)) (fun y => rev (B' y))
     (fun w => flat ((H w)ᴴ * H w))
   simp only [flat_rev, he] at ht
   have hbe : (𝔼 y, ∑ p, rev (B' y) p ^ 2) ≤ (r * L)^2 := by
@@ -173,5 +186,15 @@ theorem recover (G : Gadget X Y)
   rw [mul_pow]
   exact ht.trans (mul_le_mul he' hbe
     (expect_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _) (sq_nonneg _))
+
+theorem recover (G : Gadget X Y)
+    (A : (Fin n → X) → Mat (Fin r)) (B : (Fin n → Y) → Mat (Fin r))
+    (hA : ∀ x, (A x).PosSemidef) (hB : ∀ y, (B y).PosSemidef)
+    (hM : ∀ x y, (A x * B y).trace ≤ L) (hL : 0 ≤ L) (hε : 0 ≤ ε)
+    (hs : GramSmooth G n r d ε) :
+    ∃ q, SOS d q ∧
+      (∑ s, |fourier (fun z => profile G (fun x y => (A x * B y).trace) z - q z) s|) ≤
+      ε * (r * L) :=
+  recover_of_channel G A B hA hB hM hL hε hs
 
 end Balanced.Swap

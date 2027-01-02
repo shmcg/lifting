@@ -114,6 +114,36 @@ theorem reproduce {C : ℕ} (hC : 2 ≤ C) (D k : ℕ) (hk : k ≤ D) :
           _ = _ := by rw [hb, node_cast, mul_pow, pow_mul]; ring
       _ = 0 := by rw [diff, mul_zero]
 
+private theorem choose_step (m j : ℕ) :
+    ((m.choose (j+1) : ℕ) : ℝ) * ((j:ℝ)+1) = (m.choose j : ℝ) * ((m:ℝ)-j) := by
+  by_cases h : j ≤ m
+  · rw [← Nat.cast_sub h]
+    exact_mod_cast Nat.choose_succ_right_eq m j
+  · rw [Nat.choose_eq_zero_of_lt (by omega : m < j+1),
+      Nat.choose_eq_zero_of_lt (by omega : m < j)]
+    simp
+
+/-- If the power moments through degree d agree with mass t at one, then the
+same holds for each product of a power and a binomial of total degree at most d. -/
+theorem weighted_choose {I : Type} [Fintype I] (u : I → ℕ) (b : I → ℝ)
+    {d : ℕ} {t : ℝ} (hm : ∀ k : ℕ, k ≤ d → ∑ i, b i * (u i:ℝ)^k = t)
+    (j k : ℕ) (hjk : j+k ≤ d) :
+    ∑ i, b i * (u i:ℝ)^k * (Nat.choose (u i) j : ℝ) = t * (Nat.choose 1 j : ℝ) := by
+  induction j generalizing k with
+  | zero => simpa using hm k (by omega)
+  | succ j ih =>
+    apply mul_right_cancel₀ (by positivity : ((j:ℝ)+1) ≠ 0)
+    rw [sum_mul, mul_assoc t, choose_step]
+    calc
+      _ = ∑ i, (b i * (u i:ℝ)^(k+1) * (Nat.choose (u i) j : ℝ) -
+          b i * (u i:ℝ)^k * (Nat.choose (u i) j : ℝ) * j) := by
+        apply sum_congr rfl
+        intro i _
+        rw [mul_assoc, choose_step]
+        ring
+      _ = _ := by
+        rw [sum_sub_distrib, ← sum_mul, ih (k+1) (by omega), ih k (by omega), Nat.cast_one]
+        ring
 
 private def tail (n i : ℕ) : ℝ := 1 / (48 * (n:ℝ) * (i+1))
 

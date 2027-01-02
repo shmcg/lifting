@@ -77,11 +77,32 @@ theorem testBits_le_log {s : ℕ} (h : s ≤ 2^(n+n)) :
 
 variable {R : Type} [Fintype R] [Nonempty R]
 
-private theorem amb_card (A : Fin (2^c) → Word n → Prop)
-    (B : Fin (2^c) → Word n → Prop) : (ambiguous (disj n) A B).card ≤ 2^(n+n) := by
+private theorem ambOn_card (N : Word n → Word n → Prop) (A B : Fin (2^c) → Word n → Prop) :
+    (ambiguousOn N A B).card ≤ 2^(n+n) := by
   apply card_image_le.trans
   apply (card_le_univ _).trans
   simp [Word, pow_add]
+
+/-- Many distinct witness sets and multiplicities already occur on N.
+The bound uses no hypotheses on inputs outside the promise. -/
+theorem SeparatorOn.witness_patterns {R : Type} [Fintype R] [Nonempty R] {d n c : ℕ}
+    {N : Word n → Word n → Prop} (ψ : SeparatorOn (disj n) N d)
+    (A : R → Fin (2^c) → Word n → Prop) (B : R → Fin (2^c) → Word n → Prop)
+    (hc : ∀ x y, disj n x y → 2/3 ≤ prob (fun r => ∃ i, A r i x ∧ B r i y))
+    (hs : ∀ x y, N x y → prob (fun r => ∃ i, A r i x ∧ B r i y) ≤ 1/3) :
+    1/4 ≤ prob (fun r =>
+      let F := ambiguousOn N (A r) (B r)
+      d ≤ c + 16 * (Nat.clog 2 (F.card+1)+1) * (Nat.clog 2 (n+1)+2) + 6 ∧
+      d ≤ c + 2 * ((c+1) * (multiplicities F).card) + 6) := by
+  apply (ψ.witness_bound A B hc hs).trans
+  apply prob_mono
+  intro r h
+  have hn := empty_notMem_ambiguous (fun x y => ¬ N x y) (A r) (B r)
+  refine ⟨(h.pattern_bits hn).trans ?_, h.multiplicity_bits hn⟩
+  have ht := testBits_le_log (ambOn_card N (A r) (B r))
+  apply Nat.add_le_add_right
+  apply Nat.add_le_add_left
+  exact (Nat.mul_le_mul_left 2 ht).trans_eq (by ring)
 
 /-- At least a quarter of tapes require both a large number of distinct
 multiplicities and a large number of distinct ambiguous witness sets.
@@ -94,14 +115,7 @@ theorem Separator.witness_patterns (ψ : Separator (disj n) d)
       let F := ambiguous (disj n) (A r) (B r)
       d ≤ c + 16 * (Nat.clog 2 (F.card+1)+1) * (Nat.clog 2 (n+1)+2) + 6 ∧
       d ≤ c + 2 * ((c+1) * (multiplicities F).card) + 6) := by
-  apply (ψ.witness_bound A B hc hs).trans
-  apply prob_mono
-  intro r h
-  have hn := empty_notMem_ambiguous (disj n) (A r) (B r)
-  refine ⟨(h.pattern_bits hn).trans ?_, h.multiplicity_bits hn⟩
-  have ht := testBits_le_log (amb_card (A r) (B r))
-  apply Nat.add_le_add_right
-  apply Nat.add_le_add_left
-  exact (Nat.mul_le_mul_left 2 ht).trans_eq (by ring)
+  let φ : SeparatorOn (disj n) (fun x y => ¬ disj n x y) d := ⟨ψ.eval, ψ.rect, ψ.gap⟩
+  simpa only [ambiguousOn, not_not] using φ.witness_patterns A B hc hs
 
 end Cslib.Communication.Hierarchy.AM

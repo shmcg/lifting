@@ -71,38 +71,50 @@ private theorem moment_level (H : ℕ) :
       rw [← mul_sum, mul_comm]
     _ ≤ _ := mul_le_mul hgeom (by exact_mod_cast hle) (by positivity) (by norm_num)
 
-private theorem moment_wt (ι : Type*) [Fintype ι] [DecidableEq ι] (H : ℕ) :
-    ∑ x : ι → Vertex H, (7 / 4 : ℝ) ^ wt x ≤
-      8 ^ Fintype.card ι * (Fintype.card (ι → Vertex H) : ℝ) := by
-  have h := Fintype.prod_sum (fun _ : ι => fun v : Vertex H => (7 / 4 : ℝ) ^ level v)
+-- Both trees use a moment bound on one coordinate and the same maximizing tail.
+private theorem moment_wt (ι : Type*) [Fintype ι] [DecidableEq ι] {V : Type} [Fintype V]
+    (level : V → ℕ) {r C : ℝ} (hr : 0 < r)
+    (hm : ∑ v, r ^ level v ≤ C * Fintype.card V) :
+    ∑ x : ι → V, r ^ (∑ i, level (x i)) ≤
+      C ^ Fintype.card ι * (Fintype.card (ι → V) : ℝ) := by
+  have h := Fintype.prod_sum (fun _ : ι => fun v : V => r ^ level v)
   simp only [prod_const, card_univ, prod_pow_eq_pow_sum] at h
-  unfold wt
   rw [Fintype.card_fun, Nat.cast_pow, ← mul_pow, ← h]
-  exact pow_le_pow_left₀ (sum_nonneg fun _ _ => by positivity) (moment_level H) _
+  exact pow_le_pow_left₀ (sum_nonneg fun _ _ => by positivity) hm _
+
+private theorem tail_partition {X : Type*} [Fintype X] (f : X → ℕ) (K : ℕ) :
+    #{x | K + 1 ≤ f x} + #{x | f x = K} = #{x | K ≤ f x} := by
+  have h := card_filter_add_card_filter_not (s := {x | K ≤ f x}) (fun x => K + 1 ≤ f x)
+  rw [filter_filter, filter_filter] at h
+  convert h using 2 <;> congr 1 <;> ext x <;> simp <;> omega
 
 -- The higher moment forces the maximum of the weighted tail below H.
 private theorem exists_max_tail {X : Type*} [Fintype X] (f : X → ℕ) {H : ℕ}
-    (h : ∑ x, (7 / 4 : ℝ) ^ f x < (7 / 6) ^ H * Fintype.card X) :
+    {q r : ℝ} (hq : 1 ≤ q) (hqr : q < r)
+    (h : ∑ x, r ^ f x < (r / q) ^ H * Fintype.card X) :
     ∃ K < H, 0 < #{x | K ≤ f x} ∧ ∀ a : ℕ,
-      #{x | K + a ≤ f x} * 3 ^ a ≤ #{x | K ≤ f x} * 2 ^ a := by
-  let score (k : ℕ) := (#{x | k ≤ f x} : ℝ) * (3 / 2) ^ k
+      (#{x | K + a ≤ f x} : ℝ) * q ^ a ≤ #{x | K ≤ f x} := by
+  have hq₀ : 0 < q := lt_of_lt_of_le zero_lt_one hq
+  have hr₀ := hq₀.trans hqr
+  have hratio := (one_lt_div hq₀).mpr hqr
+  let score (k : ℕ) := (#{x | k ≤ f x} : ℝ) * q ^ k
   have hzero : score 0 = Fintype.card X := by simp [score]
   have hfar (k : ℕ) (hk : H ≤ k) : score k < score 0 := by
-    apply lt_of_mul_lt_mul_right _ (by positivity : (0 : ℝ) ≤ (7 / 6 : ℝ) ^ k)
+    apply lt_of_mul_lt_mul_right _ (by positivity : (0 : ℝ) ≤ (r / q) ^ k)
     calc
-      _ = (#{x | k ≤ f x} : ℝ) * (7 / 4) ^ k := by
+      _ = (#{x | k ≤ f x} : ℝ) * r ^ k := by
         unfold score
         rw [mul_assoc, ← mul_pow]
-        norm_num
-      _ ≤ ∑ x ∈ univ.filter (fun x => k ≤ f x), (7 / 4 : ℝ) ^ f x := by
+        rw [mul_div_cancel₀ _ hq₀.ne']
+      _ ≤ ∑ x ∈ univ.filter (fun x => k ≤ f x), r ^ f x := by
         rw [← nsmul_eq_mul]
         exact card_nsmul_le_sum _ _ _ fun x hx =>
-          pow_le_pow_right₀ (by norm_num) (mem_filter.mp hx).2
+          pow_le_pow_right₀ (hq.trans hqr.le) (mem_filter.mp hx).2
       _ ≤ _ := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => by positivity
       _ < _ := h
-      _ ≤ score 0 * (7 / 6) ^ k := by
+      _ ≤ score 0 * (r / q) ^ k := by
         rw [hzero, mul_comm]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num) hk) (by positivity)
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hratio.le hk) (by positivity)
   obtain ⟨K, _, hmax⟩ :=
     exists_max_image (range (H + 1)) score ⟨0, mem_range.mpr (Nat.succ_pos _)⟩
   have h0 := hmax 0 (mem_range.mpr (Nat.succ_pos _))
@@ -117,9 +129,7 @@ private theorem exists_max_tail {X : Type*} [Fintype X] (f : X → ℕ) {H : ℕ
     · exact (hfar _ ha).le.trans h0
   unfold score at hb
   rw [pow_add, mul_comm (_ ^ K) (_ ^ a), ← mul_assoc] at hb
-  have hc := le_of_mul_le_mul_right hb (by positivity)
-  rw [div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity)] at hc
-  exact_mod_cast hc
+  exact le_of_mul_le_mul_right hb (by positivity)
 
 /-- Some complete binary tree admits a nonempty tuple level `K` below its height,
 with at most `3 * (2/3)^a` times as many tuples at weight at least `K+a` as at `K`.
@@ -129,17 +139,19 @@ theorem exists_level_count (ι : Type*) [Fintype ι] [DecidableEq ι] (a : ℕ) 
       #{x : ι → Vertex H | K + a ≤ wt x} * 3 ^ a ≤
         #{x : ι → Vertex H | wt x = K} * 2 ^ a * 3 := by
   obtain ⟨H, hH⟩ := pow_unbounded_of_one_lt ((8 : ℝ) ^ Fintype.card ι)
-    (by norm_num : (1 : ℝ) < 7 / 6)
+    (by norm_num : (1 : ℝ) < (7 / 4) / (3 / 2))
   let : Nonempty (Vertex H) := ⟨⟨0, ⟨0, by positivity⟩⟩⟩
   have hc : 0 < Fintype.card (ι → Vertex H) := Fintype.card_pos
-  obtain ⟨K, hK, hpos, hmax⟩ := exists_max_tail (fun x : ι → Vertex H => wt x)
-    ((moment_wt ι H).trans_lt (mul_lt_mul_of_pos_right hH (by positivity)))
-  have hadd : #{x : ι → Vertex H | K + 1 ≤ wt x} + #{x : ι → Vertex H | wt x = K} =
-      #{x : ι → Vertex H | K ≤ wt x} := by
-    have h := card_filter_add_card_filter_not (s := {x : ι → Vertex H | K ≤ wt x})
-      (fun x => K + 1 ≤ wt x)
-    rw [filter_filter, filter_filter] at h
-    convert h using 2 <;> congr 1 <;> ext x <;> simp <;> omega
+  obtain ⟨K, hK, hpos, htail⟩ := exists_max_tail (fun x : ι → Vertex H => wt x)
+    (by norm_num : (1 : ℝ) ≤ 3/2) (by norm_num : (3 : ℝ)/2 < 7/4)
+    ((moment_wt ι level (by norm_num) (moment_level H)).trans_lt
+      (mul_lt_mul_of_pos_right hH (by positivity)))
+  have hmax (t : ℕ) : #{x : ι → Vertex H | K + t ≤ wt x} * 3 ^ t ≤
+      #{x : ι → Vertex H | K ≤ wt x} * 2 ^ t := by
+    have h := htail t
+    rw [div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity)] at h
+    exact_mod_cast h
+  have hadd := tail_partition (wt (ι := ι) (H := H)) K
   have hle : #{x : ι → Vertex H | K ≤ wt x} ≤ #{x : ι → Vertex H | wt x = K} * 3 := by
     have h1 := hmax 1
     rw [pow_one, pow_one] at h1

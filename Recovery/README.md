@@ -101,7 +101,9 @@ The entry norm uses probability measure. The [factorization bound](../Lifting/Ar
 
 Sample a uniform row and, conditionally, two independent uniform columns, one of each color. The [pair law](../Lifting/Arbitrary/Channel.lean) is invariant under swapping. Two rows that share a minority-color neighbor also share a neighbor of the other color. The resulting common observation bounds their squared difference by a multiple of the conditional variance. [Gap.lean](../Lifting/Arbitrary/Gap.lean) propagates this bound along paths to obtain strict contraction.
 
-[Pairing.lean](../Lifting/Arbitrary/Pairing.lean) combines this experiment with its transpose for signed and positive recovery. [SOSApply.lean](../Lifting/Arbitrary/SOSApply.lean) feeds the contracting channel into the general Gram smoothing proof. The [swap identity](../Lifting/Arbitrary/SOSFiber.lean) transfers the approximation back to the correct conditional average.
+The [shared channel](../Lifting/Balanced/Channel.lean) records the two conditional densities and their product in `PairChannel`. The `UniformPair` assumptions supply swap symmetry and uniform marginals. Balanced gadgets and biregular gadgets with unequal color frequencies can therefore use the same transfer proof.
+
+[Pairing.lean](../Lifting/Arbitrary/Pairing.lean) combines this experiment with its transpose for signed and positive recovery. [SOSApply.lean](../Lifting/Arbitrary/SOSApply.lean) feeds the contracting channel into the general Gram smoothing proof. The [swap identity](../Lifting/Balanced/SOSFiber.lean#L122) transfers the approximation back to the correct conditional average.
 
 ## Checks and examples
 

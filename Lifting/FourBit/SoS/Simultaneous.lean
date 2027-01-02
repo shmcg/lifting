@@ -13,36 +13,9 @@ open scoped BigOperators MatrixOrder Matrix.Norms.L2Operator
 open Matrix Finset
 namespace SOSLift
 open Gadget
+
 section
-variable {ι R J : Type} {d : ℕ} [Fintype R] [Fintype J]
-
-theorem gram_sos (H : Word ι → Matrix J R ℝ)
-    (hH : ∀ j k, DegreeLT d (fun z => H z j k)) (B : Mat R) (hB : B.PosSemidef) :
-    SOS d (fun z => ((H z)ᴴ * H z * B).trace) := by
-  classical
-  obtain ⟨D, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.nonneg_iff_posSemidef.mpr hB)
-  simp only [star_eq_conjTranspose]
-  let V := fun z => H z * Dᴴ
-  have hg (z) : ((H z)ᴴ * H z * (Dᴴ * D)).trace =
-      ∑ i, ∑ j, (V z j i)^2 := by
-    rw [Matrix.trace_mul_cycle']
-    have eq : D * ((H z)ᴴ * H z * Dᴴ) = (V z)ᴴ * V z := by
-      simp [V, Matrix.mul_assoc]
-    rw [eq]
-    simp [Matrix.trace, Matrix.mul_apply, sq]
-  simp_rw [hg]
-  apply SOS.sum
-  intro i
-  apply SOS.sum
-  intro j
-  apply SOS.square
-  simp only [V, Matrix.mul_apply]
-  exact sum_closed _ .zero (fun _ _ => DegreeLT.add) univ
-    (fun k z => H z j k * Dᴴ k i) (fun k => by
-      simp_rw [mul_comm _ (Dᴴ k i)]
-      exact .smul _ (hH j k))
-
-variable [Fintype ι] [DecidableEq ι] [DecidableEq R]
+variable {ι R : Type} [Fintype R] [Fintype ι] [DecidableEq ι] [DecidableEq R]
 
 omit [Fintype R] [DecidableEq R] in
 theorem profile_twist (A : Addr ι → Mat R) (b : Col ι) (z w : Word ι) :

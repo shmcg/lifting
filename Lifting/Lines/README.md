@@ -36,7 +36,7 @@ $$
 $$
 
 Here $B_q$ tests membership in a set of size $q/2$ on $q$ addresses.
-The second step is the [16-to-8 simulation](../Index/Balanced16.lean#L228).
+The second step is the [16-to-8 simulation](../Index/Balanced16.lean#L190).
 The first step implements the critical block sensitivity reduction
 of Göös and Pitassi directly for balanced Index.
 

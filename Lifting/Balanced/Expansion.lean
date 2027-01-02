@@ -83,14 +83,47 @@ def WordStep (G : Gadget X Y) (γ : ℝ) (N : SideCost X) (M : SideCost Y) : Pro
   ∀ n (u : (Fin (n+1) → X) → ℝ) (v : (Fin (n+1) → Y) → ℝ),
     (∀ x, 0 ≤ u x) → (∀ y, 0 ≤ v y) → Nonempty (WordSplit G γ N M u v)
 
-lemma tensorize {G : Gadget X Y} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
+/-- For either density convention, remove a coordinate,
+apply its literal split, and average the remaining coordinates. -/
+def densityProfile (ρ : Bool → X → Y → ℝ)
+    (M : (Fin n → X) → (Fin n → Y) → ℝ) (z : Word n) :=
+  𝔼 x, 𝔼 y, M x y * ∏ i, ρ (z i) (x i) (y i)
+
+abbrev PrefixSplit (ρ : Bool → X → Y → ℝ) (γ : ℝ) (N : SideCost X) (M : SideCost Y)
+    (u : (Fin (n+1) → X) → ℝ) (v : (Fin (n+1) → Y) → ℝ) :=
+  LiteralSplit γ (N n) (M n)
+    (fun b x y => 𝔼 i, 𝔼 k, u (Fin.cons i x) * v (Fin.cons k y) * ρ b i k)
+    (N (n+1) u * M (n+1) v)
+
+def PrefixStep (ρ : Bool → X → Y → ℝ) (γ : ℝ) (N : SideCost X) (M : SideCost Y) : Prop :=
+  ∀ n (u : (Fin (n+1) → X) → ℝ) (v : (Fin (n+1) → Y) → ℝ),
+    (∀ x, 0 ≤ u x) → (∀ y, 0 ≤ v y) → Nonempty (PrefixSplit ρ γ N M u v)
+
+lemma split_profile {ρ : Bool → X → Y → ℝ} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
+    {u : (Fin (n+1) → X) → ℝ} {v : (Fin (n+1) → Y) → ℝ}
+    (D : PrefixSplit ρ γ N M u v) (b : Bool) (t : Word n) :
+    letI := D.fin
+    densityProfile ρ (fun x y => u x * v y) (Fin.cons b t) =
+      ∑ j, (D.w j * lit (D.a j) b) * densityProfile ρ (fun x y => D.A j x * D.B j y) t := by
+  unfold densityProfile
+  rw [Signed.mean_cons (n := n)]
+  simp_rw [Signed.mean_cons (n := n)]
+  have he (x : Fin n → X) (y : Fin n → Y) := D.eq b x y
+  simp only [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, ← mul_assoc]
+  have hcomm (f : X → (Fin n → Y) → ℝ) :
+      (𝔼 i, 𝔼 y, f i y) = 𝔼 y, 𝔼 i, f i y := expect_comm _ _ _
+  simp_rw [hcomm]
+  simp_rw [← expect_mul, he]
+  simp only [sum_mul, expect_sum_comm, mul_expect, mul_assoc]
+
+lemma tensorize_density {ρ : Bool → X → Y → ℝ} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
     (hg : 0 ≤ γ)
     (baseX : ∀ u, (∀ x, 0 ≤ u x) → ∀ x, N 0 u = u x)
     (baseY : ∀ v, (∀ y, 0 ≤ v y) → ∀ y, M 0 v = v y)
-    (st : WordStep G γ N M)
+    (st : PrefixStep ρ γ N M)
     (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ)
     (hu : ∀ x, 0 ≤ u x) (hv : ∀ y, 0 ≤ v y) :
-    Nonempty (Expansion γ (N n u * M n v) (profile G (fun x y => u x * v y))) := by
+    Nonempty (Expansion γ (N n u * M n v) (densityProfile ρ (fun x y => u x * v y))) := by
   induction n with
   | zero =>
     let x₀ : Fin 0 → X := default
@@ -99,13 +132,13 @@ lemma tensorize {G : Gadget X Y} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
     refine ⟨⟨Unit, inferInstance, fun _ => Fin.elim0, fun _ => u x₀ * v y₀,
       fun _ => mul_nonneg (hu _) (hv _), ?_, ?_⟩⟩
     · intro z
-      simp [profile, cube, x₀, y₀]
+      simp [densityProfile, cube, x₀, y₀]
     · intro z
       simp [width, cube]
   | succ n ih =>
     obtain ⟨S⟩ := st n u v hu hv
     let := S.fin
-    let E := fun i => Classical.choice (ih (S.p i) (S.q i) (S.hp i) (S.hq i))
+    let E := fun i => Classical.choice (ih (S.A i) (S.B i) (S.hA i) (S.hB i))
     let : ∀ i : S.I, Fintype (E i).I := fun i => (E i).fin
     refine ⟨⟨(Σ i : S.I, (E i).I), inferInstance,
       fun j => Fin.cons (S.a j.1) ((E j.1).s j.2),
@@ -113,10 +146,8 @@ lemma tensorize {G : Gadget X Y} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
       ?_, ?_⟩⟩
     · intro z
       obtain ⟨⟨b,t⟩,rfl⟩ := (Fin.consEquiv fun _ : Fin (n+1) => Bool).surjective z
-      change profile G _ (Fin.cons b t) = _
-      rw [Signed.profile_cons]
-      simp_rw [S.eq b]
-      rw [profile_sum, Fintype.sum_sigma]
+      change densityProfile ρ _ (Fin.cons b t) = _
+      rw [split_profile S, Fintype.sum_sigma]
       apply sum_congr rfl
       intro i _
       rw [(E i).eq, mul_sum]
@@ -139,6 +170,22 @@ lemma tensorize {G : Gadget X Y} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
       change _ * (_ * cube _ (Fin.cons b t)) = _
       rw [cube_cons, width_cons, pow_add]
       ring
+
+lemma prefix_step {G : Gadget X Y} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
+    (st : WordStep G γ N M) : PrefixStep (fun b i k => 1 + sgn b * G.g i k) γ N M := by
+  intro n u v hu hv
+  obtain ⟨S⟩ := st n u v hu hv
+  exact ⟨⟨S.I,S.fin,S.a,S.w,S.p,S.q,S.hw,S.hp,S.hq,S.eq,S.cost⟩⟩
+
+lemma tensorize {G : Gadget X Y} {γ : ℝ} {N : SideCost X} {M : SideCost Y}
+    (hg : 0 ≤ γ)
+    (baseX : ∀ u, (∀ x, 0 ≤ u x) → ∀ x, N 0 u = u x)
+    (baseY : ∀ v, (∀ y, 0 ≤ v y) → ∀ y, M 0 v = v y)
+    (st : WordStep G γ N M)
+    (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ)
+    (hu : ∀ x, 0 ≤ u x) (hv : ∀ y, 0 ≤ v y) :
+    Nonempty (Expansion γ (N n u * M n v) (profile G (fun x y => u x * v y))) :=
+  tensorize_density hg baseX baseY (prefix_step st) u v hu hv
 
 /-- Specialize the finite-space inequality to the two spaces of suffix words. -/
 lemma word_step [Nonempty X] [Nonempty Y] {G : Gadget X Y} {γ p : ℝ} (st : Step G γ p) :

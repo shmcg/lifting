@@ -147,7 +147,7 @@ $$
 |x\cap y|\in\{1\}\cup\{400j^2:1\le 2j\le D\}.
 $$
 
-The same $d$ works in the [weight bound](WitnessOn.lean). This proof uses a ternary product distribution and coefficient extraction in place of the pattern matrix argument in the research note.
+The same $d$ works in the [weight bound](WitnessBound.lean#L52). This proof uses a ternary product distribution and coefficient extraction in place of the pattern matrix argument in the research note.
 
 ## Why separate moments do not suffice
 

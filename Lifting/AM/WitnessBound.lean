@@ -5,6 +5,7 @@ Authors: Sam McGuire
 -/
 module
 
+public import Lifting.AM.Localized
 public import Lifting.AM.WitnessCorrection
 public import Lifting.AM.Probability
 import Mathlib.Tactic.Positivity
@@ -16,6 +17,10 @@ import Mathlib.Tactic.Linarith
 The separating functional commutes with averaging. Dropping up to one quarter
 of the tapes leaves completeness at least 5/12 and cannot increase soundness.
 The test on each retained tape may depend arbitrarily on its rectangles.
+
+For a promise, only the negative inputs require soundness. In the correction
+step we treat all other inputs as positive. Averaging then uses completeness
+only on the original positive inputs.
 -/
 
 @[expose] public noncomputable section
@@ -27,25 +32,39 @@ open scoped Classical
 
 variable {R X Y ι : Type} [Fintype R] [Nonempty R]
   [Fintype ι] [DecidableEq ι] [Fintype X] [Fintype Y]
-  {d : ℕ} {f : X → Y → Prop}
+  {d : ℕ} {f N : X → Y → Prop}
+
+/-- Ambiguous witness sets restricted to the negative promise N. -/
+def ambiguousOn (N : X → Y → Prop) (A : ι → X → Prop) (B : ι → Y → Prop) :=
+  ambiguous (fun x y => ¬ N x y) A B
+
+theorem mem_ambiguousOn {A : ι → X → Prop} {B : ι → Y → Prop} {L : Finset ι} :
+    L ∈ ambiguousOn N A B ↔ ∃ x y, N x y ∧ 2 ≤ (labels A B x y).card ∧ labels A B x y = L := by
+  simp [ambiguousOn, ambiguous, and_assoc]
 
 omit [Nonempty R] in
 private theorem prob_sum (E : R → Prop) :
     prob E = (∑ r, if E r then (1:ℝ) else 0) / Fintype.card R := by
   simp [prob]
 
-/-- At least one quarter of public tapes force a large coefficient weight
-for every zero-test on the ambiguous sets of witnesses on negative inputs. -/
-theorem Separator.witness_bound (ψ : Separator f d)
+/-- On a quarter of tapes even a test required to vanish only on ambiguous
+witness sets from N must have large weight. -/
+theorem SeparatorOn.witness_bound (ψ : SeparatorOn f N d)
     (A : R → ι → X → Prop) (B : R → ι → Y → Prop)
     (hc : ∀ x y, f x y → 2/3 ≤ prob (fun r => ∃ i, A r i x ∧ B r i y))
-    (hs : ∀ x y, ¬ f x y → prob (fun r => ∃ i, A r i x ∧ B r i y) ≤ 1/3) :
-    1/4 ≤ prob (fun r => HardFamily d (ambiguous f (A r) (B r))) := by
-  choose G he hn hy hno using fun r => ψ.exists_correction (A r) (B r)
+    (hs : ∀ x y, N x y → prob (fun r => ∃ i, A r i x ∧ B r i y) ≤ 1/3) :
+    1/4 ≤ prob (fun r => HardFamily d (ambiguousOn N (A r) (B r))) := by
+  have hdis (x : X) (y : Y) (hf : f x y) (hN : N x y) : False := by
+    linarith [hc x y hf, hs x y hN]
+  let φ : Separator (fun x y => ¬ N x y) d :=
+    ⟨ψ.eval, ψ.rect, fun H h0 hy hn => ψ.gap H h0
+      (fun x y hf => hy x y (hdis x y hf)) (fun x y hN => hn x y (not_not.mpr hN))⟩
+  choose G he hn hy hno using fun r => φ.exists_correction (A r) (B r)
   let H : X → Y → ℝ := (Fintype.card R : ℝ)⁻¹ • ∑ r, G r
   have hh (x : X) (y : Y) : H x y = (∑ r, G r x y) / Fintype.card R := by
     simp [H, div_eq_inv_mul]
   have hsmall : ψ.eval H < 1/20 := by
+    change φ.eval H < _
     unfold H
     rw [map_smul, smul_eq_mul, map_sum, ← div_eq_inv_mul, div_lt_iff₀ (by positivity)]
     simpa only [sum_const, card_univ, nsmul_eq_mul, mul_comm] using
@@ -57,22 +76,34 @@ theorem Separator.witness_bound (ψ : Separator f d)
     rw [hh]
     exact div_nonneg (sum_nonneg fun r _ => hn r x y) (by positivity)
   · intro x y hf
-    let good (r : R) := HardFamily d (ambiguous f (A r) (B r))
+    let good (r : R) := HardFamily d (ambiguousOn N (A r) (B r))
     have h : prob (fun r => ∃ i, A r i x ∧ B r i y) ≤ H x y + prob good := by
       rw [prob_sum, prob_sum, hh, ← add_div, ← sum_add_distrib]
       apply div_le_div_of_nonneg_right _ (by positivity)
       apply sum_le_sum
       intro r _
-      by_cases h : ∃ i, A r i x ∧ B r i y <;> simpa [h, good] using hy r x y
+      by_cases h : ∃ i, A r i x ∧ B r i y <;>
+        by_cases hk : HardFamily d (ambiguous (fun x y => ¬ N x y) (A r) (B r)) <;>
+        simpa [h, hk, good, ambiguousOn] using hy r x y
     change prob good < 1/4 at hbad
     linarith [hc x y hf]
-  · intro x y hf
-    apply le_trans _ (hs x y hf)
+  · intro x y hN
+    apply le_trans _ (hs x y hN)
     rw [prob_sum, hh]
     apply div_le_div_of_nonneg_right _ (by positivity)
     apply sum_le_sum
     intro r _
-    by_cases h : ∃ i, A r i x ∧ B r i y <;> simpa [h] using hno r x y hf
+    by_cases h : ∃ i, A r i x ∧ B r i y <;> simpa [h] using hno r x y (not_not.mpr hN)
+
+/-- At least one quarter of public tapes force a large coefficient weight
+for every zero-test on the ambiguous sets of witnesses on negative inputs. -/
+theorem Separator.witness_bound (ψ : Separator f d)
+    (A : R → ι → X → Prop) (B : R → ι → Y → Prop)
+    (hc : ∀ x y, f x y → 2/3 ≤ prob (fun r => ∃ i, A r i x ∧ B r i y))
+    (hs : ∀ x y, ¬ f x y → prob (fun r => ∃ i, A r i x ∧ B r i y) ≤ 1/3) :
+    1/4 ≤ prob (fun r => HardFamily d (ambiguous f (A r) (B r))) := by
+  let φ : SeparatorOn f (fun x y => ¬ f x y) d := ⟨ψ.eval, ψ.rect, ψ.gap⟩
+  simpa only [ambiguousOn, not_not] using φ.witness_bound A B hc hs
 
 /-- Explicit multiplicity obstruction on a single tape. -/
 def multiplicities (F : Finset (Finset ι)) : Finset ℕ := F.image Finset.card
