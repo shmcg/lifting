@@ -16,15 +16,32 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
+    # The previous run lost its hosted runner. Limit parallel Lean tasks
+    # (each process may load a substantial Mathlib environment).
+    env:
+      LEAN_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
+          lake-package-directory: QuantumLifting
           auto-config: 'false'
           use-mathlib-cache: 'false'
       - name: Fetch Mathlib dependencies
         working-directory: QuantumLifting
         run: lake exe cache get
-      - name: Build the library, audit and replay
-        run: bash QuantumLifting/verify.sh
+      - name: Build the library
+        working-directory: QuantumLifting
+        run: |
+          free -h
+          df -h .
+          lake build --fail-fast
+      - name: Audit theorem statements and axioms
+        working-directory: QuantumLifting
+        run: lake env lean -j 1 Check.lean
+      - name: Replay the package in Lean's kernel
+        working-directory: QuantumLifting
+        run: |
+          free -h
+          lake env lean -j 1 --run Replay.lean
