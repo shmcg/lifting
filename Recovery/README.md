@@ -1,5 +1,13 @@
 # Analytic recovery and its applications
 
+Import `Lifting.Analytic` for the [three additional results](ANALYTIC.md). The [audit](analytic-audit.txt) prints their statements and checks every declaration in these modules.
+
+| Paper | Main Lean declaration | Conclusion |
+| --- | --- | --- |
+| Theorem 5.7 | [`BaseLimit.sharp_exponent`](Lifting/Analytic/HCThreshold.lean) | Exact exponent range and [selector threshold](Lifting/Analytic/Selector.lean) |
+| Theorem 7.8 | [`Pointwise.pointwise_information`](Lifting/Analytic/Information.lean) | Both inequalities and [joint transcript simulation](Lifting/Analytic/Transcript.lean) |
+| Corollary 8.7 | [`CliquePSD.slack_separation`](Lifting/Analytic/SlackSeparation.lean) | Linear and exponential PSD ranks for the same slack allowance |
+
 Import `Lifting.Strengthening` for the quantitative rectangle obstruction, the fixed-scope CSP results and the uniform LP size tradeoff for cliques with isolated vertices.
 
 | Paper | Main Lean declaration | Scope |
@@ -9,7 +17,7 @@ Import `Lifting.Strengthening` for the quantitative rectangle obstruction, the f
 | Corollary 8.4 | [`Arbitrary.Fixed.fixed_scope_lower_bounds`](Lifting/Strengthening/FixedScope.lean) | Takes the published Barak–Chan–Kothari gap as an explicit argument |
 | Theorem 8.6(ii) | [`CliqueLP.commonLP_tradeoff`](Lifting/Strengthening/CliqueSemantic.lean) | Both inequalities and the LP minimum, uniformly for both parities |
 
-See the [proof guide](STRENGTHENING.md), [Lean audit](strengthening-audit.txt) and [reproduction instructions](#reproduction). The [kernel replay](kernel-replay.txt) covers 3,600 declarations across 189 modules. The [strengthening audit](CheckStrengthening.lean) checks every declaration in the 36 new modules.
+See the [proof guide](STRENGTHENING.md), [Lean audit](strengthening-audit.txt) and [reproduction instructions](#reproduction). The [kernel replay](kernel-replay.txt) covers 4,311 declarations across 235 modules. The [strengthening audit](CheckStrengthening.lean) checks every declaration in the 36 strengthening modules.
 
 ## Two-way lifting for quantum sampling
 
@@ -118,6 +126,6 @@ lake exe cache get
 ./verify.sh
 ```
 
-The script builds the five library roots, checks the audit files for [arbitrary gadgets](axiom-audit.txt), [balanced gadgets](balanced-audit.txt), [sparse recovery](sparse-audit.txt), [sampling](sampling-audit.txt) and [the strengthenings](strengthening-audit.txt), then runs [Replay.lean](Replay.lean). The utility rechecks the project declarations in Lean's kernel with the external dependencies imported. See the [recorded replay](kernel-replay.txt). The strengthening audit checks all new declarations against an explicit allowlist of standard axioms. Its printed statements expose every theorem hypothesis.
+The script builds the six library roots, checks the audit files for [arbitrary gadgets](axiom-audit.txt), [balanced gadgets](balanced-audit.txt), [sparse recovery](sparse-audit.txt), [sampling](sampling-audit.txt), [the strengthenings](strengthening-audit.txt) and [the analytic results](analytic-audit.txt), then runs [Replay.lean](Replay.lean). The utility rechecks the project declarations in Lean's kernel with the external dependencies imported. See the [recorded replay](kernel-replay.txt). The strengthening and analytic audits check all declarations in their respective modules against an explicit allowlist of standard axioms. The printed statements expose the theorem hypotheses.
 
 The quantum sampling model is described in [SAMPLING.md](SAMPLING.md). Search and field-valued recovery have separate statements.

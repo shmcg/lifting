@@ -19,4 +19,7 @@ diff -u sampling-audit.txt "$out"
 lake env lean -DwarningAsError=true CheckStrengthening.lean > "$out"
 cat "$out"
 diff -u strengthening-audit.txt "$out"
+lake env lean -DwarningAsError=true CheckAnalytic.lean > "$out"
+cat "$out"
+diff -u analytic-audit.txt "$out"
 lake env lean --run Replay.lean

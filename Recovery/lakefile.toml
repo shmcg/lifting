@@ -14,4 +14,4 @@ rev = "0c200c9b54fe785fbaeea52be8f47c60245788bc"
 
 [[lean_lib]]
 name = "Lifting"
-roots = ["Lifting.Balanced", "Lifting.Arbitrary", "Lifting.Sparse", "Lifting.Sampling", "Lifting.Strengthening"]
+roots = ["Lifting.Balanced", "Lifting.Arbitrary", "Lifting.Sparse", "Lifting.Sampling", "Lifting.Strengthening", "Lifting.Analytic"]

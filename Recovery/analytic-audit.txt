@@ -1,0 +1,252 @@
+def BaseLimit.HC : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] G q =>
+  ∀ (s : Bool) (u : X → ℝ) (v : Y → ℝ),
+    (∀ (x : X), 0 ≤ u x) →
+      (∀ (y : Y), 0 ≤ v y) →
+        (Finset.univ.expect fun x => Finset.univ.expect fun y => u x * v y * G.dens s x y) ≤
+          Balanced.Positive.normp q u * Balanced.Positive.normp q v
+def BaseLimit.threshold : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ :=
+fun {X Y} [Fintype X] [Fintype Y] G => sInf {q | 1 ≤ q ∧ q ≤ 2 ∧ BaseLimit.HC G q}
+def BaseLimit.Indicators : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ → ℝ → ℝ → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] G γ p C =>
+  ∀ (n : ℕ) (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ),
+    (∀ (x : Fin n → X), u x = 0 ∨ u x = 1) →
+      (∀ (y : Fin n → Y), v y = 0 ∨ v y = 1) →
+        Nonempty
+          (Balanced.Positive.Expansion γ (C * (Balanced.Positive.normp p u * Balanced.Positive.normp p v))
+            (Arbitrary.profile G fun x y => u x * v y))
+def BaseLimit.Factors : {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → ℝ → ℝ → ℝ → Prop :=
+fun {X Y} [Fintype X] [Fintype Y] G γ p C =>
+  ∀ (n : ℕ) (u : (Fin n → X) → ℝ) (v : (Fin n → Y) → ℝ),
+    (∀ (x : Fin n → X), 0 ≤ u x) →
+      (∀ (y : Fin n → Y), 0 ≤ v y) →
+        Nonempty
+          (Balanced.Positive.Expansion γ (C * (Balanced.Positive.normp p u * Balanced.Positive.normp p v))
+            (Arbitrary.profile G fun x y => u x * v y))
+BaseLimit.threshold_least {X Y : Type} [Fintype X] [Fintype Y] {G : Arbitrary.Gadget X Y} [Nonempty X] [Nonempty Y]
+  (hg : Arbitrary.Combinatorial G) : IsLeast {q | 1 ≤ q ∧ q ≤ 2 ∧ BaseLimit.HC G q} (BaseLimit.threshold G)
+BaseLimit.threshold_lt_of_indicators {γ p C : ℝ} {X Y : Type} [Fintype X] [Fintype Y] {G : Arbitrary.Gadget X Y}
+  [Nonempty X] [Nonempty Y] (h : BaseLimit.Indicators G γ p C) (hγ : 1 < γ) (hp : 1 ≤ p) (hp' : p ≤ 2) (hc : 0 ≤ C) :
+  BaseLimit.threshold G < p
+BaseLimit.sharp_exponent {p : ℝ} {X Y : Type} [Fintype X] [Fintype Y] {G : Arbitrary.Gadget X Y} [Nonempty X]
+  [Nonempty Y] (hg : Arbitrary.Combinatorial G) (hp : 1 ≤ p) (hp' : p ≤ 2) :
+  (BaseLimit.threshold G < p ↔ ∃ γ, 1 < γ ∧ BaseLimit.Indicators G γ p 1) ∧
+    (BaseLimit.threshold G < p ↔ ∃ γ C, 1 < γ ∧ 0 < C ∧ BaseLimit.Factors G γ p C)
+BaseLimit.selector_lower {q : ℝ} (h1 : 1 ≤ q) (_h2 : q ≤ 2) (h : BaseLimit.HC Arbitrary.Sparse.selector q) :
+  1 + 1 / √2 ≤ q
+BaseLimit.selector_upper : BaseLimit.HC Arbitrary.Sparse.selector (1 + 1 / √2)
+BaseLimit.selector_threshold : BaseLimit.threshold Arbitrary.Sparse.selector = 1 + 1 / √2
+BaseLimit.selector_exponent {p : ℝ} (hp : 1 ≤ p) (hp' : p ≤ 2) :
+  (1 + 1 / √2 < p ↔ ∃ γ, 1 < γ ∧ BaseLimit.Indicators Arbitrary.Sparse.selector γ p 1) ∧
+    (1 + 1 / √2 < p ↔ ∃ γ C, 1 < γ ∧ 0 < C ∧ BaseLimit.Factors Arbitrary.Sparse.selector γ p C)
+MaskedIP.rectangle (x₀ : MaskedIP.Letter) :
+  (Finset.univ.expect fun x => Finset.univ.expect fun y => MaskedIP.selected x₀ x * MaskedIP.neighbors x₀ y) = 1 / 256 ∧
+    ∀ (s : Bool),
+      (Finset.univ.expect fun x =>
+          Finset.univ.expect fun y => MaskedIP.selected x₀ x * MaskedIP.neighbors x₀ y * MaskedIP.gadget.dens s x y) =
+        if s = true then 0 else 1 / 128
+MaskedIP.obstruction :
+  Arbitrary.Combinatorial MaskedIP.gadget ∧
+    (∀ (ρ : ℝ), 0 ≤ ρ → (Balanced.NormBound MaskedIP.masked ρ ↔ 1 / 8 ≤ ρ)) ∧
+      1 + 1 / 8 < 8 / 7 ∧
+        8 / 7 ≤ BaseLimit.threshold MaskedIP.gadget ∧
+          ∀ (γ p C : ℝ), 1 < γ → 1 ≤ p → 0 ≤ C → BaseLimit.Indicators MaskedIP.gadget γ p C → 8 / 7 < p
+'BaseLimit.threshold_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BaseLimit.threshold_lt_of_indicators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BaseLimit.sharp_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BaseLimit.selector_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BaseLimit.selector_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BaseLimit.selector_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BaseLimit.selector_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaskedIP.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaskedIP.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Pointwise.Search (n : ℕ) (A : Type) : Type
+number of parameters: 2
+fields:
+  Pointwise.Search.domain : Set (Balanced.Word n)
+  Pointwise.Search.valid : Balanced.Word n → Finset A
+  Pointwise.Search.total : ∀ w ∈ self.domain, (self.valid w).Nonempty
+constructor:
+  Pointwise.Search.mk {n : ℕ} {A : Type} (domain : Set (Balanced.Word n)) (valid : Balanced.Word n → Finset A)
+    (total : ∀ w ∈ domain, (valid w).Nonempty) : Pointwise.Search n A
+inductive Pointwise.Reads : {n : ℕ} → Balanced.Word n → (A : Type) → (Balanced.Word n → A → ℝ) → ℝ → Prop
+number of parameters: 3
+constructors:
+Pointwise.Reads.leaf : ∀ {n : ℕ} {z : Balanced.Word n} {A : Type} (a : A),
+  Pointwise.Reads z A (fun x => Pointwise.atom a) 0
+Pointwise.Reads.ask : ∀ {n : ℕ} {z : Balanced.Word n} {A : Type} (i : Fin n) (F : Bool → Balanced.Word n → A → ℝ)
+  (q : Bool → ℝ),
+  (∀ (b : Bool), Pointwise.Reads z A (F b) (q b)) → Pointwise.Reads z A (fun w => F (w i) w) (1 + q (z i))
+Pointwise.Reads.draw : ∀ {n : ℕ} {z : Balanced.Word n} {A I : Type} [inst : Fintype I] (p : I → ℝ),
+  (∀ (i : I), 0 ≤ p i) →
+    ∑ i, p i = 1 →
+      ∀ (F : I → Balanced.Word n → A → ℝ) (q : I → ℝ),
+        (∀ (i : I), Pointwise.Reads z A (F i) (q i)) →
+          Pointwise.Reads z A (fun w a => ∑ i, p i * F i w a) (∑ i, p i * q i)
+inductive Pointwise.Runs : {n : ℕ} →
+  {X Y : Type} →
+    [Fintype X] →
+      [Fintype Y] →
+        Arbitrary.Gadget X Y → Balanced.Word n → (A : Type) → Pointwise.Mat X Y n → (A → Pointwise.Mat X Y n) → ℝ → Prop
+number of parameters: 8
+constructors:
+Pointwise.Runs.leaf : ∀ {n : ℕ} {X Y : Type} [inst : Fintype X] [inst_1 : Fintype Y] {G : Arbitrary.Gadget X Y}
+  {z : Balanced.Word n} {A : Type} (M : Pointwise.Mat X Y n) (a : A),
+  Pointwise.Runs G z A M (fun b x x_1 => Pointwise.atom a b) (Pointwise.internal G z M)
+Pointwise.Runs.send : ∀ {n : ℕ} {X Y : Type} [inst : Fintype X] [inst_1 : Fintype Y] {G : Arbitrary.Gadget X Y}
+  {z : Balanced.Word n} {A : Type} (M r : Pointwise.Mat X Y n),
+  Pointwise.Local r →
+    (∀ (x : Fin n → X) (y : Fin n → Y), 0 ≤ r x y ∧ r x y ≤ 1) →
+      ∀ {P Q : A → Pointwise.Mat X Y n} {c d : ℝ},
+        Pointwise.Runs G z A (fun x y => M x y * r x y) P c →
+          Pointwise.Runs G z A (fun x y => M x y * (1 - r x y)) Q d →
+            Pointwise.Runs G z A M (fun a x y => r x y * P a x y + (1 - r x y) * Q a x y) (c + d)
+Pointwise.Runs.publicCoin : ∀ {n : ℕ} {X Y : Type} [inst : Fintype X] [inst_1 : Fintype Y] {G : Arbitrary.Gadget X Y}
+  {z : Balanced.Word n} {A : Type} (M : Pointwise.Mat X Y n) {I : Type} [inst_2 : Fintype I] (p : I → ℝ),
+  (∀ (i : I), 0 ≤ p i) →
+    ∑ i, p i = 1 →
+      ∀ (P : I → A → Pointwise.Mat X Y n) (c : I → ℝ),
+        (∀ (i : I), Pointwise.Runs G z A M (P i) (c i)) →
+          Pointwise.Runs G z A M (fun a x y => ∑ i, p i * P i a x y) (∑ i, p i * c i)
+inductive Pointwise.Computes : (X Y : Type) → (X → Y → Bool) → ℕ → Prop
+number of parameters: 2
+constructors:
+Pointwise.Computes.stop : ∀ {X Y : Type} (b : Bool) (k : ℕ), Pointwise.Computes X Y (fun x x_1 => b) k
+Pointwise.Computes.node : ∀ {X Y : Type} (r : X → Y → Bool),
+  Pointwise.Local r →
+    ∀ (f : Bool → X → Y → Bool) {k : ℕ},
+      (∀ (b : Bool), Pointwise.Computes X Y (f b) k) → Pointwise.Computes X Y (fun x y => f (r x y) x y) (k + 1)
+inductive Pointwise.Private : (X Y : Type) → (n : ℕ) → (T : Type) → (T → Pointwise.Mat X Y n) → Prop
+number of parameters: 3
+constructors:
+Pointwise.Private.stop : ∀ {X Y : Type} {n : ℕ}, Pointwise.Private X Y n Unit fun x x_1 x_2 => 1
+Pointwise.Private.send : ∀ {X Y : Type} {n : ℕ} {L R : Type} {P : L → Pointwise.Mat X Y n} {Q : R → Pointwise.Mat X Y n}
+  (r : Pointwise.Mat X Y n),
+  Pointwise.Local r →
+    (∀ (x : Fin n → X) (y : Fin n → Y), 0 ≤ r x y ∧ r x y ≤ 1) →
+      Pointwise.Private X Y n L P →
+        Pointwise.Private X Y n R Q →
+          Pointwise.Private X Y n (L ⊕ R) (Sum.elim (fun t x y => r x y * P t x y) fun t x y => (1 - r x y) * Q t x y)
+def Pointwise.internal : {X Y : Type} →
+  [Fintype X] → [Fintype Y] → {n : ℕ} → Arbitrary.Gadget X Y → Balanced.Word n → ((Fin n → X) → (Fin n → Y) → ℝ) → ℝ :=
+fun {X Y} [Fintype X] [Fintype Y] {n} G z M =>
+  (2 * Arbitrary.profile G (fun x y => M x y * Real.log (M x y)) z -
+      Finset.univ.expect fun x => Pointwise.rowMass G z M x * Real.log (Pointwise.rowMass G z M x)) -
+    Finset.univ.expect fun y => Pointwise.colMass G z M y * Real.log (Pointwise.colMass G z M y)
+def Pointwise.logInfo : {n : ℕ} →
+  {X Y : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → Balanced.Word n → Pointwise.Mat X Y n → ℝ :=
+fun {n} {X Y} [Fintype X] [Fintype Y] G z M =>
+  Arbitrary.profile G
+    (fun x y =>
+      M x y *
+        (Real.log (M x y) - Real.log (Pointwise.colMass G z M y) +
+          (Real.log (M x y) - Real.log (Pointwise.rowMass G z M x))))
+    z
+def Pointwise.transcriptIC : {n : ℕ} →
+  {X Y : Type} →
+    [Fintype X] →
+      [Fintype Y] →
+        {R : Type} →
+          [Fintype R] →
+            {T : R → Type} →
+              [(r : R) → Fintype (T r)] →
+                Arbitrary.Gadget X Y → Balanced.Word n → (R → ℝ) → ((r : R) → T r → Pointwise.Mat X Y n) → ℝ :=
+fun {n} {X Y} [Fintype X] [Fintype Y] {R} [Fintype R] {T} [(r : R) → Fintype (T r)] G z p P =>
+  (∑ r, p r * ∑ t, Pointwise.logInfo G z (P r t)) / Real.log 2
+def Pointwise.queryCosts : {n : ℕ} → {A : Type} → Pointwise.Search n A → ℝ → Balanced.Word n → Set ℝ :=
+fun {n} {A} R ε z => {q | ∃ F, Pointwise.Reads z A F q ∧ ∀ w ∈ R.domain, 1 - ε ≤ ∑ a ∈ R.valid w, F w a}
+def Pointwise.infoCosts : {n : ℕ} →
+  {X Y A : Type} →
+    [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → Pointwise.Search n A → ℝ → Balanced.Word n → Set ℝ :=
+fun {n} {X Y A} [Fintype X] [Fintype Y] G R ε z =>
+  {c |
+    ∃ P,
+      Pointwise.Runs G z A (fun x x_1 => 1) P (c * Real.log 2) ∧
+        ∀ (x : Fin n → X) (y : Fin n → Y),
+          Pointwise.out G x y ∈ R.domain → 1 - ε ≤ ∑ a ∈ R.valid (Pointwise.out G x y), P a x y}
+def Pointwise.Q : {n : ℕ} → {A : Type} → Pointwise.Search n A → ℝ → Balanced.Word n → ℝ :=
+fun {n} {A} R ε z => sInf (Pointwise.queryCosts R ε z)
+def Pointwise.IC : {n : ℕ} →
+  {X Y A : Type} → [Fintype X] → [Fintype Y] → Arbitrary.Gadget X Y → Pointwise.Search n A → ℝ → Balanced.Word n → ℝ :=
+fun {n} {X Y A} [Fintype X] [Fintype Y] G R ε z => sInf (Pointwise.infoCosts G R ε z)
+Pointwise.meanWidth {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y] {G : Arbitrary.Gadget X Y} {γ p : ℝ}
+  (hg : 1 < γ) (hp : 1 < p) (hp2 : p ≤ 2) (hr : Arbitrary.PositiveRecovery G γ p) : Pointwise.HasMeanWidth G γ
+Pointwise.logInfo_eq {n : ℕ} {X Y : Type} [Fintype X] [Fintype Y] (G : Arbitrary.Gadget X Y) (z : Balanced.Word n)
+  (M : Pointwise.Mat X Y n) : Pointwise.logInfo G z M = Pointwise.internal G z M
+Pointwise.sample_every_fiber {n : ℕ} {X Y A : Type} [Fintype X] [Fintype Y] {G : Arbitrary.Gadget X Y} {γ p : ℝ}
+  [Fintype A] (hg : 1 < γ) (hp : 1 < p) (hp2 : p ≤ 2) (hr : Arbitrary.PositiveRecovery G γ p) {z : Balanced.Word n}
+  {P : A → Pointwise.Mat X Y n} {c : ℝ} (H : Pointwise.Runs G z A (fun x x_1 => 1) P (c * Real.log 2)) :
+  ∃ q, Pointwise.Reads z A (fun w a => Arbitrary.profile G (P a) w) q ∧ 2 * (Real.log γ / Real.log 2) * q ≤ c
+Pointwise.joint_transcript {n : ℕ} {X Y : Type} [Fintype X] [Fintype Y] {G : Arbitrary.Gadget X Y} {R : Type}
+  [Fintype R] {T : R → Type} [(r : R) → Fintype (T r)] {γ p₀ : ℝ} (hγ : 1 < γ) (hp₀ : 1 < p₀) (hp₂ : p₀ ≤ 2)
+  (hr : Arbitrary.PositiveRecovery G γ p₀) (z : Balanced.Word n) (p : R → ℝ) (hp : ∀ (r : R), 0 ≤ p r)
+  (hs : ∑ r, p r = 1) (P : (r : R) → T r → Pointwise.Mat X Y n) (h : ∀ (r : R), Pointwise.Private X Y n (T r) (P r)) :
+  ∃ q,
+    Pointwise.Reads z ((r : R) × T r) (fun w t => p t.fst * Arbitrary.profile G (P t.fst t.snd) w) q ∧
+      q ≤ Pointwise.transcriptIC G z p P / (2 * (Real.log γ / Real.log 2))
+Pointwise.finite_budget {X Y : Type} [Fintype X] (G : Arbitrary.Gadget X Y) :
+  Pointwise.Computes X Y G.g (Fintype.card X + 1)
+Pointwise.information_of_recovery {n k : ℕ} {X Y A : Type} [Fintype X] [Fintype Y] {G : Arbitrary.Gadget X Y} {γ p : ℝ}
+  [Arbitrary.Regular G] [Fintype A] [Nonempty A] (hg : 1 < γ) (hp : 1 < p) (hp2 : p ≤ 2)
+  (hr : Arbitrary.PositiveRecovery G γ p) (hb : Pointwise.Computes X Y G.g k) (R : Pointwise.Search n A) {ε : ℝ}
+  (hε : 0 ≤ ε) (z : Balanced.Word n) :
+  2 * (Real.log γ / Real.log 2) * Pointwise.Q R ε z ≤ Pointwise.IC G R ε z ∧
+    Pointwise.IC G R ε z ≤ ↑k * Pointwise.Q R ε z
+Pointwise.pointwise_information {X Y : Type} [Fintype X] [Fintype Y] {G : Arbitrary.Gadget X Y}
+  (hg : Arbitrary.Combinatorial G) :
+  ∃ γ,
+    1 < γ ∧
+      ∀ {n k : ℕ} {A : Type} [Fintype A] [Nonempty A],
+        Pointwise.Computes X Y G.g k →
+          ∀ (R : Pointwise.Search n A) (ε : ℝ),
+            0 ≤ ε →
+              ∀ (z : Balanced.Word n),
+                2 * (Real.log γ / Real.log 2) * Pointwise.Q R ε z ≤ Pointwise.IC G R ε z ∧
+                  Pointwise.IC G R ε z ≤ ↑k * Pointwise.Q R ε z
+'Pointwise.meanWidth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pointwise.logInfo_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pointwise.sample_every_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pointwise.joint_transcript' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pointwise.finite_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pointwise.information_of_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pointwise.pointwise_information' depends on axioms: [propext, Classical.choice, Quot.sound]
+def CliquePSD.H : {n : ℕ} → CliqueLP.Choice n → CliqueLP.Cut n → ℝ :=
+fun {n} x y => CliqueLP.cap n 0 - CliqueLP.value x y
+def CliquePSD.shifted : {n : ℕ} → CliqueLP.Choice n → CliqueLP.Cut n → ℝ :=
+fun {n} x y => CliquePSD.H x y + CliquePSD.allowance n
+def CliquePSD.Factors : {n : ℕ} → (CliqueLP.Choice n → CliqueLP.Cut n → ℝ) → ℕ → Prop :=
+fun {n} T r =>
+  ∃ A B,
+    (∀ (x : CliqueLP.Choice n), Matrix.PosSemidef (A x)) ∧
+      (∀ (y : CliqueLP.Cut n), Matrix.PosSemidef (B y)) ∧
+        ∀ (x : CliqueLP.Choice n) (y : CliqueLP.Cut n), (A x * B y).trace = T x y
+def CliquePSD.psdRank : {n : ℕ} → (CliqueLP.Choice n → CliqueLP.Cut n → ℝ) → ℕ :=
+fun {n} T => sInf {r | CliquePSD.Factors T r}
+def CliquePSD.independentRank : ℕ → ℕ :=
+fun n => sInf {r | CliquePSD.ApproxOrder n r}
+CliquePSD.min_entrywise {n : ℕ} (ho : Odd n) (hn : 1 ≤ n) :
+  IsLeast {r | ∃ T, CliquePSD.Entrywise T ∧ CliquePSD.psdRank T = r} (CliquePSD.independentRank n)
+CliquePSD.independent_linear {n : ℕ} (ho : Odd n) (hn : 3 ≤ n) :
+  n ≤ 2 * CliquePSD.independentRank n ∧ CliquePSD.independentRank n ≤ 3 * n + 1
+CliquePSD.slack_separation :
+  ∃ c,
+    0 < c ∧
+      ∃ N,
+        ∀ (n : ℕ),
+          N ≤ n →
+            Odd n →
+              IsLeast
+                  {r |
+                    ∃ T,
+                      (∀ (x : CliqueLP.Choice n) (y : CliqueLP.Cut n),
+                          CliquePSD.H x y ≤ T x y ∧ T x y ≤ CliquePSD.H x y + (1 - 1 / ↑n ^ 2) / 4) ∧
+                        CliquePSD.psdRank T = r}
+                  (CliquePSD.independentRank n) ∧
+                n ≤ 2 * CliquePSD.independentRank n ∧
+                  CliquePSD.independentRank n ≤ 3 * n + 1 ∧
+                    Real.exp (c * ↑n) ≤ ↑(CliquePSD.psdRank CliquePSD.shifted) ∧
+                      CliquePSD.psdRank CliquePSD.shifted ≤ 4 ^ n
+'CliquePSD.min_entrywise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliquePSD.independent_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CliquePSD.slack_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom check passed for 720 declarations across 46 modules.
